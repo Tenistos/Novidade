@@ -46,23 +46,19 @@ _Ainda não iniciada._
 
 _Em andamento (feita antes da Fase 2, a pedido)._
 
-**Decidido** (prototipos/fase3-baralho.html, versão simplificada)
-- Cartas em desenho chapado e limpo (sem pixel art), cantos arredondados, moldura fina.
-- Uma única fonte nas cartas: Cinzel (letras romanas clássicas), nos índices e números.
-- Naipes como num baralho comum: índice com naipe nos dois cantos e pips na disposição tradicional do 2 ao 10. Copas e ouros em vermelho, espadas e paus em tinta escura. O naipe continua sem efeito nas regras.
-- Ás decorado: naipe grande numa moldura dourada, com enfeite por naipe (coroa em copas, lapidação em ouros, espada em espadas, folhagem em paus).
-- O 8 tem fundo dourado e um selo "0".
-- Figuras: as clássicas de baralho comum (Rei de coroa e cetro com gola de arminho, Dama de coroa com flor, Valete de chapéu com pena e alabarda), desenhadas do zero em cores tradicionais (vermelho, azul, amarelo, contorno preto). Iguais em todos os naipes: só o índice muda. Padrão espelhado (tradicional); opção "inteira" disponível para comparação. Pontos e poder na lateral esquerda (olho azul = olhar, setas = trocar).
-- Descartado: personagens diferentes por naipe (pixel art e desenho chapado).
+**Decidido** (prototipos/fase3-baralho.html)
+- Baralho comum: as 52 faces são os desenhos clássicos de Adrian Kennard, em domínio público (CC0), guardados em assets/cartas.json (licença em assets/LICENCA-CARTAS.md). Figuras tradicionais, diferentes em cada naipe e espelhadas; números e naipes na disposição tradicional.
+- Ajustes nossos: fundo da carta em branco quente (#fbf7ee); o 8 com fundo dourado (#f3dc9a) porque vale zero; Ás de espadas sem o QR code e o endereço do site do autor.
+- Verso: Treliça. Malha de círculos dourados com medalhão central; cor de fundo segue o canal (Taverna, Pedra e ferro, Brasão).
+- Pontos e poderes não ficam impressos na carta; como mostrá-los durante o jogo fica para a Fase 4.
 
-**Verso: decorativo e geométrico, sem significado** (quatro opções para escolher)
-- Xadrez (losangos em dois tons com fios dourados), Estrelas (mosaico de estrelas de oito pontas), Rosácea (vitral central com raios), Treliça (malha de círculos com medalhão). Cores seguem o canal.
-- Descartado: Carta lacrada, Janela da taverna, Olho e chave.
+**Descartado**
+- Cartas desenhadas por nós: pixel art, desenho chapado com fonte Cinzel, personagens diferentes por naipe, figuras clássicas redesenhadas.
+- Versos: Carta lacrada, Janela da taverna, Olho e chave, Xadrez, Estrelas, Rosácea.
 
 **Pendente**
-- Escolha do verso; aprovação das figuras (espelhadas ou inteiras); logo.
-- Questão aberta (aguardando): as cartas deixaram o pixel art; definir se a interface e o cenário seguem em pixel ou acompanham o desenho das cartas.
-- Animação ao usar o poder (Fase 4).
+- Logo.
+- Questão aberta (aguardando): as cartas não são pixel art; definir se a interface e o cenário seguem em pixel ou acompanham o visual clássico das cartas.
 
 ## Fase 4 — Mecânicas e interação
 
