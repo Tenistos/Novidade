@@ -1,13 +1,13 @@
 <title>Novidade Logo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=UnifrakturMaguntia&family=Jacquard+24&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Jacquard+24&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: um jogo; página para refinar o logo escolhido (Letreiro)
    IDEA o letreiro dourado com uma inicial de manuscrito: o N ganha o protagonismo, como a capitular de um livro antigo
    PICTURE três versões do letreiro com N ornamentado, cada uma no fundo da mesa, no papel das cartas e como ícone
    COLOUR madeira escura, ouro, vinho, papel quente
-   TYPE N em UnifrakturMaguntia (fraktur ornamentada) + resto do nome em Pirata One; Atkinson nos textos
+   TYPE nome todo em Jacquard 24 (gótica em pixel), N ampliado; Atkinson nos textos
    LAYOUT laptop: três colunas; celular: uma por vez */
 :root{color-scheme:dark;--bg:#1a120c;--bg2:#24180f;--panel:#2e1f14;--line:#4d3522;--ink:#f3e6cc;--mute:#cdb895;--acc:#f0a830;--paper:#efe2c4;--sh:#0b0705}
 *{box-sizing:border-box;min-width:0}
@@ -37,7 +37,7 @@ main{padding-block:24px 30px}
 
 <header class="pad"><div class="wrap">
   <h1>Novidade: o letreiro</h1>
-  <p>O Letreiro com mais personalidade: o N vira uma inicial grande e ornamentada, em letra fraktur, e o resto do nome continua na gótica limpa. Três jeitos de tratar o N, cada um no fundo da mesa, no papel das cartas e como ícone.</p>
+  <p>O Letreiro na gótica em pixel (Jacquard 24), a mesma dos títulos destas páginas, com o N maior e em destaque. Três jeitos de tratar o N, cada um no fundo da mesa, no papel das cartas e como ícone.</p>
 </div></header>
 
 <main class="pad"><div class="wrap grid" id="grid"></div></main>
@@ -48,7 +48,7 @@ main{padding-block:24px 30px}
 
 <script>
 {
-  const NF='UnifrakturMaguntia',WF='Pirata One';
+  const NF='Jacquard 24',WF='Jacquard 24';
   const suit={h:'M0 6C-5 2-8-1-8-4c0-3 2-5 4.4-5 1.6 0 3 1 3.6 2.4C.6-8 2-9 3.6-9 6-9 8-7 8-4c0 3-3 6-8 10z',d:'M0-9 6 0 0 9-6 0z',s:'M0-9c2.2 3.4 8 6 8 10 0 2.4-2 4-4.2 4-1.4 0-2.6-.8-3.2-1.6.2 2 1 3.2 2.2 4.4h-5.6c1.2-1.2 2-2.4 2.2-4.4C-1.6 3.2-2.8 4-4.2 4-6.4 4-8 2.4-8 0c0-4 5.8-6.6 8-10z'};
   const S=(k,x,y,sc,f)=>`<path d="${suit[k]}" transform="translate(${x} ${y}) scale(${sc})" fill="${f}"/>`;
   const cv=document.createElement('canvas').getContext('2d');
@@ -56,38 +56,38 @@ main{padding-block:24px 30px}
   let n=0;
   const pal=light=>({fill:light?'#7a1a1c':null,shadow:light?'#2a1a10':'#0b0705',stroke:light?'#2a1a10':'#3a240c',line:light?'#7a1a1c':'#e0ac45',red:light?'#7a1a1c':'#c8322a',blk:light?'#2a1a10':'#f3e6cc',gold:light?'#7a1a1c':'#e0ac45'});
   const grad=id=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6a6"/><stop offset=".5" stop-color="#e0ac45"/><stop offset="1" stop-color="#9a6416"/></linearGradient>`;
-  const word=(x,y,nSize,wSize,fill,stroke,dy=0,gap=2)=>`<text x="${x}" y="${y}" font-size="${wSize}"><tspan font-family="${NF}" font-size="${nSize}" dy="${dy}">N</tspan><tspan font-family="${WF}" dx="${gap}" dy="${-dy}">ovidade</tspan></text>`;
+  const word=(x,y,nSize,wSize,fill,stroke,dy=0,gap=2)=>`<text x="${x}" y="${y}" font-size="${wSize}"><tspan font-family="'${NF}'" font-size="${nSize}" dy="${dy}">N</tspan><tspan font-family="'${WF}'" dx="${gap}" dy="${-dy}">ovidade</tspan></text>`;
   const both=(x,y,nS,wS,P,id,dy=0,gap=2)=>`<g transform="translate(3 4)" fill="${P.shadow}">${word(x,y,nS,wS,0,0,dy,gap)}</g><g fill="${P.fill||`url(#${id})`}" stroke="${P.stroke}" stroke-width="1.1">${word(x,y,nS,wS,0,0,dy,gap)}</g>`;
-  /* 1 fraktur */
-  const v1=(light)=>{const id='g'+(n++),P=pal(light),nS=128,wS=72,w=W('N',NF,nS)+2+W('ovidade',WF,wS),x=(360-w)/2,y=112;
+  /* 1 inicial grande */
+  const v1=(light)=>{const id='g'+(n++),P=pal(light),nS=150,wS=84,w=W('N',NF,nS)+2+W('ovidade',WF,wS),x=(360-w)/2,y=112;
     const ex=x+W('N',NF,nS)+2,ew=W('ovidade',WF,wS),cx=ex+ew/2;
     return `<svg viewBox="0 0 360 170" aria-label="Logo Novidade, N fraktur"><defs>${grad(id)}</defs>${both(x,y,nS,wS,P,id)}
       <path d="M${ex} 134 H${cx-24} M${cx+24} 134 H${ex+ew}" stroke="${P.line}" stroke-width="2"/><path d="M${ex+ew} 134 l-6-4v8z" fill="${P.line}"/>
       ${S('h',cx-13,134,.85,P.red)}${S('s',cx,134,.85,P.blk)}${S('d',cx+13,134,.85,P.red)}</svg>`;};
-  const i1=()=>{const id='g'+(n++);return `<svg viewBox="0 0 100 100"><defs>${grad(id)}</defs><rect width="100" height="100" fill="#2a1a10"/><rect x="6" y="6" width="88" height="88" rx="16" fill="none" stroke="#e0ac45" stroke-width="2"/><text x="50" y="80" text-anchor="middle" font-family="${NF}" font-size="86" fill="#0b0705" transform="translate(2 3)">N</text><text x="50" y="80" text-anchor="middle" font-family="${NF}" font-size="86" fill="url(#${id})" stroke="#3a240c" stroke-width=".8">N</text></svg>`;};
+  const i1=()=>{const id='g'+(n++);return `<svg viewBox="0 0 100 100"><defs>${grad(id)}</defs><rect width="100" height="100" fill="#2a1a10"/><rect x="6" y="6" width="88" height="88" rx="16" fill="none" stroke="#e0ac45" stroke-width="2"/><text x="50" y="80" text-anchor="middle" font-family="'${NF}'" font-size="86" fill="#0b0705" transform="translate(2 3)">N</text><text x="50" y="80" text-anchor="middle" font-family="'${NF}'" font-size="86" fill="url(#${id})" stroke="#3a240c" stroke-width=".8">N</text></svg>`;};
   /* 2 capitular */
   const vine=(x,y,r,c)=>`<path d="M${x} ${y} q${r} ${-r*.2} ${r} ${-r} q0 ${-r*.6} ${-r*.5} ${-r*.6} q-${r*.35} 0 -${r*.3} ${r*.35}" fill="none" stroke="${c}" stroke-width="1.3"/><circle cx="${x+r*.1}" cy="${y-r*1.3}" r="1.6" fill="${c}"/>`;
   const capbox=(bx,by,bw,bh,P,id,light)=>`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="4" fill="${light?'#7a1a1c':'#4d1310'}" stroke="${light?'#2a1a10':`url(#${id})`}" stroke-width="3"/><rect x="${bx+6}" y="${by+6}" width="${bw-12}" height="${bh-12}" rx="2" fill="none" stroke="${light?'#e8c983':'#e0ac45'}" stroke-width="1" opacity=".8"/>
     ${vine(bx+12,by+bh-12,9,light?'#e8c983':'#e0ac45')}<g transform="translate(${bx+bw-12} ${by+12}) rotate(180)">${vine(0,0,9,light?'#e8c983':'#e0ac45')}</g>
     ${[[bx+bw-12,by+bh-12],[bx+12,by+12]].map(([a,b])=>`<path d="M${a} ${b-4}l4 4-4 4-4-4z" fill="${light?'#e8c983':'#e0ac45'}"/>`).join('')}
-    <text x="${bx+bw/2}" y="${by+bh*.8}" text-anchor="middle" font-family="${NF}" font-size="${bh*.74}" fill="${light?'#efe2c4':`url(#${id})`}">N</text>`;
-  const v2=(light)=>{const id='g'+(n++),P=pal(light),wS=70,ew=W('ovidade',WF,wS),bw=86,bh=100,tot=bw+8+ew,bx=(360-tot)/2,by=26,ex=bx+bw+8,cx=ex+ew/2;
+    <text x="${bx+bw/2}" y="${by+bh*.8}" text-anchor="middle" font-family="'${NF}'" font-size="${bh*.92}" fill="${light?'#efe2c4':`url(#${id})`}">N</text>`;
+  const v2=(light)=>{const id='g'+(n++),P=pal(light),wS=82,ew=W('ovidade',WF,wS),bw=86,bh=100,tot=bw+8+ew,bx=(360-tot)/2,by=26,ex=bx+bw+8,cx=ex+ew/2;
     return `<svg viewBox="0 0 360 170" aria-label="Logo Novidade, N capitular"><defs>${grad(id)}</defs>${capbox(bx,by,bw,bh,P,id,light)}
-      <text x="${ex+3}" y="${by+bh-18+4}" font-family="${WF}" font-size="${wS}" fill="${P.shadow}">ovidade</text><text x="${ex}" y="${by+bh-18}" font-family="${WF}" font-size="${wS}" fill="${P.fill||`url(#${id})`}" stroke="${P.stroke}" stroke-width="1.1">ovidade</text>
+      <text x="${ex+3}" y="${by+bh-18+4}" font-family="'${WF}'" font-size="${wS}" fill="${P.shadow}">ovidade</text><text x="${ex}" y="${by+bh-18}" font-family="'${WF}'" font-size="${wS}" fill="${P.fill||`url(#${id})`}" stroke="${P.stroke}" stroke-width="1.1">ovidade</text>
       <path d="M${ex} ${by+bh+6} H${cx-24} M${cx+24} ${by+bh+6} H${ex+ew}" stroke="${P.line}" stroke-width="2"/>
       ${S('h',cx-13,by+bh+6,.85,P.red)}${S('s',cx,by+bh+6,.85,P.blk)}${S('d',cx+13,by+bh+6,.85,P.red)}</svg>`;};
   const i2=()=>{const id='g'+(n++);return `<svg viewBox="0 0 100 100"><defs>${grad(id)}</defs><rect width="100" height="100" fill="#2a1a10"/>${capbox(8,8,84,84,{},id,false)}</svg>`;};
   /* 3 floreio */
-  const v3=(light)=>{const id='g'+(n++),P=pal(light),nS=150,wS=68,nw=W('N',NF,nS),ew=W('ovidade',WF,wS),tot=nw+ew-4,x=(360-tot)/2,y=104,ex=x+nw-4,end=ex+ew;
+  const v3=(light)=>{const id='g'+(n++),P=pal(light),nS=170,wS=80,nw=W('N',NF,nS),ew=W('ovidade',WF,wS),tot=nw+ew-4,x=(360-tot)/2,y=104,ex=x+nw-4,end=ex+ew;
     const sw=`M${x+nw*.3} ${y+18} C${x+nw*.4} ${y+44} ${x+nw+30} ${y+40} ${(x+end)/2} ${y+30} S${end+8} ${y+18} ${end-2} ${y+8} C${end-8} ${y+2} ${end-18} ${y+10} ${end-10} ${y+16}`;
     return `<svg viewBox="0 0 360 170" aria-label="Logo Novidade, N com floreio"><defs>${grad(id)}</defs>
       <path d="${sw}" fill="none" stroke="${P.shadow}" stroke-width="3.4" transform="translate(2 3)"/><path d="${sw}" fill="none" stroke="${P.fill||`url(#${id})`}" stroke-width="3" stroke-linecap="round"/>
-      <g transform="translate(3 4)" fill="${P.shadow}"><text x="${x}" y="${y+16}" font-family="${NF}" font-size="${nS}">N</text><text x="${ex}" y="${y}" font-family="${WF}" font-size="${wS}">ovidade</text></g>
-      <g fill="${P.fill||`url(#${id})`}" stroke="${P.stroke}" stroke-width="1.1"><text x="${x}" y="${y+16}" font-family="${NF}" font-size="${nS}">N</text><text x="${ex}" y="${y}" font-family="${WF}" font-size="${wS}">ovidade</text></g>
+      <g transform="translate(3 4)" fill="${P.shadow}"><text x="${x}" y="${y+16}" font-family="'${NF}'" font-size="${nS}">N</text><text x="${ex}" y="${y}" font-family="'${WF}'" font-size="${wS}">ovidade</text></g>
+      <g fill="${P.fill||`url(#${id})`}" stroke="${P.stroke}" stroke-width="1.1"><text x="${x}" y="${y+16}" font-family="'${NF}'" font-size="${nS}">N</text><text x="${ex}" y="${y}" font-family="'${WF}'" font-size="${wS}">ovidade</text></g>
       ${S('h',(x+end)/2-6,y+46,.8,P.red)}${S('s',(x+end)/2+8,y+46,.8,P.blk)}${S('d',(x+end)/2+22,y+46,.8,P.red)}</svg>`;};
-  const i3=()=>{const id='g'+(n++);return `<svg viewBox="0 0 100 100"><defs>${grad(id)}</defs><rect width="100" height="100" fill="#2a1a10"/><path d="M30 80 C40 96 70 94 84 78 C90 70 80 64 76 72" fill="none" stroke="url(#${id})" stroke-width="3" stroke-linecap="round"/><text x="48" y="76" text-anchor="middle" font-family="${NF}" font-size="80" fill="#0b0705" transform="translate(2 3)">N</text><text x="48" y="76" text-anchor="middle" font-family="${NF}" font-size="80" fill="url(#${id})" stroke="#3a240c" stroke-width=".8">N</text></svg>`;};
+  const i3=()=>{const id='g'+(n++);return `<svg viewBox="0 0 100 100"><defs>${grad(id)}</defs><rect width="100" height="100" fill="#2a1a10"/><path d="M30 80 C40 96 70 94 84 78 C90 70 80 64 76 72" fill="none" stroke="url(#${id})" stroke-width="3" stroke-linecap="round"/><text x="48" y="76" text-anchor="middle" font-family="'${NF}'" font-size="80" fill="#0b0705" transform="translate(2 3)">N</text><text x="48" y="76" text-anchor="middle" font-family="'${NF}'" font-size="80" fill="url(#${id})" stroke="#3a240c" stroke-width=".8">N</text></svg>`;};
   const OPTS=[
-    {t:'1 · Fraktur',d:'O N grande numa fraktur cheia de detalhes, colado ao resto do nome. A mudança mais simples: o letreiro de antes, com uma inicial de peso.',v:v1,i:i1},
+    {t:'1 · Inicial grande',d:'O N bem maior que o resto do nome, colado a ele, com o filete dos naipes embaixo. O mais fiel à imagem que você mandou.',v:v1,i:i1},
     {t:'2 · Capitular',d:'O N dentro de uma caixa vinho com moldura dourada e ramos nos cantos, como a primeira letra de um manuscrito iluminado. A caixa vira o ícone.',v:v2,i:i2},
     {t:'3 · Floreio',d:'Um N ainda maior, descendo abaixo da linha, com uma cauda caligráfica que passa por baixo do nome e termina num caracol. O mais elegante.',v:v3,i:i3}
   ];
