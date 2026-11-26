@@ -46,6 +46,23 @@ _Ainda não iniciada._
 
 _Em andamento (feita antes da Fase 2, a pedido)._
 
+**Decidido**
+- Estilo de carta: Pergaminho (prototipos/fase3-baralho.html). Número grande em letra gótica no centro, moldura fina, cantos em pixel, pontos da carta num selo no canto.
+- Naipes: aparecem só como enfeite, pequenos junto ao índice. Copas e ouros em vermelho; espadas e paus em tinta escura. O naipe continua sem efeito nas regras.
+- O 8 tem fundo dourado e etiqueta "zero".
+- Verso: xadrez de tecido com o N num escudo.
+- Figuras diferentes para cada naipe (12 no total), todas no mesmo traço de pixel art e espelhadas (cabeça para cima e para baixo), como nas cartas tradicionais. O poder é o mesmo por figura em qualquer naipe e aparece numa faixa no meio da carta, com os pontos: azul = olhar, vermelho = trocar.
+
+**Figuras propostas** (prototipos/fase3-figuras.html, aguardando aprovação)
+- Espadas, aventureiros de estrada (arquétipos próprios, sem personagens de outras obras): Valete menestrel, Dama feiticeira, Rei caçador.
+- Copas, realeza da festa (espírito bem-humorado das referências, composições originais): Valete escudeiro com caneca, Dama anfitriã com taça, Rei banqueteiro com coxa de peru.
+- Ouros, nobreza esnobe: Valete pajem com espelho, Dama duquesa com leque, Rei barão com monóculo e saco de moedas.
+- Paus, brutos do norte: Valete novato com clava, Dama guerreira com machado, Rei chefe com elmo de chifres.
+
+**Pendente**
+- Refinar os retratos (mais detalhe) e a animação ao usar o poder.
+- Refinar o logo.
+
 ## Fase 4 — Mecânicas e interação
 
 _Ainda não iniciada._

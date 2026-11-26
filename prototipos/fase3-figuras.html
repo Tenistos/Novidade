@@ -1,0 +1,129 @@
+<title>Novidade Figuras</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Jersey+15&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: um jogo; página para aprovar as 12 figuras do baralho
+   IDEA o baralho aberto por naipe na mesa da taverna, cada naipe com a sua turma
+   PICTURE as figuras espelhadas (cabeça para cima e para baixo) em pixel, mesmo traço, quatro personalidades
+   COLOUR mundo da taverna fixo; canais trocáveis para conferência
+   TYPE Jacquard 24 + Jersey 15 + Atkinson Hyperlegible
+   LAYOUT laptop: título, fileira de amostra (verso, Ás, 8), depois uma faixa por naipe com texto à esquerda e três cartas. Celular: texto em cima, três cartas lado a lado */
+:root{color-scheme:dark;--bg:#1a120c;--bg2:#24180f;--panel:#2e1f14;--line:#4d3522;--ink:#f3e6cc;--mute:#cdb895;--acc:#f0a830;--hot:#c8322a;--info:#8fc4d8;--gold:#ffd760;--card:#efe0bd;--cardink:#22160d;--back:#6e1e1a;--back2:#4d1310;--skin:#e2b48a;--sh:#0b0705}
+[data-pal=ferro]{--bg:#121518;--bg2:#1a1e23;--panel:#20262c;--line:#3a444e;--ink:#e8ecef;--mute:#aab4bd;--acc:#9fd0a0;--hot:#d0463a;--info:#8fb8e0;--gold:#e8d27a;--card:#e4e2da;--cardink:#14181c;--back:#3d4a3a;--back2:#2b3529;--sh:#06080a}
+[data-pal=brasao]{--bg:#0e1712;--bg2:#14211a;--panel:#1a2a21;--line:#2f4a3a;--ink:#f1ead6;--mute:#bfc7ad;--acc:#e3b64a;--hot:#b8262f;--info:#a6d6e8;--gold:#ffe27a;--card:#f2e7c9;--cardink:#10180f;--back:#1d4a33;--back2:#123322;--sh:#050806}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:30px 10px}
+h1{font:400 clamp(40px,5.6vw,60px)/1 "Jacquard 24",serif;margin:0;color:var(--acc)}
+header p{margin:8px 0 0;color:var(--mute);max-width:66ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button{font:400 20px "Jersey 15";color:var(--ink);background:var(--panel);border:0;padding:8px 14px;min-height:44px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line),4px 4px 0 var(--sh)}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--cardink);box-shadow:inset 0 0 0 2px var(--acc),4px 4px 0 var(--sh)}
+.stage{background:var(--bg2) repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 38px);box-shadow:inset 0 0 0 3px var(--line);padding:clamp(20px,3vw,36px) clamp(14px,3vw,36px)}
+.sample{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,170px)) minmax(0,1fr);gap:clamp(12px,2.4vw,28px);align-items:center}
+.sample p{margin:0;color:var(--mute)}
+.sample p b{color:var(--ink)}
+.suit{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:18px}
+.suit h2{font:400 clamp(36px,4.4vw,50px)/1 "Jacquard 24";margin:0 0 6px;color:var(--acc);display:flex;align-items:center;gap:12px}
+.suit h2 svg{width:30px}
+.suit h2 svg rect[fill="var(--cardink)"]{fill:var(--ink)}
+.suit .lead{margin:0 0 14px;font-size:17px}
+.suit ul{margin:0;padding:0;list-style:none}
+.suit li{padding:6px 0;border-top:2px solid var(--line);font-size:15px;color:var(--mute)}
+.suit li b{color:var(--ink);font:400 19px "Jersey 15";margin-right:6px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,26px)}
+.slot{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.slot b{font:400 20px/1 "Jersey 15"}
+/* carta */
+.pc{position:relative;width:100%;max-width:190px;aspect-ratio:5/7;container-type:inline-size;animation:fl 3.8s ease-in-out infinite}
+.slot:nth-child(2) .pc{animation-delay:-1.2s}.slot:nth-child(3) .pc{animation-delay:-2.4s}
+@keyframes fl{50%{transform:translateY(-5px) rotate(-1deg)}}
+.pc:hover{transform:translateY(-10px) rotate(-3deg);animation-play-state:paused}
+.pc>.s,.pc>.f,.pc>.in{position:absolute;clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px),0 6px,3px 6px,3px 3px,6px 3px)}
+.pc>.s{inset:5px -5px -5px 5px;background:var(--sh)}
+.pc>.f{inset:0;background:var(--cardink)}
+.pc>.in{inset:3px;background:var(--card);color:var(--cardink);overflow:hidden;box-shadow:inset 0 0 0 3cqw var(--card),inset 0 0 0 4cqw color-mix(in srgb,var(--cardink) 35%,transparent)}
+.idx{position:absolute;top:6cqw;left:7cqw;display:flex;flex-direction:column;align-items:center;gap:1.5cqw;font:400 16cqw/.85 "Jersey 15";z-index:2}
+.idx.br{top:auto;left:auto;bottom:6cqw;right:7cqw;transform:rotate(180deg)}
+.idx svg{width:9cqw}
+.red .idx{color:var(--hot)}
+.mid{position:absolute;inset:0;display:grid;place-items:center}
+.num{font:400 54cqw/1 "Jacquard 24"}
+.red .num{color:var(--hot)}
+.pts{position:absolute;bottom:6cqw;left:7cqw;font:400 11cqw/1 "Jersey 15";background:var(--cardink);color:var(--card);padding:1cqw 3cqw}
+.zero>.in{background:color-mix(in srgb,var(--gold) 45%,var(--card))}
+.zero .tag0{position:absolute;top:6cqw;right:7cqw;font:400 11cqw/1 "Jersey 15";background:var(--gold);color:var(--cardink);padding:1cqw 3cqw;box-shadow:0 0 0 1cqw var(--cardink)}
+.back>.in{background:var(--back) repeating-conic-gradient(var(--back2) 0 25%,transparent 0 50%) 0 0/9cqw 9cqw;box-shadow:inset 0 0 0 4cqw var(--back),inset 0 0 0 5.5cqw var(--acc)}
+.back .mid::after{content:"N";font:400 46cqw/1 "Jacquard 24";color:var(--acc);background:var(--cardink);width:46cqw;height:56cqw;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
+/* figura espelhada */
+.court{position:absolute;inset:8cqw 18cqw;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);box-shadow:0 0 0 1cqw var(--cardink);background:color-mix(in srgb,var(--card) 70%,var(--suitbg,#d9c49a))}
+.court svg{width:100%;height:100%;display:block}
+.court .dn{transform:rotate(180deg)}
+.band{display:flex;align-items:center;justify-content:space-between;gap:2cqw;background:var(--cardink);color:var(--card);padding:1.2cqw 2.5cqw;font:400 10cqw/1 "Jersey 15"}
+.band span{display:flex;gap:1.5cqw}
+.band i{display:block;width:7cqw;height:7cqw}
+.not{color:var(--mute);font-size:15px;padding-block:28px 48px}
+.not p{margin:0 0 6px;max-width:80ch}
+@media(max-width:820px){.suit{grid-template-columns:minmax(0,1fr)}.sample{grid-template-columns:repeat(3,minmax(0,1fr))}.sample p{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<header class="pad"><div class="wrap">
+  <h1>Novidade: as figuras</h1>
+  <p>Estilo Pergaminho, com naipe como enfeite. Cada naipe tem a sua turma de Valete, Dama e Rei, todos no mesmo traço e espelhados, como nas cartas tradicionais. O poder continua o mesmo por figura, em qualquer naipe, e aparece na faixa do meio: azul é olhar, vermelho é trocar.</p>
+  <div class="tabs" id="pal" role="group" aria-label="Canal de cor"><button data-v="taverna" aria-pressed="true">Taverna</button><button data-v="ferro" aria-pressed="false">Pedra e ferro</button><button data-v="brasao" aria-pressed="false">Brasão</button></div>
+</div></header>
+
+<div class="pad"><div class="wrap">
+  <section class="stage">
+    <div class="sample" id="sample"></div>
+    <div id="suits"></div>
+  </section>
+</div></div>
+
+<footer class="pad not"><div class="wrap">
+  <p>Espadas usa arquétipos próprios de fantasia sombria (caçador, feiticeira, menestrel), sem personagens de outras obras. Copas segue o espírito bem-humorado das referências, com composições originais.</p>
+  <p>Protótipo: os retratos ainda ganham mais detalhe e animação quando o poder é usado.</p>
+</div></footer>
+
+<script>
+{
+  const base={k:'var(--cardink)',e:'var(--cardink)',s:'var(--skin)',c:'#d9806a',r:'var(--hot)',g:'var(--acc)',i:'var(--info)',w:'#f4efe4',m:'#9aa3ab',n:'#6b4226',l:'#8a6a4a',y:'#7a1a3a',d:'#5b3a22',h:'#5b3a22',a:'#6e1e1a',p:'#4b2a6b'};
+  const F={
+    e:{name:'Espadas',lead:'Aventureiros de estrada: quem já viu de tudo e não conta metade.',suitbg:'#b9b0a0',figs:{
+      J:{t:'O menestrel',d:'chapéu de pena e alaúde; sabe todas as fofocas da taverna',pal:{h:'#7a4a26',a:'#3f6b3a'},m:["..........rr..","...aaaaaaar...","..aaaaaaaaaa..","...hssssssh...","...hsessesh...","...hssssssh...","...hscrrcsh...","....ssssss....","..aaaaaaaannn.",".aaaaaaannnnn.","aaaaaaannkknn."]},
+      Q:{t:'A feiticeira',d:'capuz e um orbe que brilha; responde perguntas com outras perguntas',pal:{h:'#2b1830',a:'#4b2a6b'},m:["....aaaaaa....","...aaaaaaaa...","..aahhhhhhaa..","..ahhsssshha..","..ahsessesha..","..ahhsssshha..","..ahhscrcsha..","..aahhsshhaa..",".aaahhhhhhaaa.","aaaaaaaaaiiiia","aaaaaaaaasiiis"]},
+      K:{t:'O caçador',d:'grisalho, cicatriz no olho e espada no ombro; cobra adiantado',pal:{h:'#b9b4ad',d:'#8d877f',a:'#2f2a26',l:'#6b4f36'},m:[".....hhhh.....","....hhhhhh....","...hhhhhhhh...","...hssssssh..m","...hskssesh.m.","...hssssssh.m.","...hddddddhm..","....dddddd.m..","..llaaaaaallm.",".lllaaaaaalllm","llllaaaaaallll"]}}},
+    c:{name:'Copas',lead:'A realeza da festa: bebe, come e manda servir mais uma rodada.',suitbg:'#e6b9a6',red:1,figs:{
+      J:{t:'O escudeiro',d:'elmo torto e caneca cheia; já esqueceu o que veio fazer',pal:{a:'#a52a2a'},m:[".....mmmmmm...","...mmmmmmmmm..","..mmmmmmmm....","....sssssss...","....sekssess..","....ccsssccs..","....ssrrrss...",".....sssss....","..aaaaaaaa.ww.",".aaaaraaaasnnn","aaaaaaaaaa.nnn"]},
+      Q:{t:'A anfitriã',d:'coroa de lado e taça na mão; brinda a qualquer coisa',pal:{h:'#b83a1e',a:'#efe6d6'},m:["....g.g.g.....","...hgggggh....","..hhhhhhhhh...",".hhhssssssh...",".hhsesseshh...",".hhcssssschh..",".hhsssrrsshh..","hhh..ssss..hhh","hhaaaaraaaa.yy","hhaaaaaaaas.y.","haaaaaaaaaayyy"]},
+      K:{t:'O banqueteiro',d:'coxa de peru numa mão, guardanapo no pescoço; a dieta começa amanhã',pal:{d:'#b5542a',a:'#a52a2a'},m:["...g.g.g.g....","...ggggggg....","...grgggrg....","...ssssssss...","..csessssesc..","..ssssssssss..","..sdddrrdddsnn","...dddddddd.nw","..aawwwwwwaaw.",".aaaawwwwaaaa.","aaaasssssaaaaa"]}}},
+    o:{name:'Ouros',lead:'A nobreza esnobe: nariz empinado, roupa cara e nenhuma paciência.',suitbg:'#e3cf8e',red:1,figs:{
+      J:{t:'O pajem',d:'olhos fechados de pura satisfação e um espelho sempre à mão',pal:{h:'#e0b44a',a:'#2f7a78'},m:["....hhhhhh....","...hhhhhhhh...","...hhssssshh..","...hssssssh...","...hskksskkh..","...hssssssh...","...hsssrrsh...","....ssssss....","...wwwwwwww.m.","..aaaaaaaa.mmm",".aaaaaaaaaasm."]},
+      Q:{t:'A duquesa',d:'peruca alta, pinta no rosto e leque para não ter que ouvir ninguém',pal:{h:'#e8e2d8',p:'#3a4fa0'},m:["....hhhhhh....","...hhhhhhhh...","...hhhhhhhh...","...hhssssshh..","...hsessesh...","...hskssssh...","...hssrrssh...","....ssssss.rr.","...wgwgwgw.rrr","..pppppppp.srr",".ppppppppppp.."]},
+      K:{t:'O barão',d:'monóculo, bigode enrolado e um saco de moedas que ninguém pode tocar',pal:{d:'#3a2a1e',p:'#5a2a6b'},m:["...g..g..g....","...ggggggg....","...ggiggigg...","...ssssssss...","...sessemms...","...ssssssss.m.","..dd.ssss.dd..","...dddssddd...","..ppwwwwwwpp..",".pppppgpppgggg","pppppppppggggg"]}}},
+    p:{name:'Paus',lead:'Os brutos do norte: resolvem tudo no grito, ou na clava.',suitbg:'#b7c09a',figs:{
+      J:{t:'O novato',d:'cabeça raspada, pintura de guerra e uma clava maior que ele',pal:{l:'#7a5a3a'},m:["..............","....ssssss....","...ssssssss...","...ssssssss.n.","...rerssrer.nn","...ssssssss.nn","...sskwwkss..n","....ssssss...n","..llssssssllsn",".lllssssssllln","lllllssssllll."]},
+      Q:{t:'A guerreira',d:'tranças, cicatriz e um machado que já perdeu a conta',pal:{h:'#c9772e',a:'#3d5a2a'},m:["....hhhhhh....","...hhhhhhhh.mm","...hssssssh.mm","...hssssssh..n","...hsessesh..n","...hsrssssh..n","...hssrrssh..n","..h.ssssss.h.n","..hmmmmmmmmhsn",".aammmmmmmmaan","aaammmmmmmmaan"]},
+      K:{t:'O chefe',d:'elmo de chifres e barba trançada; a clava é cravejada por precaução',pal:{d:'#9a4a22',l:'#6b4f36'},m:["w...mmmmmm...w","ww.mmmmmmmm.ww",".wwmmmmmmmmww.","...ssssssss...","...seksskes...","...ssssssss...","...dddrrddd...","...dd.dd.dd.n.",".llldddddlllnn","lllllllllllsnn","llllllllllllnn"]}}}
+  };
+  const suitMap={c:["rr.rr","rrrrr","rrrrr",".rrr.","..r.."],o:["..r..",".rrr.","rrrrr",".rrr.","..r.."],e:["..k..",".kkk.","kkkkk","kkkkk","k.k.k"],p:[".kkk.",".kkk.","kkkkk","kkkkk","..k.."]};
+  const grid=(m,pal,w,h)=>{const C={...base,...pal};let o='';m.forEach((row,y)=>[...row.padEnd(w,'.').slice(0,w)].forEach((ch,x)=>{if(ch!=='.'&&C[ch])o+=`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${C[ch]}"/>`}));return o;};
+  const suit=k=>`<svg viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true">${grid(suitMap[k],{},5,5)}</svg>`;
+  const eye='<i><svg viewBox="0 0 5 5" shape-rendering="crispEdges"><rect x="0" y="2" width="5" height="1" fill="var(--info)"/><rect x="1" y="1" width="3" height="3" fill="var(--info)"/><rect x="2" y="2" width="1" height="1" fill="var(--cardink)"/></svg></i>';
+  const swap='<i><svg viewBox="0 0 5 5" shape-rendering="crispEdges"><g fill="var(--hot)"><rect x="0" y="1" width="4" height="1"/><rect x="3" y="0" width="1" height="3"/><rect x="1" y="3" width="4" height="1"/><rect x="1" y="2" width="1" height="3"/></g></svg></i>';
+  const pow={J:eye+swap,Q:eye,K:eye+eye+swap},pts={J:11,Q:12,K:13};
+  const shell=(cls,inner)=>`<div class="pc ${cls}"><i class="s"></i><i class="f"></i><div class="in">${inner}</div></div>`;
+  const idx=(r,k)=>`<span class="idx">${r}${suit(k)}</span><span class="idx br">${r}${suit(k)}</span>`;
+  const court=(k,r)=>{const f=F[k].figs[r];const sv=`<svg viewBox="0 0 14 11" preserveAspectRatio="xMidYMax meet" shape-rendering="crispEdges" aria-hidden="true">${grid(f.m,f.pal,14,11)}</svg>`;
+    return shell(F[k].red?'red':'',idx(r,k)+`<div class="court" style="--suitbg:${F[k].suitbg}"><div>${sv}</div><div class="band"><span>${pow[r]}</span>${pts[r]} pt</div><div class="dn">${sv}</div></div>`);};
+  const num=(r,k,p,zero)=>shell((F[k].red?'red ':'')+(zero?'zero':''),idx(r,k)+`<div class="mid"><span class="num">${r}</span></div>`+(zero?'<span class="tag0">zero</span>':'')+`<span class="pts">${p} pt</span>`);
+  document.getElementById('sample').innerHTML=`<div class="slot">${shell('back','<div class="mid"></div>')}<b>Verso</b></div><div class="slot">${num('A','c',1)}<b>Ás de copas</b></div><div class="slot">${num('8','o',0,1)}<b>8 de ouros</b></div><p><b>Cartas numeradas:</b> número grande no centro e o naipe pequeno no canto, só como enfeite. Copas e ouros em vermelho, espadas e paus em tinta escura, como no baralho comum.</p>`;
+  document.getElementById('suits').innerHTML=Object.entries(F).map(([k,s])=>`<div class="suit"><div><h2>${suit(k)}${s.name}</h2><p class="lead">${s.lead}</p><ul>${['J','Q','K'].map(r=>`<li><b>${s.figs[r].t}</b>${s.figs[r].d}</li>`).join('')}</ul></div><div class="three">${['J','Q','K'].map(r=>`<div class="slot">${court(k,r)}<b>${{J:'Valete',Q:'Dama',K:'Rei'}[r]}</b></div>`).join('')}</div></div>`).join('');
+  document.querySelectorAll('#pal button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#pal button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.documentElement.dataset.pal=b.dataset.v;}));
+}
+</script>
