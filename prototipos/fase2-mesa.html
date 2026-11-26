@@ -89,6 +89,21 @@ main{padding-block:20px 10px}
 .candle{position:absolute;z-index:2;width:10px;height:34px;background:#efe2c4;border-radius:2px;box-shadow:0 0 40px 22px rgba(255,180,80,.16)}
 .candle::before{content:"";position:absolute;left:2px;top:-14px;width:6px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(#fff6c0,#f0a830 70%);animation:fl .3s steps(2) infinite}
 @keyframes fl{50%{transform:scaleY(.85) translateY(1px)}}
+.topbar{position:absolute;z-index:4;display:flex;align-items:center;gap:12px;background:rgba(20,12,6,.82);box-shadow:0 0 0 1px var(--line);border-radius:12px;padding:8px 12px}
+.topbar .rd{font-size:13px;color:var(--mute);margin-left:auto}
+.ico{width:36px;height:36px;border:0;border-radius:8px;background:#3a2617;color:var(--ink);font-size:16px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.ico[aria-pressed=true]{background:var(--acc);color:#1a120c}
+.mini{font:700 14px "Atkinson Hyperlegible";border:0;border-radius:10px;padding:9px 14px;min-height:40px;cursor:pointer;background:var(--acc);color:#1a120c}
+.hint{font-size:11.5px;color:var(--mute);text-align:center;max-width:130px;line-height:1.3;background:rgba(20,12,6,.7);padding:3px 6px;border-radius:6px}
+.bater{position:absolute;z-index:4;font:400 22px/1 "Jacquard 24";border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--back);color:var(--ink);box-shadow:inset 0 0 0 2px #8a2a24,3px 3px 0 rgba(0,0,0,.4)}
+.end{position:absolute;inset:0;z-index:6;background:rgba(10,6,3,.72);display:grid;place-items:center;padding:16px}
+.endbox{background:#24180f;box-shadow:0 0 0 2px var(--gold),0 20px 40px rgba(0,0,0,.6);border-radius:14px;padding:18px;width:min(420px,100%)}
+.endbox table{width:100%;border-collapse:collapse;margin:12px 0 14px;font-size:14px}
+.endbox th{text-align:left;color:var(--mute);font-weight:700;font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.endbox td{padding:7px 6px;border-bottom:1px solid rgba(77,53,34,.5);font-variant-numeric:tabular-nums}
+.endbox td:last-child{width:40%}
+.endbox .m{display:block;height:4px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:4px;overflow:hidden}.endbox .m i{display:block;height:100%;background:var(--gold)}
+.endbox tr.out td{color:var(--hot)}.endbox tr.out .m i{background:var(--hot)}
 .notes{padding-block:22px 48px}
 .notes h2{font:400 clamp(30px,3.6vw,40px)/1 "Jacquard 24";color:var(--acc);margin:0 0 12px}
 .notes ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -100,9 +115,10 @@ main{padding-block:20px 10px}
 
 <header class="pad"><div class="wrap">
   <h1>Novidade: a mesa</h1>
-  <p>Protótipo da mesa vista de cima: a mesa de madeira da taverna, cada jogador num lugar fixo, o monte e o descarte no centro, a sua mão embaixo. A cena mostra um momento da partida: a vez é da Ana, o corte está aberto e você ainda segura a carta que comprou.</p>
+  <p>Segunda versão: sem placar durante a rodada, sem barra de botões e com o histórico opcional, para sobrar espaço para as mãos, que ficaram maiores. A pontuação aparece só no fim da rodada (veja em "Momento").</p>
   <div class="ctrl">
     <div><span>Aparelho</span><div class="tabs" id="dev"><button data-v="pc" aria-pressed="true">Computador</button><button data-v="mob" aria-pressed="false">Celular</button></div></div>
+    <div><span>Momento</span><div class="tabs" id="ph"><button data-v="jogo" aria-pressed="true">Durante a rodada</button><button data-v="fim" aria-pressed="false">Fim da rodada</button></div></div>
     <div><span>Jogadores</span><div class="tabs" id="np"></div></div>
   </div>
 </div></header>
@@ -112,12 +128,12 @@ main{padding-block:20px 10px}
 <section class="pad notes"><div class="wrap">
   <h2>Onde fica cada coisa</h2>
   <ul>
-    <li><b>Você embaixo, sempre</b>Suas 4 cartas em quadrado 2 x 2, maiores que as dos outros. A carta que você espiou ou que um poder mostrou ganha borda azul enquanto você lembra dela.</li>
-    <li><b>Adversários em volta</b>Em arco no computador, numa fileira no celular. Cada um com nome e total de pontos. Quem bateu fica travado, com o aviso ao lado do nome.</li>
-    <li><b>Centro da mesa</b>Monte e descarte juntos. O aviso de corte aparece em cima do descarte com uma barra que esvazia; enquanto ela não acaba, qualquer um pode cortar.</li>
-    <li><b>Vez de jogar</b>Moldura âmbar em volta das cartas de quem joga e o nome em destaque.</li>
-    <li><b>Placar</b>No canto, com uma barra até 50 que fica vermelha perto da eliminação. No celular, fica numa faixa no topo.</li>
-    <li><b>Ações e histórico</b>Botões de Comprar, Trocar, Descartar e Bater embaixo, perto da sua mão; o histórico das últimas jogadas fica no canto oposto.</li>
+    <li><b>Mãos maiores</b>Sem placar e sem barra de botões, todas as cartas cresceram. Você continua embaixo, com a carta conhecida em borda azul.</li>
+    <li><b>Ações no lugar da ação</b>A carta comprada aparece ao lado da sua mão com um único botão, Descartar; para trocar, basta tocar numa carta sua (no celular, a dica aparece só na primeira partida). Bater é um botão pequeno no canto.</li>
+    <li><b>Histórico opcional</b>Fica escondido; o botão ☰ no topo abre e fecha.</li>
+    <li><b>Pontuação no fim da rodada</b>Durante o jogo só aparecem os nomes. No fim, um quadro mostra os pontos da rodada, o total e quem foi eliminado.</li>
+    <li><b>Vez de jogar</b>Moldura âmbar em volta das cartas de quem joga e o nome em destaque. Quem bateu fica marcado.</li>
+    <li><b>Centro da mesa</b>Monte e descarte, com o aviso de corte e a barra de tempo em cima.</li>
   </ul>
 </div></section>
 
@@ -132,43 +148,41 @@ main{padding-block:20px 10px}
   const PL=[{n:'Ana',p:18},{n:'Bruno',p:41},{n:'Caio',p:33},{n:'Duda',p:12},{n:'Edu',p:27}];
   let dev='pc',np=4;
   document.getElementById('np').innerHTML=[2,3,4,5,6].map(v=>`<button data-v="${v}" aria-pressed="${v===np}">${v}</button>`).join('');
+  let showLog=false,phase='jogo';
   const render=()=>{
     const d=document.getElementById('device');d.className='device '+dev;
     const sc=document.getElementById('screen');const W=sc.clientWidth,H=sc.clientHeight;
     const opp=PL.slice(0,np-1);
     const mob=dev==='mob';
-    const ow=mob?(np>4?22:26):Math.max(30,Math.min(46,W*.036)),mw=mob?58:Math.max(54,Math.min(78,W*.064)),cw=mob?52:Math.max(56,Math.min(80,W*.066));
+    const ow=mob?(np>4?28:34):Math.max(36,Math.min(56,W*.045)),mw=mob?70:Math.max(62,Math.min(86,W*.072)),cw=mob?60:Math.max(64,Math.min(92,W*.075));
+    const CX=50;
     let html='<div class="table"></div>';
-    if(!mob)html+=`<div class="window"><span class="moon"></span></div><div class="candle" style="left:9%;top:72%"></div><div class="candle" style="left:86%;top:76%"></div>`;
-    else html+=`<div class="candle" style="left:8%;top:62%"></div>`;
-    /* adversários */
+    if(!mob)html+=`<div class="window"><span class="moon"></span></div><div class="candle" style="left:7%;top:74%"></div><div class="candle" style="left:90%;top:70%"></div>`;
+    else html+=`<div class="candle" style="left:7%;top:60%"></div>`;
     opp.forEach((o,i)=>{let x,y;
-      if(mob){const per=np>4?3:np-1,row=Math.floor(i/per),col=i%per,cnt=Math.min(per,opp.length-row*per);x=(col+1)/(cnt+1)*100;y=19+row*15;}
-      else{const k=opp.length,a=(160+220*(i+1)/(k+1))*Math.PI/180;x=55+Math.cos(a)*32;y=47+Math.sin(a)*31;}
+      if(mob){const per=np>4?3:np-1,row=Math.floor(i/per),col=i%per,cnt=Math.min(per,opp.length-row*per);x=(col+1)/(cnt+1)*100;if(np>4)x=(col+1)/(cnt+1)*100;y=17+row*15.5;}
+      else{const k=opp.length,a=(160+220*(i+1)/(k+1))*Math.PI/180;x=CX+Math.cos(a)*38;y=46+Math.sin(a)*30;}
       const turn=i===0,locked=o.n==='Caio';
-      html+=`<div class="seat ${turn?'turn':''} ${locked?'locked':''}" style="left:${x}%;top:${y}%"><div class="g2" style="--w:${ow}px">${[0,1,2,3].map(()=>back(ow)).join('')}</div><span class="name">${o.n}<b>${o.p}</b></span></div>`;});
-    /* centro */
-    const cy=mob?(np>4?53:47):45;
-    html+=`<div class="center" style="--cw:${cw}px;top:${cy}%;left:${mob?50:55}%"><div class="pile"><div class="stack">${back(cw)}${back(cw).replace('class="c ','class="c " style="transform:translate(-3px,-3px)"')}${back(cw).replace('class="c ','class="c " style="transform:translate(-6px,-6px)"')}</div>Monte · 31</div><div class="pile"><div class="stack">${face(H7,cw)}</div>Descarte</div></div>`;
-    html+=`<div class="cut" style="left:${mob?50:55}%;top:calc(${cy}% - ${cw*1.4/2+ (mob?60:62)}px)"><strong>Corte aberto</strong><span class="bar"><i></i></span></div>`;
-    /* você */
-    const my=mob?77:80;
-    html+=`<div class="seat me" style="left:${mob?50:55}%;top:${my}%"><div class="g2" style="--w:${mw}px">${back(mw)}${back(mw)}${back(mw,'peek')}${back(mw)}</div><span class="name">Você<b>27</b></span></div>`;
-    /* carta na mão */
-    html+=mob?`<div class="held" style="right:6%;top:${my-9}%">${face(SK,mw*.92)}<small>Sua carta</small></div>`:`<div class="held" style="left:${55+mw*1.6/W*100+3}%;top:${my-14}%">${face(SK,mw)}<small>Sua carta</small></div>`;
-    /* placar */
-    const all=[{n:'Você',p:27},...opp];
-    const score=all.map(o=>`<span>${o.n}${o.n==='Caio'?' · bateu':''}</span><em>${o.p}</em><span class="m"><i class="${o.p>40?'danger':''}" style="width:${o.p/50*100}%"></i></span>`).join('');
-    if(mob){html+=`<div class="hud" style="left:10px;right:10px;top:10px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span class="logo" style="font-size:24px"><b>N</b>ovidade</span><span style="font-size:12px;color:var(--mute)">Rodada 3 · você <b style="color:var(--ink)">27</b>/50</span></div>`;}
-    else html+=`<div class="hud" style="left:2%;top:4%;width:min(200px,17%)"><div class="logo"><b>N</b>ovidade</div><div class="sc">${score}</div><div class="round">Rodada 3 · eliminação acima de 50</div></div>`;
-    /* ações */
-    html+=mob?`<div class="actions" style="left:10px;right:10px;bottom:12px;justify-content:space-between"><button class="p">Trocar</button><button>Descartar</button><button class="b">Bater</button></div>`:`<div class="actions" style="right:2%;bottom:4%"><button class="p">Trocar</button><button>Descartar</button><button class="b">Bater</button></div>`;
-    if(!mob)html+=`<div class="log" style="left:2%;bottom:4%"><p><b>Bruno</b> olhou uma carta da Ana. Diz que não era nada.</p><p><b>Caio</b> bateu. Última volta para vocês.</p><p><b>Você</b> comprou uma carta.</p></div>`;
+      html+=`<div class="seat ${turn?'turn':''} ${locked?'locked':''}" style="left:${x}%;top:${y}%"><div class="g2" style="--w:${ow}px">${[0,1,2,3].map(()=>back(ow)).join('')}</div><span class="name">${o.n}</span></div>`;});
+    const cy=mob?(np>4?56:45):47;
+    html+=`<div class="center" style="--cw:${cw}px;top:${cy}%;left:${CX}%"><div class="pile"><div class="stack">${back(cw)}${back(cw).replace('class="c ','class="c " style="transform:translate(-3px,-3px)"')}${back(cw).replace('class="c ','class="c " style="transform:translate(-6px,-6px)"')}</div>Monte · 31</div><div class="pile"><div class="stack">${face(H7,cw)}</div>Descarte</div></div>`;
+    html+=`<div class="cut" style="left:${CX}%;top:calc(${cy}% - ${cw*1.4/2+(mob?56:62)}px)"><strong>Corte aberto</strong><span class="bar"><i></i></span></div>`;
+    const my=mob?79:80;
+    html+=`<div class="seat me" style="left:${CX}%;top:${my}%"><div class="g2" style="--w:${mw}px">${back(mw)}${back(mw)}${back(mw,'peek')}${back(mw)}</div><span class="name">Você</span></div>`;
+    const hx=mob?'right:2%':`left:calc(${CX}% + ${mw*1.1+28}px)`;
+    html+=`<div class="held" style="${hx};top:calc(${my}% - ${mob?mw*1.2:mw*.9}px)">${face(SK,mob?mw*.72:mw)}<button class="mini">Descartar</button>${mob?'':'<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;
+    html+=`<div class="topbar" style="${mob?'left:10px;right:10px;top:10px':'left:2%;top:4%'}"><span class="logo" style="font-size:${mob?24:30}px"><b>N</b>ovidade</span><span class="rd">Rodada 3</span><button class="ico" id="logbtn" aria-pressed="${showLog}" title="Histórico">☰</button></div>`;
+    html+=`<button class="bater" style="${mob?'left:10px;bottom:12px':'right:2%;bottom:4%'}">Bater</button>`;
+    if(showLog)html+=`<div class="log" style="${mob?'left:10px;right:10px;top:60px;max-width:none':'left:2%;top:calc(4% + 56px)'}"><p><b>Bruno</b> olhou uma carta da Ana. Diz que não era nada.</p><p><b>Caio</b> bateu. Última volta para vocês.</p><p><b>Você</b> comprou uma carta.</p></div>`;
+    if(phase==='fim'){const all=[{n:'Você',p:27,r:6},...opp.map((o,i)=>({...o,r:[14,9,4,21,8][i]}))].map(o=>({...o,t:o.p+o.r})).sort((a,b)=>a.t-b.t);
+      html+=`<div class="end"><div class="endbox"><div class="logo" style="font-size:32px;text-align:center"><b>F</b>im da rodada 3</div><table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${all.map(o=>`<tr class="${o.t>50?'out':''}"><td>${o.n}${o.t>50?' · eliminado':''}</td><td>+${o.r}</td><td><b>${o.t}</b><span class="m"><i style="width:${Math.min(100,o.t/50*100)}%"></i></span></td></tr>`).join('')}</tbody></table><button class="mini" style="width:100%">Próxima rodada</button></div></div>`;}
     sc.innerHTML=html;
+    const lb=document.getElementById('logbtn');if(lb)lb.onclick=()=>{showLog=!showLog;render();};
   };
   const tabs=(id,fn)=>document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v);});
   tabs('dev',v=>{dev=v;requestAnimationFrame(render);});
   tabs('np',v=>{np=+v;render();});
+  tabs('ph',v=>{phase=v;render();});
   const ro=new ResizeObserver(()=>render());ro.observe(document.getElementById('device'));
 }
 </script>

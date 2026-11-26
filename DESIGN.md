@@ -49,8 +49,10 @@ _Em andamento._ Protótipo: prototipos/fase2-mesa.html
 - Centro: monte e descarte lado a lado; aviso "Corte aberto" sobre o descarte, com barra de tempo que esvazia.
 - Vez: moldura âmbar nas cartas e nome em destaque. Quem bateu: aviso "bateu" ao lado do nome.
 - Carta comprada: levemente inclinada ao lado da sua mão, com etiqueta "Sua carta".
-- Placar: canto superior esquerdo no computador, com barra até 50 (vermelha acima de 40); no celular, faixa no topo com logo, rodada e seu total.
-- Ações (Trocar, Descartar, Bater): canto inferior direito no computador, faixa embaixo no celular. Histórico: canto inferior esquerdo no computador.
+- Placar: não aparece durante a rodada, para sobrar espaço; durante o jogo só os nomes. No fim da rodada, um quadro mostra os pontos da rodada, o total (barra até 50) e quem foi eliminado, com o botão Próxima rodada.
+- Ações enxutas: a carta comprada aparece ao lado da sua mão com um único botão, Descartar; para trocar, toca-se numa carta sua (dica no computador; no celular, só na primeira partida). Bater é um botão pequeno no canto inferior.
+- Histórico: opcional, escondido por padrão; abre pelo botão ☰ na barra do topo (logo + rodada).
+- Mãos e cartas maiores, aproveitando o espaço liberado.
 - Logo na interface: Letreiro Inicial grande.
 
 ## Fase 3 — O baralho
