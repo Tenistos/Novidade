@@ -40,7 +40,18 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 2 — A mesa
 
-_Em andamento._
+_Em andamento._ Protótipo: prototipos/fase2-mesa.html
+
+**Proposta**
+- Perspectiva: vista de cima, mesa de madeira da taverna com luz de vela; no computador, a janela com chuva e lua aparece num canto.
+- Você sempre embaixo, com as 4 cartas em 2 x 2, maiores que as dos outros. Carta conhecida (espiada ou vista por poder) com borda azul.
+- Adversários: em arco no computador; em fileiras no celular (até 3 por fileira).
+- Centro: monte e descarte lado a lado; aviso "Corte aberto" sobre o descarte, com barra de tempo que esvazia.
+- Vez: moldura âmbar nas cartas e nome em destaque. Quem bateu: aviso "bateu" ao lado do nome.
+- Carta comprada: levemente inclinada ao lado da sua mão, com etiqueta "Sua carta".
+- Placar: canto superior esquerdo no computador, com barra até 50 (vermelha acima de 40); no celular, faixa no topo com logo, rodada e seu total.
+- Ações (Trocar, Descartar, Bater): canto inferior direito no computador, faixa embaixo no celular. Histórico: canto inferior esquerdo no computador.
+- Logo na interface: Letreiro Inicial grande.
 
 ## Fase 3 — O baralho
 
