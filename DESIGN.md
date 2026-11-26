@@ -40,11 +40,11 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 2 — A mesa
 
-_Ainda não iniciada._
+_Em andamento._
 
 ## Fase 3 — O baralho
 
-_Em andamento (feita antes da Fase 2, a pedido)._
+**Aprovado em 26/11/2026** (feita antes da Fase 2, a pedido).
 
 **Decidido** (prototipos/fase3-baralho.html)
 - Baralho comum: as 52 faces são os desenhos clássicos de Adrian Kennard, em domínio público (CC0), guardados em assets/cartas.json (licença em assets/LICENCA-CARTAS.md). Figuras tradicionais, diferentes em cada naipe e espelhadas; números e naipes na disposição tradicional.
@@ -58,7 +58,7 @@ _Em andamento (feita antes da Fase 2, a pedido)._
 - Versos: Carta lacrada, Janela da taverna, Olho e chave, Xadrez, Estrelas, Rosácea.
 
 **Pendente**
-- Logo: escolhido o Letreiro (nome em ouro com sombra e filete com naipes), todo na gótica em pixel Jacquard 24 (o N que o Reynaldo indicou), com o N ampliado. Três versões em teste (prototipos/fase3-logo.html): Inicial grande, Capitular (N em caixa vinho iluminada) e Floreio (N grande com cauda caligráfica). Aguardando escolha. Descartados: N em fraktur (UnifrakturMaguntia) e nome em Pirata One.
+- Logo principal: Letreiro "Inicial grande": nome todo na gótica em pixel Jacquard 24, em ouro com sombra, com o N ampliado e um filete com três naipes embaixo (versões para fundo escuro e para fundo claro em vinho). Ícone do aplicativo: "Capitular", o N em ouro dentro de uma caixa vinho com moldura dourada e ramos nos cantos (prototipos/fase3-logo.html). Descartados: Brasão, Placa da taverna, N em fraktur, nome em Pirata One, Floreio.
 - Questão aberta (aguardando): as cartas não são pixel art; definir se a interface e o cenário seguem em pixel ou acompanham o visual clássico das cartas.
 
 ## Fase 4 — Mecânicas e interação
