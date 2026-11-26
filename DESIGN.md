@@ -40,9 +40,9 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 2 — A mesa
 
-_Em andamento._ Protótipo: prototipos/fase2-mesa.html
+_Em andamento._
 
-**Proposta**
+**Modelo A (salvo como opção, aprovado como bom):** prototipos/fase2-mesa.html
 - Perspectiva: vista de cima, mesa de madeira da taverna com luz de vela; no computador, a janela com chuva e lua aparece num canto.
 - Você sempre embaixo, com as 4 cartas em 2 x 2, maiores que as dos outros. Carta conhecida (espiada ou vista por poder) com borda azul.
 - Adversários: em arco no computador; em fileiras no celular (até 3 por fileira).
@@ -54,6 +54,11 @@ _Em andamento._ Protótipo: prototipos/fase2-mesa.html
 - Histórico: opcional, escondido por padrão; abre pelo botão ☰ na barra do topo (logo + rodada).
 - Mãos e cartas maiores, aproveitando o espaço liberado.
 - Logo na interface: Letreiro Inicial grande.
+
+**Modelos alternativos em teste** (prototipos/fase2-mesa-modelos.html), com as mesmas regras de tela (sem placar na rodada, ações enxutas, histórico opcional):
+- B · Mesa redonda: tampo vinho com borda de madeira, todos em roda.
+- C · Foco na mão: adversários numa faixa compacta no topo; centro e mão grandes. Mais confortável no celular.
+- D · Pano de jogo: pano verde-escuro com borda bordada em ouro e N estampado, sobre a mesa de madeira.
 
 ## Fase 3 — O baralho
 
