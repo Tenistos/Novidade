@@ -29,7 +29,7 @@ header p{margin:8px 0 0;color:var(--mute);max-width:70ch}
 h2{font:400 clamp(34px,4.2vw,46px)/1.05 "Jacquard 24";margin:0 0 6px;color:var(--acc)}
 .lead{margin:0 0 18px;color:var(--mute);max-width:70ch}
 .stage{background:var(--bg2) repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 38px);box-shadow:inset 0 0 0 3px var(--line);padding:clamp(18px,3vw,34px)}
-.backs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vw,40px)}
+.backs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,3vw,40px)}
 .deck{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(8px,1.6vw,20px) clamp(8px,1.4vw,18px)}
 .slot{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .slot b{font:700 15px/1.2 "Cinzel"}
@@ -50,9 +50,8 @@ h2{font:400 clamp(34px,4.2vw,46px)/1.05 "Jacquard 24";margin:0 0 6px;color:var(-
 .acebig svg{width:100%;height:100%}
 .zero{background:color-mix(in srgb,var(--gold) 30%,var(--card))}
 .badge{position:absolute;bottom:6cqw;left:6cqw;font:800 9cqw/1 "Cinzel";color:#1f1a17;background:var(--gold);border-radius:99px;padding:1.6cqw 3.4cqw;z-index:2}
-.fig .frame{position:absolute;inset:6cqw 6cqw 6cqw 20cqw;border-radius:3cqw;overflow:hidden;background:var(--fbg);box-shadow:inset 0 0 0 .8cqw currentColor}
+.fig .frame{position:absolute;inset:5cqw 17cqw;border-radius:3cqw;overflow:hidden;background:#fbf5e6;box-shadow:inset 0 0 0 .8cqw currentColor}
 .fig .frame svg{position:absolute;inset:0;width:100%;height:100%}
-.fig .idx.br{display:none}
 .fig .idx{font-size:12cqw;width:12cqw}
 .fig .pw{position:absolute;left:6.5cqw;bottom:7cqw;display:flex;flex-direction:column;gap:2cqw;align-items:center;width:12cqw}
 .fig .pw i{display:block;width:9cqw;height:9cqw}
@@ -63,21 +62,22 @@ h2{font:400 clamp(34px,4.2vw,46px)/1.05 "Jacquard 24";margin:0 0 6px;color:var(-
 .not{color:var(--mute);font-size:15px;padding-block:4px 48px}
 .not p{margin:0 0 6px;max-width:80ch}
 @media(max-width:980px){.deck{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:640px){.deck{grid-template-columns:repeat(3,minmax(0,1fr))}.backs{grid-template-columns:repeat(3,minmax(0,1fr))}.slot small{display:none}}
+@media(max-width:640px){.deck{grid-template-columns:repeat(3,minmax(0,1fr))}.backs{grid-template-columns:repeat(2,minmax(0,1fr))}.slot small{display:none}}
 </style>
 
 <header class="pad"><div class="wrap">
   <h1>Novidade: o baralho</h1>
-  <p>Versão simplificada: naipes dispostos como num baralho comum, Ás decorado, figuras em desenho chapado e uma única fonte nas cartas (Cinzel, de letras romanas clássicas). O 8 tem fundo dourado porque vale zero; as figuras mostram os pontos e o poder na lateral (olho azul é olhar, setas são trocar).</p>
+  <p>Naipes como num baralho comum e uma única fonte nas cartas (Cinzel). Figuras clássicas de baralho, iguais em todos os naipes: só o índice muda. O 8 tem fundo dourado porque vale zero; as figuras mostram pontos e poder na lateral (olho azul é olhar, setas são trocar).</p>
   <div class="ctrl">
     <div><span>Naipe</span><div class="tabs" id="st"><button data-v="c" aria-pressed="true">♥ Copas</button><button data-v="o" aria-pressed="false">♦ Ouros</button><button data-v="e" aria-pressed="false">♠ Espadas</button><button data-v="p" aria-pressed="false">♣ Paus</button></div></div>
+    <div><span>Figuras</span><div class="tabs" id="fm"><button data-v="m" aria-pressed="true">Espelhadas</button><button data-v="s" aria-pressed="false">Inteiras</button></div></div>
     <div><span>Canal de cor</span><div class="tabs" id="pal"><button data-v="taverna" aria-pressed="true">Taverna</button><button data-v="ferro" aria-pressed="false">Pedra e ferro</button><button data-v="brasao" aria-pressed="false">Brasão</button></div></div>
   </div>
 </div></header>
 
 <section class="band pad"><div class="wrap">
-  <h2>Três ideias de verso</h2>
-  <p class="lead">O verso é o que todos veem quase o jogo inteiro, então precisa ser bonito sem distrair. Escolha uma.</p>
+  <h2>Quatro versos geométricos</h2>
+  <p class="lead">Padrões decorativos, sem significado: só bonitos. As cores acompanham o canal escolhido.</p>
   <div class="stage backs" id="backs"></div>
 </div></section>
 
@@ -88,7 +88,7 @@ h2{font:400 clamp(34px,4.2vw,46px)/1.05 "Jacquard 24";margin:0 0 6px;color:var(-
 </div></section>
 
 <footer class="pad not"><div class="wrap">
-  <p>Os personagens são os mesmos aprovados antes, agora em desenho chapado com um ou dois traços marcantes cada. Espadas usa arquétipos próprios, sem personagens de outras obras.</p>
+  <p>As figuras seguem o padrão tradicional dos baralhos (Rei de coroa e cetro, Dama com flor, Valete de chapéu e alabarda), desenhado do zero. Dá para ver espelhadas, como no baralho comum, ou inteiras.</p>
 </div></footer>
 
 <script>
@@ -115,65 +115,83 @@ h2{font:400 clamp(34px,4.2vw,46px)/1.05 "Jacquard 24";margin:0 0 6px;color:var(-
     const sc=k==='e'?'translate(50 52) scale(.52) translate(-50 -50)':'translate(50 52) scale(.5) translate(-50 -50)';
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="51" r="42" fill="none" stroke="var(--gold)" stroke-width="2.4"/><circle cx="50" cy="51" r="38" fill="none" stroke="var(--gold)" stroke-width=".8" stroke-dasharray="2 3"/>${k==='e'?ex:''}<g transform="${sc}" fill="${col}">${SUIT[k]}</g>${k!=='e'?ex:''}</svg>`;};
   const ace=k=>shell(RED[k]?'red':'',idx('A',k)+`<div class="acebig">${aceArt(k)}</div>`);
-  /* figuras chapadas */
-  const S='stroke="#2a1d14" stroke-width="1.6" stroke-linejoin="round"';
-  const bust=(o)=>{const sk=o.skin||'#e8bb93';
-    return `<svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      ${o.back||''}
-      <path d="M8 132c3-28 20-40 42-40s39 12 42 40z" fill="${o.body}" ${S}/>${o.collar||''}
-      <path d="M43 78h14v16H43z" fill="${sk}" ${S}/>
-      ${o.under||''}
-      <ellipse cx="50" cy="62" rx="17" ry="20" fill="${sk}" ${S}/>
-      ${o.hair||''}
-      <g fill="#2a1d14"><circle cx="43.5" cy="62" r="${o.closed?0:1.9}"/><circle cx="56.5" cy="62" r="${o.closed?0:1.9}"/></g>
-      ${o.closed?'<path d="M40 62h6M54 62h6" stroke="#2a1d14" stroke-width="1.6"/>':''}
-      <path d="${o.brow||'M40 56.5h6M54 56.5h6'}" stroke="#2a1d14" stroke-width="1.6" fill="none"/>
-      <path d="M50 64v6h-2" stroke="#b07a5a" stroke-width="1.4" fill="none"/>
-      ${o.mouth||'<path d="M45 74q5 3 10 0" stroke="#8e3a30" stroke-width="1.6" fill="none"/>'}
-      ${o.top||''}
-    </svg>`;};
-  const crown=(c='var(--gold)',gem='var(--red)',dx=0,rot=0)=>`<g transform="rotate(${rot} 50 40) translate(${dx} 0)"><path d="M34 44 36 28 43 36 50 24 57 36 64 28 66 44z" fill="${c}" ${S}/><circle cx="50" cy="38" r="2.2" fill="${gem}"/></g>`;
-  const F={
-    e:{bg:'#d9d2c2',lead:'Espadas: aventureiros de estrada.',f:{
-      J:{t:'O menestrel',o:{body:'#3f6b3a',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#7a4a26" '+S+'/>',top:'<ellipse cx="50" cy="44" rx="27" ry="5" fill="#2f5a2c" '+S+'/><path d="M36 44c0-14 7-20 15-20s14 6 14 20z" fill="#2f5a2c" '+S+'/><path d="M62 32c10-10 20-14 28-16-6 8-14 16-25 20z" fill="var(--red)" '+S+'/>',mouth:'<path d="M44 73q6 5 12 0" stroke="#8e3a30" stroke-width="1.6" fill="none"/>'}},
-      Q:{t:'A feiticeira',o:{body:'#3b2056',back:'<path d="M20 132 22 62C22 34 34 22 50 22s28 12 28 40l2 70z" fill="#4b2a6b" '+S+'/>',top:'<path d="M31 58c0-16 8-24 19-24s19 8 19 24c-5-8-11-12-19-12s-14 4-19 12z" fill="#4b2a6b" '+S+'/><circle cx="76" cy="108" r="7" fill="#9fdcf8" '+S+'/><circle cx="74" cy="106" r="2" fill="#fff"/>'}},
-      K:{t:'O caçador',o:{body:'#3a302a',back:'<path d="M70 50h5v44h-5z" fill="#5a3a22" '+S+'/><path d="M64 92h17v4H64z" fill="#9aa3ab" '+S+'/><circle cx="72.5" cy="48" r="4" fill="var(--gold)" '+S+'/>',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#d4d0ca" '+S+'/><path d="M34 66c2 14 9 20 16 20s14-6 16-20c-4 6-9 8-16 8s-12-2-16-8z" fill="#7d776f" '+S+'/>',top:'<path d="M42 52l4 16" stroke="var(--red)" stroke-width="2"/>',brow:'M40 55l6 2M54 57l6-2'}}
-    }},
-    c:{bg:'#efcdbd',lead:'Copas: a realeza da festa.',f:{
-      J:{t:'O escudeiro',o:{body:'#a52a2a',top:'<g transform="rotate(12 50 48)"><path d="M30 54c0-18 9-26 20-26s20 8 20 26z" fill="#a8b0b8" '+S+'/><path d="M28 54h44v4H28z" fill="#7a828a" '+S+'/></g><path d="M66 100h16v22H66z" fill="#8a5a32" '+S+'/><path d="M64 96h20v6H64z" fill="#f4efe4" '+S+'/><path d="M82 104h4v12h-4" fill="none" '+S+'/>',closed:1,mouth:'<ellipse cx="50" cy="74" rx="4" ry="3" fill="#5a1a16"/>'}},
-      Q:{t:'A anfitriã',o:{body:'#efe6d6',back:'<path d="M30 64c-2-20 8-28 20-28s22 8 20 28l2 30H28z" fill="#b83a1e" '+S+'/>',hair:'<path d="M33 60c0-14 8-20 17-20s17 6 17 20c-4-6-10-9-17-9s-13 3-17 9z" fill="#b83a1e" '+S+'/>',top:crown('var(--gold)','var(--red)',4,10)+'<path d="M70 96q6 8 12 0z" fill="#7a1a3a" '+S+'/><path d="M76 100v12M71 112h10" stroke="#2a1d14" stroke-width="1.6"/>'}},
-      K:{t:'O banqueteiro',o:{body:'#a52a2a',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#6e2e14" '+S+'/><path d="M34 66c2 16 9 22 16 22s14-6 16-22c-4 6-9 8-16 8s-12-2-16-8z" fill="#c8682e" '+S+'/>',top:crown()+'<ellipse cx="76" cy="108" rx="9" ry="7" fill="#9a5a2a" '+S+'/><path d="M80 100l6-8" stroke="#f4efe4" stroke-width="3"/>',mouth:'<ellipse cx="50" cy="75" rx="4" ry="3" fill="#5a1a16"/>'}}
-    }},
-    o:{bg:'#efdca6',lead:'Ouros: a nobreza esnobe.',f:{
-      J:{t:'O pajem',o:{body:'#2f7a78',collar:'<ellipse cx="50" cy="94" rx="20" ry="5" fill="#f4efe4" '+S+'/>',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#e0b44a" '+S+'/>',closed:1,mouth:'<path d="M46 74q5 2 9-1" stroke="#8e3a30" stroke-width="1.6" fill="none"/>'}},
-      Q:{t:'A duquesa',o:{body:'#3a4fa0',back:'<path d="M28 72c-4-34 6-52 22-52s26 18 22 52z" fill="#ece6dc" '+S+'/>',top:'<circle cx="59" cy="70" r="1.4" fill="#2a1d14"/>'}},
-      K:{t:'O barão',o:{body:'#5a2a6b',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#3a2a1e" '+S+'/>',top:crown('var(--gold)','#3aa860')+'<circle cx="56.5" cy="62" r="4.6" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M61 64q4 14 2 26" stroke="var(--gold)" stroke-width="1" fill="none"/>',mouth:'<path d="M40 70q4 3 10 0q6 3 10 0" stroke="#3a2a1e" stroke-width="2.4" fill="none"/><path d="M47 76h6" stroke="#8e3a30" stroke-width="1.4"/>'}}
-    }},
-    p:{bg:'#c9d1ad',lead:'Paus: os brutos do norte.',f:{
-      J:{t:'O novato',o:{skin:'#d9a074',body:'#7a5a3a',top:'<path d="M34 61h32" stroke="var(--red)" stroke-width="3.2" opacity=".85"/>',brow:'M40 55l6 2M54 57l6-2',mouth:'<path d="M44 74h12" stroke="#5a1a16" stroke-width="2"/>'}},
-      Q:{t:'A guerreira',o:{body:'#8a929a',hair:'<path d="M33 60c0-14 8-20 17-20s17 6 17 20c-4-6-10-9-17-9s-13 3-17 9z" fill="#c9772e" '+S+'/><path d="M30 58h6v40h-6zM64 58h6v40h-6z" fill="#c9772e" '+S+'/>',top:'<path d="M56 70l7 3" stroke="var(--red)" stroke-width="1.8"/>',brow:'M40 55l6 2M54 57l6-2'}},
-      K:{t:'O chefe',o:{body:'#5a3a22',hair:'<path d="M33 66c2 20 9 28 17 28s15-8 17-28c-4 6-9 9-17 9s-13-3-17-9z" fill="#9a4a22" '+S+'/>',top:'<path d="M31 56c0-18 9-24 19-24s19 6 19 24z" fill="#a8b0b8" '+S+'/><path d="M31 54c-6-6-10-14-10-22 6 4 10 10 13 16zM69 54c6-6 10-14 10-22-6 4-10 10-13 16z" fill="#f4efe4" '+S+'/>',brow:'M40 55l6 2M54 57l6-2',mouth:'<path d="M45 76h10" stroke="#5a1a16" stroke-width="1.8"/>'}}
-    }}
+  /* figuras clássicas: mesmo desenho em todos os naipes */
+  const K='#1f1a17',CR='#b8302a',CB='#2b4a8a',CY='#e3ad38',CS='#f2d6b3',CW='#f7f1e3';
+  const ST=`stroke="${K}" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"`;
+  const robe=(main,band,trim)=>`<path d="M6 70C8 52 20 41 36 39h28c16 2 28 13 30 31z" fill="${main}" ${ST}/>
+    <path d="M41 39h18l5 31H36z" fill="${band}" ${ST}/>
+    <path d="M44 46h12M43 53h14M42 60h16M41 67h18" stroke="${trim}" stroke-width="1.6"/>
+    ${[[18,58],[26,50],[74,50],[82,58],[22,66],[78,66]].map(([x,y])=>`<path d="M${x} ${y-3}l3 3-3 3-3-3z" fill="${trim}" ${ST}/>`).join('')}`;
+  const face=(o={})=>`<path d="M46 31h8v9h-8z" fill="${CS}" ${ST}/>
+    <ellipse cx="50" cy="25" rx="9" ry="10.5" fill="${CS}" ${ST}/>
+    <path d="M44.5 23.5q2-1.4 4 0M51.5 23.5q2-1.4 4 0" fill="none" ${ST}/>
+    <circle cx="46.5" cy="24.6" r=".9" fill="${K}"/><circle cx="53.5" cy="24.6" r=".9" fill="${K}"/>
+    <path d="M50 25v5h-1.6" fill="none" stroke="${K}" stroke-width=".9"/>
+    ${o.mouth||`<path d="M47.5 32.5q2.5 1.2 5 0" fill="none" stroke="${CR}" stroke-width="1.2"/>`}`;
+  const COURT={
+    K:{name:'Rei',svg:()=>`
+      <path d="M80 70 86 12" stroke="${K}" stroke-width="2.4"/><circle cx="86" cy="11" r="3.6" fill="${CY}" ${ST}/>
+      ${robe(CR,CB,CY)}
+      <path d="M33 40q17 13 34 0l-2 7q-15 11-30 0z" fill="${CW}" ${ST}/>
+      ${[38,44,50,56,62].map(x=>`<path d="M${x} 44v2" stroke="${K}" stroke-width="1.4"/>`).join('')}
+      <ellipse cx="82" cy="56" rx="3.4" ry="2.6" fill="${CS}" ${ST}/>
+      <circle cx="39.5" cy="29" r="4" fill="${CY}" ${ST}/><circle cx="60.5" cy="29" r="4" fill="${CY}" ${ST}/>
+      <circle cx="39" cy="21" r="3.6" fill="${CY}" ${ST}/><circle cx="61" cy="21" r="3.6" fill="${CY}" ${ST}/>
+      ${face({mouth:`<path d="M41.5 28q8.5 18 17 0q-3 4-8.5 4t-8.5-4z" fill="${CY}" ${ST}/><path d="M45 30.5q5-2.6 10 0" fill="none" ${ST}/>`})}
+      <path d="M38 16 39 3l5.5 7L50 1l5.5 9L61 3l1 13z" fill="${CY}" ${ST}/>
+      <path d="M38 13h24v4H38z" fill="${CR}" ${ST}/><circle cx="50" cy="15" r="1.4" fill="${CB}"/><circle cx="43" cy="15" r="1" fill="${CW}"/><circle cx="57" cy="15" r="1" fill="${CW}"/>`},
+    Q:{name:'Dama',svg:()=>`
+      ${robe(CB,CR,CY)}
+      <path d="M36 39q14 10 28 0l-1 4q-13 9-26 0z" fill="${CY}" ${ST}/>
+      <path d="M40 18q-8 16-3 30l7-5q-4-12-1-23zM60 18q8 16 3 30l-7-5q4-12 1-23z" fill="${CY}" ${ST}/>
+      ${face()}
+      <path d="M41 19q9-9 18 0q-9-4-18 0z" fill="${CY}" ${ST}/>
+      <path d="M41 14l2-8 4 5 3-7 3 7 4-5 2 8z" fill="${CY}" ${ST}/><path d="M41 12h18v3H41z" fill="${CB}" ${ST}/>
+      <path d="M22 64 26 44" stroke="#3b6a32" stroke-width="1.6"/><path d="M26 45q-6-2-6-6" stroke="#3b6a32" stroke-width="1.4" fill="none"/>
+      ${[[26,40],[23,38],[29,38],[24,42],[28,42]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i?2.4:2}" fill="${i?CR:CY}" ${ST}/>`).join('')}
+      <ellipse cx="25" cy="55" rx="3.4" ry="2.6" fill="${CS}" ${ST}/>`},
+    J:{name:'Valete',svg:()=>`
+      <path d="M84 70V10" stroke="${K}" stroke-width="2"/><path d="M84 6q8 6 0 14q3-7 0-14z" fill="${CY}" ${ST}/><path d="M84 12q-6 3-6 8l6-2z" fill="#c8d0d8" ${ST}/>
+      ${robe(CY,CR,CB)}
+      <path d="M37 39h26l-2 6H39z" fill="${CB}" ${ST}/>
+      <path d="M40 28q-4 6-1 12l5-2q-2-5 0-10zM60 28q4 6 1 12l-5-2q2-5 0-10z" fill="#5a3a1e" ${ST}/>
+      ${face()}
+      <path d="M37 18q12-14 28-4l-1 5H38z" fill="${CR}" ${ST}/><path d="M38 17h26v3H38z" fill="${CY}" ${ST}/>
+      <path d="M62 13q10-8 20-6q-8 2-16 9z" fill="${CW}" ${ST}/>
+      <ellipse cx="84" cy="54" rx="3.4" ry="2.6" fill="${CS}" ${ST}/>`}
   };
+  let mirror=true;
+  const courtSvg=r=>{const half=COURT[r].svg();
+    return mirror
+      ?`<svg viewBox="15 -3 70 148" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g>${half}</g><g transform="rotate(180 50 71)">${half}</g><path d="M4 71h92" stroke="${K}" stroke-width="1.2"/></svg>`
+      :`<svg viewBox="16 -44 68 114" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${half}</svg>`;};
   const eye='<i><svg viewBox="0 0 20 20"><path d="M1 10q9-9 18 0q-9 9-18 0z" fill="var(--info)" stroke="#2a1d14" stroke-width="1.4"/><circle cx="10" cy="10" r="2.6" fill="#2a1d14"/></svg></i>';
   const swap='<i><svg viewBox="0 0 20 20" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13l-3-3M17 13H4l3 3"/></svg></i>';
   const POW={J:[eye,swap],Q:[eye],K:[eye,eye,swap]},PTS={J:11,Q:12,K:13};
-  const fig=(r,k)=>{const d=F[k].f[r];return shell((RED[k]?'red ':'')+'fig',`<div class="frame" style="--fbg:${F[k].bg}">${bust(d.o)}</div>`+idx(r,k)+`<span class="pt">${PTS[r]}</span><span class="pw">${POW[r].join('')}</span>`);};
-  /* versos */
+  const fig=(r,k)=>shell((RED[k]?'red ':'')+'fig',`<div class="frame">${courtSvg(r)}</div>`+idx(r,k)+`<span class="pt">${PTS[r]}</span><span class="pw">${POW[r].join('')}</span>`);
+  /* versos geométricos */
+  const frame=(id,inner)=>`<svg viewBox="0 0 100 140" aria-hidden="true"><defs>${inner.defs}</defs><rect x="0" y="0" width="100" height="140" fill="var(--back)"/><rect x="7" y="7" width="86" height="126" rx="3" fill="url(#${id})"/><rect x="7" y="7" width="86" height="126" rx="3" fill="none" stroke="var(--gold)" stroke-width="1.2"/><rect x="4" y="4" width="92" height="132" rx="4.5" fill="none" stroke="var(--gold)" stroke-width=".5"/>${inner.top||''}</svg>`;
+  const star8=(cx,cy,r)=>{let p=[];for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,rr=i%2?r*.55:r;p.push((cx+Math.cos(a)*rr).toFixed(2)+','+(cy+Math.sin(a)*rr).toFixed(2));}return `<polygon points="${p.join(' ')}"/>`;};
   const backs=[
-    {t:'Carta lacrada',d:'Um envelope fechado com lacre: cada carta é uma novidade que ainda não foi aberta.',svg:`<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="var(--gold)" stroke-width="1.4"/><rect x="8" y="8" width="84" height="124" rx="3" fill="none" stroke="var(--gold)" stroke-width=".5" stroke-dasharray="1.5 2"/>${[[20,22],[80,22],[20,118],[80,118]].map(([x,y])=>`<path d="M${x} ${y-4}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="var(--gold)"/>`).join('')}<g transform="translate(50 70)"><rect x="-30" y="-21" width="60" height="42" rx="2" fill="#efe2c2" stroke="#2a1d14" stroke-width="1.2"/><path d="M-30-21 0 4 30-21" fill="#e2d2ac" stroke="#2a1d14" stroke-width="1.2"/><path d="M-30 21-8 2M30 21 8 2" stroke="#c9b68a" stroke-width="1"/><circle cx="0" cy="4" r="10" fill="#a81f22" stroke="#2a1d14" stroke-width="1.2"/><circle cx="0" cy="4" r="7" fill="none" stroke="#7a1416" stroke-width="1"/><text x="0" y="8.2" text-anchor="middle" font-family="Cinzel" font-weight="800" font-size="11" fill="#f1d6a0">N</text></g></svg>`},
-    {t:'Janela da taverna',d:'O mesmo cenário da mesa: lua, chuva e uma vela no parapeito.',svg:`<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="var(--gold)" stroke-width="1.4"/><defs><clipPath id="wb"><path d="M24 112V52a26 26 0 0 1 52 0v60z"/></clipPath><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1020"/><stop offset="1" stop-color="#2a3556"/></linearGradient></defs><path d="M20 114V52a30 30 0 0 1 60 0v62z" fill="#2a1d14"/><g clip-path="url(#wb)"><rect x="20" y="20" width="60" height="100" fill="url(#sk)"/><circle cx="62" cy="44" r="7" fill="#f3e6cc"/><circle cx="65" cy="42" r="6" fill="#0c1020" opacity=".35"/><path d="M24 104l12-10 10 6 12-14 18 18z" fill="#060810"/><path d="M38 92v-8h3v-4h3v4h3v8z" fill="#060810"/><rect x="42" y="86" width="1.4" height="1.4" fill="var(--gold)"/>${Array.from({length:22},(_,i)=>`<path d="M${24+((i*13)%52)} ${28+((i*29)%74)}l-1.5 5" stroke="#cfd8ee" stroke-width=".6" opacity=".5"/>`).join('')}<path d="M49.3 26v86M24 70h52" stroke="#2a1d14" stroke-width="2.2"/></g><rect x="16" y="112" width="68" height="5" fill="#4d3522"/><rect x="66" y="100" width="5" height="12" fill="#f1e4c6"/><path d="M68.5 92q3 4 0 8q-3-4 0-8z" fill="var(--acc)"/><circle cx="68.5" cy="97" r="9" fill="var(--acc)" opacity=".18"/></svg>`},
-    {t:'Olho e chave',d:'Desenho simétrico: o olho de quem espia e as chaves de quem troca. Fica igual de qualquer lado.',svg:`<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="var(--gold)" stroke-width="1.4"/><path d="M50 14 86 70 50 126 14 70z" fill="none" stroke="var(--gold)" stroke-width="1"/><path d="M50 22 80 70 50 118 20 70z" fill="color-mix(in srgb,var(--back2) 70%,#000)" stroke="var(--gold)" stroke-width=".6"/>${[0,180].map(r=>`<g transform="rotate(${r} 50 70)"><circle cx="50" cy="38" r="4.5" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M50 42.5v12M50 49h4M50 53h3" stroke="var(--gold)" stroke-width="1.6"/></g>`).join('')}<path d="M30 70q20-18 40 0q-20 18-40 0z" fill="#f1e4c6" stroke="var(--gold)" stroke-width="1.2"/><circle cx="50" cy="70" r="7" fill="#5fa8d8"/><circle cx="50" cy="70" r="3.4" fill="#1a120c"/><circle cx="48" cy="68" r="1.2" fill="#fff"/>${[[14,14],[86,14],[14,126],[86,126]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="var(--gold)"/>`).join('')}</svg>`}
+    {t:'Xadrez',d:'Losangos em dois tons com fios dourados cruzados, como um tecido de brasão.',svg:frame('pX',{defs:`<pattern id="pX" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45 50 70)"><rect width="12" height="12" fill="var(--back)"/><rect width="6" height="6" fill="var(--back2)"/><rect x="6" y="6" width="6" height="6" fill="var(--back2)"/><path d="M0 0h12M0 0v12" stroke="var(--gold)" stroke-width=".35" opacity=".7"/></pattern>`})},
+    {t:'Estrelas',d:'Estrelas de oito pontas encaixadas, como um piso de mosaico.',svg:frame('pS',{defs:`<pattern id="pS" width="14" height="14" patternUnits="userSpaceOnUse" x="7" y="7"><rect width="14" height="14" fill="var(--back2)"/><g fill="var(--back)" stroke="var(--gold)" stroke-width=".45">${star8(7,7,6.4)}</g><g fill="var(--gold)" opacity=".9">${star8(0,0,2)}${star8(14,0,2)}${star8(0,14,2)}${star8(14,14,2)}</g></pattern>`})},
+    {t:'Rosácea',d:'Uma rosácea de vitral no centro, com raios em leque e borda de arcos.',svg:(()=>{let rays='';for(let i=0;i<32;i++){const a=i*Math.PI/16,b=a+Math.PI/32;rays+=`<path d="M50 70L${50+Math.cos(a)*80} ${70+Math.sin(a)*80}L${50+Math.cos(b)*80} ${70+Math.sin(b)*80}z" fill="var(--back2)"/>`;}
+      let pet='';for(let i=0;i<12;i++){pet+=`<ellipse cx="50" cy="52" rx="4.4" ry="12" transform="rotate(${i*30} 50 70)" fill="var(--back)" stroke="var(--gold)" stroke-width=".6"/>`;}
+      let arcs='';for(let x=11;x<92;x+=8)arcs+=`<path d="M${x-4} 133a4 4 0 0 1 8 0M${x-4} 7a4 4 0 0 0 8 0" fill="none" stroke="var(--gold)" stroke-width=".5"/>`;
+      return frame('pR',{defs:`<pattern id="pR" width="100" height="140" patternUnits="userSpaceOnUse"><rect width="100" height="140" fill="var(--back)"/>${rays}</pattern>`,top:`<circle cx="50" cy="70" r="30" fill="var(--back2)" stroke="var(--gold)" stroke-width="1"/>${pet}<circle cx="50" cy="70" r="7" fill="var(--gold)"/><circle cx="50" cy="70" r="3.4" fill="var(--back)"/><circle cx="50" cy="70" r="34" fill="none" stroke="var(--gold)" stroke-width=".5" stroke-dasharray="1.5 2"/>${arcs}`});})()},
+    {t:'Treliça',d:'Malha fina de círculos entrelaçados, o verso clássico de baralho em versão dourada.',svg:frame('pT',{defs:`<pattern id="pT" width="8" height="8" patternUnits="userSpaceOnUse" x="7" y="7"><rect width="8" height="8" fill="var(--back)"/><circle cx="4" cy="4" r="4" fill="none" stroke="var(--gold)" stroke-width=".45" opacity=".85"/><circle cx="0" cy="0" r="4" fill="none" stroke="var(--gold)" stroke-width=".45" opacity=".85"/><circle cx="8" cy="0" r="4" fill="none" stroke="var(--gold)" stroke-width=".45" opacity=".85"/><circle cx="0" cy="8" r="4" fill="none" stroke="var(--gold)" stroke-width=".45" opacity=".85"/><circle cx="8" cy="8" r="4" fill="none" stroke="var(--gold)" stroke-width=".45" opacity=".85"/><circle cx="4" cy="4" r=".9" fill="var(--gold)"/></pattern>`,top:`<rect x="34" y="56" width="32" height="28" rx="2" fill="var(--back)" stroke="var(--gold)" stroke-width="1"/><path d="M50 60l8 10-8 10-8-10z" fill="var(--gold)"/><path d="M50 64l4.6 6-4.6 6-4.6-6z" fill="var(--back)"/>`})}
   ];
   document.getElementById('backs').innerHTML=backs.map(b=>`<div class="slot"><div class="pc back">${b.svg}</div><b>${b.t}</b><small>${b.d}</small></div>`).join('');
   const render=k=>{
     document.getElementById('suitTitle').textContent=NAME[k]+' completo';
-    document.getElementById('suitLead').textContent=F[k].lead+' Do Ás ao Rei, como o jogador vai ver na mesa.';
-    const cards=[['A',ace(k),'Ás · 1 pt'],...[2,3,4,5,6,7,8,9,10].map(n=>[n,num(n,k),n==8?'8 · vale 0':n+' · '+n+' pt']),...['J','Q','K'].map(r=>[r,fig(r,k),F[k].f[r].t+' · '+PTS[r]+' pt'])];
+    document.getElementById('suitLead').textContent='Do Ás ao Rei, como o jogador vai ver na mesa.';
+    const cards=[['A',ace(k),'Ás · 1 pt'],...[2,3,4,5,6,7,8,9,10].map(n=>[n,num(n,k),n==8?'8 · vale 0':n+' · '+n+' pt']),...['J','Q','K'].map(r=>[r,fig(r,k),COURT[r].name+' · '+PTS[r]+' pt'])];
     document.getElementById('deck').innerHTML=cards.map(([r,h,l])=>`<div class="slot">${h}<small>${l}</small></div>`).join('');
   };
   const tabs=(id,fn)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)}));
-  tabs('st',render);
+  let cur='c';
+  tabs('st',v=>{cur=v;render(v)});
+  tabs('fm',v=>{mirror=v==='m';render(cur)});
   tabs('pal',v=>document.documentElement.dataset.pal=v);
   render('c');
 }

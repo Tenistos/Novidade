@@ -52,18 +52,16 @@ _Em andamento (feita antes da Fase 2, a pedido)._
 - Naipes como num baralho comum: índice com naipe nos dois cantos e pips na disposição tradicional do 2 ao 10. Copas e ouros em vermelho, espadas e paus em tinta escura. O naipe continua sem efeito nas regras.
 - Ás decorado: naipe grande numa moldura dourada, com enfeite por naipe (coroa em copas, lapidação em ouros, espada em espadas, folhagem em paus).
 - O 8 tem fundo dourado e um selo "0".
-- Figuras: um retrato por carta, sem espelho, em desenho chapado e simples, com um ou dois traços marcantes por personagem. Índice, pontos e poder na lateral esquerda (olho azul = olhar, setas = trocar).
-  - Espadas (arquétipos próprios, sem personagens de outras obras): menestrel com chapéu de pena, feiticeira de capuz com orbe, caçador grisalho com cicatriz e espada nas costas.
-  - Copas: escudeiro de elmo torto com caneca, anfitriã com coroa e taça, banqueteiro com coroa, barba ruiva e coxa de peru.
-  - Ouros: pajem de olhos fechados com gola de babado, duquesa de peruca alta com pinta, barão com coroa, monóculo e bigode.
-  - Paus: novato careca com pintura de guerra, guerreira de tranças com cicatriz, chefe de elmo de chifres e barba.
+- Figuras: as clássicas de baralho comum (Rei de coroa e cetro com gola de arminho, Dama de coroa com flor, Valete de chapéu com pena e alabarda), desenhadas do zero em cores tradicionais (vermelho, azul, amarelo, contorno preto). Iguais em todos os naipes: só o índice muda. Padrão espelhado (tradicional); opção "inteira" disponível para comparação. Pontos e poder na lateral esquerda (olho azul = olhar, setas = trocar).
+- Descartado: personagens diferentes por naipe (pixel art e desenho chapado).
 
-**Verso: três opções para escolher**
-- Carta lacrada (envelope com lacre N), Janela da taverna (lua, chuva, vela), Olho e chave (simétrico).
+**Verso: decorativo e geométrico, sem significado** (quatro opções para escolher)
+- Xadrez (losangos em dois tons com fios dourados), Estrelas (mosaico de estrelas de oito pontas), Rosácea (vitral central com raios), Treliça (malha de círculos com medalhão). Cores seguem o canal.
+- Descartado: Carta lacrada, Janela da taverna, Olho e chave.
 
 **Pendente**
-- Escolha do verso; aprovação das figuras; logo.
-- Questão aberta: as cartas deixaram o pixel art; definir se a interface e o cenário seguem em pixel ou acompanham o desenho chapado.
+- Escolha do verso; aprovação das figuras (espelhadas ou inteiras); logo.
+- Questão aberta (aguardando): as cartas deixaram o pixel art; definir se a interface e o cenário seguem em pixel ou acompanham o desenho das cartas.
 - Animação ao usar o poder (Fase 4).
 
 ## Fase 4 — Mecânicas e interação
