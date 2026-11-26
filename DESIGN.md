@@ -13,32 +13,30 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 1 — Conceito e identidade
 
-_Em andamento. Nada aqui está aprovado ainda._
+**Aprovado em 26/11/2026.**
 
-**Já decidido**
+**Direção escolhida: Taverna medieval** (prototipos/fase1c-medieval.html)
 - Público: adultos que já jogam cartas e querem um desafio de memória.
 - Sensação de jogo (inspirada no gênero de jogos de cartas em pixel art, sem copiar a arte de nenhum jogo): cartas com peso, que balançam e pulam; números grandes que crescem na tela; impacto em cada ação; fundo escuro para as cartas saltarem aos olhos.
 - Pixel art.
+- Cenário: taverna de fantasia sombria. Parede de pedra, janela em arco com chuva, lua e castelo no morro, velas tremulando. Inspiração no gênero, sem elementos de obras específicas (nada de The Witcher/Gwent).
 - Tema só no ambiente: os textos do jogo não falam do cenário.
 - Textos curtos, com um pouco de humor, sem slogans. Ex.: "Caio errou o corte e levou uma de lembrança." Avisos do sistema sem piada.
-- Logo: parte da direção escolhida e é refinado na Fase 3.
+- Letras: Jacquard 24 (gótica em pixel: logo, títulos, avisos grandes), Jersey 15 (placar, rótulos, números), Atkinson Hyperlegible (regras, tutorial, textos longos).
+- Logo: parte desta direção (wordmark "Novidade" em Jacquard 24) e é refinado na Fase 3.
 - Cores com função fixa: fundo, painel, carta, verso, destaque (sua carta, sua vez), alerta (corte, penalidade, figuras), espiada (carta que alguém olhou), zero (o 8).
-- Letras de texto longo: Atkinson Hyperlegible.
+
+**Canais de cor**
+- Padrão: Taverna (madeira, vela âmbar, vermelho).
+- Opções que o jogador pode escolher nas configurações: Pedra e ferro (cinza frio, verde-musgo) e Brasão (verde-escuro, ouro, vermelho).
+
+**Guardado como opção futura: Cidade à noite** (prototipos/fase1b-direcao.html)
+- Mesa diante de uma janela com chuva, prédios em pixel e letreiros de neon. Canais Fita, Champanhe e Lo-fi; letras Silkscreen e VT323.
+- Pode virar um segundo cenário selecionável depois da primeira versão.
 
 **Descartado**
 - Edição Extra, Truque e Fuzuê (prototipos/fase1-identidade.html).
 - Tema "plantão de TV" e frases de efeito sobre memória e blefe.
-
-**Candidata A: Cidade à noite** (prototipos/fase1b-direcao.html)
-- Mesa diante de uma janela com chuva: prédios em pixel com janelas acesas, letreiros de neon (HOTEL, 24H, BAR).
-- Canais de cor: Fita (preferido até agora: verde-petróleo, rosa, laranja), Champanhe (elegante: quase preto, champanhe, rosé, verso bordô), Lo-fi (aconchegante: azul-arroxeado, luz de abajur laranja).
-- Letras: Silkscreen (jogo) e VT323 (números).
-
-**Candidata B: Taverna medieval** (prototipos/fase1c-medieval.html)
-- Taverna de fantasia sombria: parede de pedra, janela em arco com chuva, lua e castelo no morro, velas tremulando. Inspiração no gênero, sem elementos de obras específicas.
-- Cartas de pergaminho; figuras com selo de cera vermelho; verso em xadrez de tecido com o N num escudo.
-- Canais de cor: Taverna (madeira, vela âmbar, vermelho), Pedra e ferro (cinza frio, verde-musgo), Brasão (verde-escuro, ouro, vermelho).
-- Letras: Jacquard 24 (gótica em pixel, títulos) e Jersey 15 (números e rótulos).
 
 ## Fase 2 — A mesa
 
@@ -46,7 +44,7 @@ _Ainda não iniciada._
 
 ## Fase 3 — O baralho
 
-_Ainda não iniciada._
+_Em andamento (feita antes da Fase 2, a pedido)._
 
 ## Fase 4 — Mecânicas e interação
 
