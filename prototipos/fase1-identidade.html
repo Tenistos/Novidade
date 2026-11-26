@@ -1,0 +1,179 @@
+<title>Novidade Fase 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Libre+Franklin:wght@400;600;800&family=Abril+Fatface&family=Karla:wght@400;600&family=Bowlby+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: um jogo, mas a página é uma comparação para decidir
+   IDEA três "provas de impressão" lado a lado, cada direção num mundo próprio
+   PICTURE em cada faixa, o logo e quatro cartas (verso, Ás, 8, Rei) sobre a mesa daquele mundo
+   COLOUR cabeçalho neutro; cada faixa fixa a sua paleta
+   TYPE Anton+Libre Franklin / Abril Fatface+Karla / Bowlby One+Nunito
+   LAYOUT laptop: texto à esquerda, mesa à direita em cada faixa; celular: título, mesa, texto */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#efefef);--mute:light-dark(#5a5a5a,#a8a8a8);--rule:light-dark(#e2e2e2,#2c2c2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:36px 28px}
+header h1{font:800 clamp(32px,5vw,48px)/1.05 "Libre Franklin",sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+header p{margin:0;max-width:68ch;color:var(--mute)}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.jump a{color:var(--ink);text-decoration:none;border:1px solid var(--rule);padding:8px 14px;border-radius:999px;font-weight:600}
+.jump a:hover{border-color:var(--ink)}
+.band{padding-block:clamp(32px,5vw,64px)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.num{font-size:15px;font-weight:600;opacity:.8;margin:0 0 6px}
+.band h2{margin:0 0 6px;letter-spacing:-.02em;line-height:1.05}
+.lede{font-size:18px;margin:0 0 20px;max-width:46ch}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px}
+dt{font-weight:700}dd{margin:0}
+.sw{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.sw span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
+.sw i{width:44px;height:44px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.table{position:relative;border-radius:18px;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;align-items:center;gap:22px;overflow:hidden}
+.logo{line-height:.95;text-align:center;position:relative}
+.hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);width:100%;max-width:520px}
+.card{aspect-ratio:5/7;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card .r{position:absolute;top:7%;left:9%;line-height:1}
+.card .c{line-height:1}
+.card .p{position:absolute;bottom:6%;right:8%;font-size:13px;font-weight:700;padding:2px 7px;border-radius:999px}
+.cap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);width:100%;max-width:520px;margin-top:-12px;font-size:13px;text-align:center}
+/* A — Edição Extra */
+.dA{background:#efeee9;color:#111;font-family:"Libre Franklin",sans-serif}
+.dA h2{font:400 clamp(44px,6vw,68px)/1 Anton,sans-serif;text-transform:uppercase}
+.dA .table{background:#fff;border-top:6px solid #111;border-bottom:2px solid #111;border-radius:0;background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#ddd calc(25% - 1px) 25%)}
+.dA .logo b{display:block;font:400 clamp(48px,8vw,84px)/.9 Anton,sans-serif;letter-spacing:.01em}
+.dA .logo small{display:block;font:600 13px/1.4 "Libre Franklin";border-top:2px solid #111;border-bottom:1px solid #111;margin-top:6px;padding:2px 0}
+.dA .stamp{position:absolute;right:-26px;top:-14px;background:#ffde17;font:400 18px/1 Anton;padding:6px 10px;transform:rotate(8deg)}
+.dA .card{background:#fff;border:2px solid #111}
+.dA .card .r{font:400 clamp(18px,2.6vw,26px) Anton}
+.dA .card .c{font:400 clamp(40px,6vw,64px) Anton}
+.dA .card .p{background:#111;color:#fff}
+.dA .back{background:#e6007e radial-gradient(circle,#111 22%,transparent 24%) 0 0/9px 9px;border-color:#111}
+.dA .back::after{content:"N";font:400 clamp(30px,4vw,44px) Anton;color:#111;background:#ffde17;padding:2px 10px}
+.dA .zero{background:#ffde17}
+/* B — Truque */
+.dB{background:#3a0912 repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 14px,rgba(255,255,255,.03) 14px 30px,rgba(0,0,0,.18) 30px 44px);color:#f6eedd;font-family:Karla,sans-serif}
+.dB h2{font:400 clamp(44px,6vw,68px)/1 "Abril Fatface",serif;color:#e3b450}
+.dB dt{color:#e3b450}
+.dB .table{background:radial-gradient(ellipse at 50% 30%,#2b2420 0,#120c0b 62%,#060404 100%);box-shadow:inset 0 0 0 1px rgba(227,180,80,.35)}
+.dB .logo b{display:block;font:400 clamp(46px,7.5vw,78px)/1 "Abril Fatface",serif;color:#e3b450}
+.dB .logo small{display:block;font:400 15px Karla;letter-spacing:.04em;color:#cdbf9f;margin-top:6px}
+.dB .card{background:#f6eedd;color:#1a0c0c;border-radius:10px;box-shadow:inset 0 0 0 3px #f6eedd,inset 0 0 0 4px #b88a2e}
+.dB .card .r{font:400 clamp(18px,2.6vw,26px) "Abril Fatface"}
+.dB .card .c{font:400 clamp(36px,5.6vw,58px) "Abril Fatface"}
+.dB .card .p{background:#3a0912;color:#e3b450}
+.dB .back{background:#0c0808;box-shadow:inset 0 0 0 4px #0c0808,inset 0 0 0 5px #e3b450}
+.dB .back svg{width:62%}
+.dB .zero{box-shadow:inset 0 0 0 3px #f6eedd,inset 0 0 0 6px #e3b450;background:#fff6dc}
+/* C — Fuzuê */
+.dC{background:#ff5a1f;color:#1b1030;font-family:Nunito,sans-serif}
+.dC h2{font:400 clamp(40px,5.6vw,62px)/1 "Bowlby One",sans-serif}
+.dC .table{background:#1f3bff;border-radius:28px;background-image:radial-gradient(circle at 3% 4%,#ffd23f 0 30px,transparent 31px),radial-gradient(circle at 99% 2%,#ff9ad5 0 40px,transparent 41px)}
+.dC .logo b{display:block;font:400 clamp(44px,7vw,74px)/1 "Bowlby One",sans-serif;color:#fff;text-shadow:4px 4px 0 #1b1030}
+.dC .logo small{display:inline-block;font:900 15px Nunito;background:#ffd23f;color:#1b1030;padding:3px 12px;border-radius:999px;margin-top:8px;transform:rotate(-3deg)}
+.dC .card{background:#fff;border-radius:16px;border:3px solid #1b1030;box-shadow:4px 4px 0 #1b1030}
+.dC .card .r{font:400 clamp(18px,2.6vw,26px) "Bowlby One"}
+.dC .card .c{font:400 clamp(36px,5.6vw,58px) "Bowlby One"}
+.dC .card .p{background:#1b1030;color:#ffd23f}
+.dC .back{background:#ffd23f radial-gradient(circle,#ff5a1f 28%,transparent 30%) 0 0/18px 18px}
+.dC .back::after{content:"!";font:400 clamp(30px,4.4vw,48px) "Bowlby One";color:#fff;background:#1b1030;width:1.4em;height:1.4em;border-radius:50%;display:grid;place-items:center}
+.dC .zero{background:#7cf0b4}
+.dC .cap,.dA .cap{color:inherit}.dB .cap{color:#cdbf9f}
+.dA .cap,.dC .cap{font-weight:600}
+.dC .cap{color:#fff}
+.note{padding-block:28px 44px;color:var(--mute);font-size:15px}
+.note p{margin:0 0 6px;max-width:72ch}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.grid .table{order:-1}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr);gap:2px 0}dd{margin-bottom:8px}.dA .stamp{right:-6px;top:-22px}}
+</style>
+
+<header class="pad"><div class="wrap">
+  <h1>Novidade: três caminhos de identidade</h1>
+  <p>Cada faixa abaixo é uma direção completa: nome, logo, paleta, letras e as mesmas quatro cartas (o verso, o Ás, o 8 e o Rei). Como o naipe não conta em nenhuma regra, todas as direções mostram na carta quantos pontos ela vale. Compare e me diga no chat qual caminho seguir, ou o que misturar.</p>
+  <nav class="jump"><a href="#extra">1 · Edição Extra</a><a href="#truque">2 · Truque</a><a href="#fuzue">3 · Fuzuê</a></nav>
+</div></header>
+
+<section id="extra" class="band pad dA"><div class="wrap grid">
+  <div>
+    <p class="num">Direção 1</p>
+    <h2>Edição Extra</h2>
+    <p class="lede">Cada carta comprada é a notícia do dia. A mesa é uma primeira página de jornal popular, e o blefe é boato de banca.</p>
+    <dl>
+      <dt>Tema</dt><dd>Jornal popular, banca de revista, manchete de última hora.</dd>
+      <dt>Atmosfera</dt><dd>Urgente, bem-humorada, papel e tinta.</dd>
+      <dt>Referências</dt><dd>Primeiras páginas de tabloide, retícula de impressão, carimbo "EXTRA".</dd>
+      <dt>Letras</dt><dd>Anton para manchetes e valores; Libre Franklin para textos.</dd>
+      <dt>Tom</dt><dd>Espirituoso, de fofoca: "Fontes dizem que o Bruno tem um Rei."</dd>
+      <dt>Nome e mecânica</dt><dd>"Novidade" vira literalmente a notícia que você acabou de receber. Lembrar onde está cada carta é ler o jornal com atenção; blefar é espalhar boato.</dd>
+    </dl>
+    <div class="sw"><span><i style="background:#efeee9"></i>papel</span><span><i style="background:#111"></i>tinta</span><span><i style="background:#e6007e"></i>magenta</span><span><i style="background:#ffde17"></i>marca-texto</span></div>
+  </div>
+  <div class="table" data-set="A">
+    <div class="logo"><b>NOVIDADE</b><small>O jornal que você não pode ler</small><span class="stamp">EXTRA!</span></div>
+  </div>
+</div></section>
+
+<section id="truque" class="band pad dB"><div class="wrap grid">
+  <div>
+    <p class="num">Direção 2</p>
+    <h2>Truque</h2>
+    <p class="lede">Um número de mágica sob o holofote: cartas que somem, trocam de lugar e reaparecem. Quem joga é o ilusionista e também a plateia.</p>
+    <dl>
+      <dt>Tema</dt><dd>Teatro de ilusionismo, cortina de veludo, palco antigo.</dd>
+      <dt>Atmosfera</dt><dd>Misteriosa, elegante, de suspense.</dd>
+      <dt>Referências</dt><dd>Cartazes de mágicos do início do século XX, filetes dourados, um olho que tudo vê.</dd>
+      <dt>Letras</dt><dd>Abril Fatface para títulos e valores; Karla para textos.</dd>
+      <dt>Tom</dt><dd>Teatral e sussurrado: "Respeitável público, a Dama revelou algo..."</dd>
+      <dt>Nome e mecânica</dt><dd>A "novidade" é a carta tirada da cartola. Os poderes de olhar e trocar são truques de mão, e a revelação final é o grande "tcharã".</dd>
+    </dl>
+    <div class="sw"><span><i style="background:#3a0912"></i>veludo</span><span><i style="background:#e3b450"></i>ouro</span><span><i style="background:#f6eedd"></i>marfim</span><span><i style="background:#0c0808"></i>coxia</span></div>
+  </div>
+  <div class="table" data-set="B">
+    <div class="logo"><b>Novidade</b><small>um jogo de memória e ilusão</small></div>
+  </div>
+</div></section>
+
+<section id="fuzue" class="band pad dC"><div class="wrap grid">
+  <div>
+    <p class="num">Direção 3</p>
+    <h2>Fuzuê</h2>
+    <p class="lede">A mesa de família no fim de semana, todo mundo falando ao mesmo tempo. Cores fortes, formas redondas, figurinhas que pulam.</p>
+    <dl>
+      <dt>Tema</dt><dd>Brincadeira de roda, feira, pop brasileiro.</dd>
+      <dt>Atmosfera</dt><dd>Festiva, barulhenta, acolhedora.</dd>
+      <dt>Referências</dt><dd>Cartazes de lambe-lambe, figurinhas de álbum, embalagens de doce.</dd>
+      <dt>Letras</dt><dd>Bowlby One para títulos e valores; Nunito para textos.</dd>
+      <dt>Tom</dt><dd>Brincalhão e direto: "Corta! Corta! Opa, errou, toma uma."</dd>
+      <dt>Nome e mecânica</dt><dd>"Novidade" é aquilo que todo mundo quer saber primeiro na roda. O corte vira a gritaria da mesa, e o blefe é a provocação entre amigos.</dd>
+    </dl>
+    <div class="sw"><span><i style="background:#ff5a1f"></i>laranja</span><span><i style="background:#1f3bff"></i>azulão</span><span><i style="background:#ffd23f"></i>gema</span><span><i style="background:#7cf0b4"></i>menta</span><span><i style="background:#1b1030"></i>tinta</span></div>
+  </div>
+  <div class="table" data-set="C">
+    <div class="logo"><b>novidade</b><br><small>quem lembra, ganha!</small></div>
+  </div>
+</div></section>
+
+<footer class="note pad"><div class="wrap">
+  <p>São protótipos de estilo, não do jogo: a disposição da mesa (Fase 2) e o desenho completo das cartas (Fase 3) vêm depois. As letras são todas gratuitas, do Google Fonts.</p>
+</div></footer>
+
+<script>
+{
+  const eye='<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#e3b450" stroke-width="3"><path d="M8 50 Q50 12 92 50 Q50 88 8 50Z"/><circle cx="50" cy="50" r="15"/><path d="M50 8v12M50 80v12M14 22l8 8M86 22l-8 8M14 78l8-8M86 78l-8-8"/></g><circle cx="50" cy="50" r="6" fill="#e3b450"/></svg>';
+  const cards=[
+    {k:'back',cap:'verso'},
+    {r:'A',c:'A',p:'1 pt',cap:'Ás'},
+    {r:'8',c:'8',p:'0 pt',zero:1,cap:'8, vale zero'},
+    {r:'K',c:'K',p:'13 pt',cap:'Rei: olha 2, troca'}
+  ];
+  document.querySelectorAll('.table').forEach(t=>{
+    const set=t.dataset.set;
+    const hand=cards.map(x=>x.k==='back'
+      ?`<div class="card back">${set==='B'?eye:''}</div>`
+      :`<div class="card${x.zero?' zero':''}"><span class="r">${x.r}</span><span class="c">${x.c}</span><span class="p">${x.p}</span></div>`).join('');
+    t.insertAdjacentHTML('beforeend',`<div class="hand">${hand}</div><div class="cap">${cards.map(x=>`<span>${x.cap}</span>`).join('')}</div>`);
+  });
+}
+</script>
