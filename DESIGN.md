@@ -50,6 +50,7 @@ _Em andamento (feita antes da Fase 2, a pedido)._
 - Baralho comum: as 52 faces são os desenhos clássicos de Adrian Kennard, em domínio público (CC0), guardados em assets/cartas.json (licença em assets/LICENCA-CARTAS.md). Figuras tradicionais, diferentes em cada naipe e espelhadas; números e naipes na disposição tradicional.
 - Ajustes nossos: fundo da carta em branco quente (#fbf7ee); o 8 com fundo dourado (#f3dc9a) porque vale zero; Ás de espadas sem o QR code e o endereço do site do autor.
 - Verso: Treliça. Malha de círculos dourados com medalhão central; cor de fundo segue o canal (Taverna, Pedra e ferro, Brasão).
+- Texturas em teste (camada por cima da face, sem mexer no desenho): Limpa, Linho, Pergaminho, Envelhecida (com marca de caneca), À luz de vela. Aguardando escolha.
 - Pontos e poderes não ficam impressos na carta; como mostrá-los durante o jogo fica para a Fase 4.
 
 **Descartado**

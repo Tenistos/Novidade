@@ -39,15 +39,28 @@ main{padding-block:24px 40px}
 .side .pc{max-width:260px;margin:0 auto}
 .not{color:var(--mute);font-size:15px;padding-block:0 48px}
 .not p{margin:0 0 6px;max-width:80ch}
+
+/* texturas: camada por cima da face, sem mexer no desenho */
+.pc::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+[data-tex=linho] .pc::after{background:repeating-linear-gradient(0deg,rgba(90,70,40,.10) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(90,70,40,.10) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+[data-tex=linho] .pc{background:#f6f0e2}
+[data-tex=pergaminho] .pc::after{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .30 0 0 0 0 .12 0 0 0 .38 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(120,80,30,.28) 100%),linear-gradient(rgba(214,180,120,.30),rgba(214,180,120,.30));mix-blend-mode:multiply}
+[data-tex=envelhecida] .pc::after{background:radial-gradient(circle at 30% 78%,transparent 0 15%,rgba(120,70,20,.20) 15.6% 17%,rgba(120,70,20,.08) 17.5% 18.5%,transparent 19%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(90,55,20,.45) 100%),linear-gradient(rgba(200,160,90,.35),rgba(200,160,90,.35));mix-blend-mode:multiply}
+[data-tex=envelhecida] .pc img{filter:saturate(.75) contrast(.95)}
+[data-tex=envelhecida] .pc{box-shadow:0 0 0 1px rgba(60,35,10,.6),4px 5px 0 var(--sh)}
+[data-tex=vela] .pc::after{background:radial-gradient(circle at 10% 6%,rgba(255,236,190,0) 0,rgba(255,236,190,0) 30%,transparent 31%),linear-gradient(135deg,rgba(255,206,130,.18) 0%,rgba(230,150,60,.28) 45%,rgba(90,40,10,.55) 100%);mix-blend-mode:multiply}
+[data-tex=vela] .pc{box-shadow:0 0 0 1px rgba(0,0,0,.45),4px 5px 0 var(--sh),0 0 26px rgba(240,168,48,.18)}
+.texnote{margin:10px 0 0;color:var(--mute);font-size:15px;max-width:70ch}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.side .pc{max-width:200px}.deck{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){.deck{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 
 <header class="pad"><div class="wrap">
   <h1>Novidade: o baralho</h1>
-  <p>Baralho comum, com as figuras tradicionais (Rei, Dama e Valete diferentes em cada naipe, espelhados) e o verso em treliça dourada. O 8 ganha fundo dourado porque vale zero. Pontos e poderes aparecem embaixo de cada carta; como mostrá-los durante o jogo fica para a Fase 4.</p>
+  <p>Teste de texturas: escolha uma abaixo e veja nas cartas e no verso. Baralho comum, com as figuras tradicionais (Rei, Dama e Valete diferentes em cada naipe, espelhados) e o verso em treliça dourada. O 8 ganha fundo dourado porque vale zero. Pontos e poderes aparecem embaixo de cada carta; como mostrá-los durante o jogo fica para a Fase 4.</p>
   <div class="ctrl">
     <div><span>Naipe</span><div class="tabs" id="st"><button data-v="H" aria-pressed="true">♥ Copas</button><button data-v="D" aria-pressed="false">♦ Ouros</button><button data-v="S" aria-pressed="false">♠ Espadas</button><button data-v="C" aria-pressed="false">♣ Paus</button></div></div>
+    <div><span>Textura</span><div class="tabs" id="tex"><button data-v="limpa" aria-pressed="false">Limpa</button><button data-v="linho" aria-pressed="false">Linho</button><button data-v="pergaminho" aria-pressed="true">Pergaminho</button><button data-v="envelhecida" aria-pressed="false">Envelhecida</button><button data-v="vela" aria-pressed="false">À luz de vela</button></div></div>
     <div><span>Canal de cor do verso</span><div class="tabs" id="pal"><button data-v="taverna" aria-pressed="true">Taverna</button><button data-v="ferro" aria-pressed="false">Pedra e ferro</button><button data-v="brasao" aria-pressed="false">Brasão</button></div></div>
   </div>
 </div></header>
@@ -61,6 +74,7 @@ main{padding-block:24px 40px}
   <div class="deckwrap">
     <h2 id="suitTitle">Copas</h2>
     <div class="deck" id="deck"></div>
+    <p class="texnote" id="texnote"></p>
   </div>
 </div></main>
 
@@ -88,6 +102,9 @@ main{padding-block:24px 40px}
   const tabs=(id,fn)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)}));
   tabs('st',v=>{cur=v;render();});
   tabs('pal',v=>document.documentElement.dataset.pal=v);
+  const TX={limpa:'Limpa: as cartas como vieram, em branco quente.',linho:'Linho: a trama fina de tecido dos baralhos de verdade. Discreta, só se nota de perto.',pergaminho:'Pergaminho: papel quente com fibras e bordas um pouco mais escuras. Combina com a taverna sem atrapalhar a leitura.',envelhecida:'Envelhecida: amarelada, com bordas gastas e a marca de uma caneca, como um baralho que passou anos na mesa da taverna.',vela:'À luz de vela: luz quente vindo do canto de cima, e a carta escurecendo para o lado oposto.'};
+  const setTex=v=>{document.documentElement.dataset.tex=v;document.getElementById('texnote').textContent=TX[v];};
+  tabs('tex',setTex);setTex('pergaminho');
   render();
 }
 </script>
