@@ -58,7 +58,7 @@ _Em andamento (feita antes da Fase 2, a pedido)._
 - Versos: Carta lacrada, Janela da taverna, Olho e chave, Xadrez, Estrelas, Rosácea.
 
 **Pendente**
-- Logo: três conceitos em teste (prototipos/fase3-logo.html): Letreiro (nome em ouro com filete e naipes), Brasão (escudo vinho com N e faixa de pergaminho), Placa da taverna (placa de madeira pendurada). Letra gótica limpa (Pirata One) ou em pixel (Jacquard 24). Aguardando escolha.
+- Logo: escolhido o Letreiro (nome em ouro com sombra e filete com naipes). Em teste: N maior e ornamentado em fraktur (UnifrakturMaguntia) com o resto do nome em Pirata One, em três versões (prototipos/fase3-logo.html): Fraktur, Capitular (N em caixa vinho iluminada) e Floreio (N grande com cauda caligráfica). Aguardando escolha.
 - Questão aberta (aguardando): as cartas não são pixel art; definir se a interface e o cenário seguem em pixel ou acompanham o visual clássico das cartas.
 
 ## Fase 4 — Mecânicas e interação
