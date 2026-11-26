@@ -51,7 +51,7 @@ _Em andamento (feita antes da Fase 2, a pedido)._
 - Naipes: aparecem só como enfeite, pequenos junto ao índice. Copas e ouros em vermelho; espadas e paus em tinta escura. O naipe continua sem efeito nas regras.
 - O 8 tem fundo dourado e etiqueta "zero".
 - Verso: xadrez de tecido com o N num escudo.
-- Figuras diferentes para cada naipe (12 no total), todas no mesmo traço de pixel art e espelhadas (cabeça para cima e para baixo), como nas cartas tradicionais. O poder é o mesmo por figura em qualquer naipe e aparece numa faixa no meio da carta, com os pontos: azul = olhar, vermelho = trocar.
+- Figuras diferentes para cada naipe (12 no total), todas no mesmo traço. Uma figura só por carta, sem espelho, ocupando a moldura; índice no canto superior esquerdo, sobre o fundo; pontos e poder numa faixa na base (azul = olhar, vermelho = trocar).
 
 **Figuras propostas** (prototipos/fase3-figuras.html, aguardando aprovação)
 - Espadas, aventureiros de estrada (arquétipos próprios, sem personagens de outras obras): Valete menestrel, Dama feiticeira, Rei caçador.
@@ -60,9 +60,7 @@ _Em andamento (feita antes da Fase 2, a pedido)._
 - Paus, brutos do norte: Valete novato com clava, Dama guerreira com machado, Rei chefe com elmo de chifres.
 
 - Personagens das 12 figuras aprovados.
-- Retratos detalhados, não retrô, com traço fino: pixels pequenos (84 x 66 por metade da figura), contorno de 1 pixel, luz e sombra em degradê, sobrancelhas, olhos e boca finos.
-- Rei de espadas: cabelo curto grisalho preso, barba mais escura, espada em punho na frente do ombro.
-- Rei de copas: coroa mais baixa, cabelo escuro aparecendo dos lados, barba ruiva.
+- Retratos simples e característicos: traço fino (pixels pequenos, contorno de 1 pixel), cores chapadas com uma sombra simples, só um ou dois traços marcantes por personagem (ex.: chapéu de pena, capuz, cicatriz, caneca, coroa e taça, monóculo, peruca alta, pintura de guerra, tranças, elmo de chifres).
 - Ases decorados: naipe grande com moldura dourada e enfeite próprio (coroa em copas, lapidação em ouros, espada em espadas, folhagem em paus).
 
 **Pendente**
