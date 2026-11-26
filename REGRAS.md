@@ -143,9 +143,23 @@ O texto original deixava estes pontos em aberto; a tabela mostra o que foi decid
 | Carta entregue após corte alheio | Escolhida por quem cortou, sem ninguém olhar | Escolhida ao acaso |
 | Erro no corte de carta alheia | Só quem tentou é penalizado | Dono também recebe a carta de volta revelada |
 
+### Decisões do Passo 0 (26/11/2026)
+
+| Ponto em aberto | Decisão adotada |
+|---|---|
+| Quando a janela de corte fecha se o próximo jogador bate antes de comprar | A janela fecha quando o próximo jogador começa a vez, seja comprando, seja batendo |
+| Errar um corte fecha a janela? | Não. A janela continua aberta para os demais |
+| Quem errou um corte pode tentar de novo? | Não pode descartar de novo sobre a mesma carta do topo |
+| Quem bateu pode cortar nos últimos turnos dos outros? | Não. Quem bateu não faz mais nada na rodada |
+| J e K podem trocar uma carta com uma posição vazia? | Não. A troca é sempre entre duas cartas que existem |
+| Empate que persiste após o critério "menos pontos na última rodada" | Vitória dividida entre os empatados |
+| Quem dá as cartas se o dealer foi eliminado | O próximo jogador ainda não eliminado à esquerda dele |
+| Regra opcional "risco de bater" | Desligada |
+| Jogador que fica sem cartas | Considera-se que bateu, obrigatoriamente |
+
 ### Casos-limite
 
-- **Jogador sem cartas:** soma 0 na rodada. Continua jogando, mas só pode descartar a carta comprada (pode usar o poder dela). Não pode cortar carta de outro jogador.
+- **Jogador sem cartas:** soma 0 na rodada e considera-se que bateu, obrigatoriamente (ver decisões do Passo 0).
 - **Penalidade com monte vazio:** primeiro forma-se o novo monte com o descarte (seção 3), depois compra-se a penalidade.
 - **Carta revelada por erro de corte:** volta virada para baixo. Quem lembrar dela pode usar a informação.
 - **Conversa na mesa:** pode falar e blefar à vontade. Não pode mostrar cartas a outro jogador nem olhar as próprias fora das regras.
