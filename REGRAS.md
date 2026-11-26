@@ -156,6 +156,9 @@ O texto original deixava estes pontos em aberto; a tabela mostra o que foi decid
 | Quem dá as cartas se o dealer foi eliminado | O próximo jogador ainda não eliminado à esquerda dele |
 | Regra opcional "risco de bater" | Desligada |
 | Jogador que fica sem cartas | Considera-se que bateu, obrigatoriamente |
+| Corte em cadeia depois de um erro | Quem errou fica fora até a janela fechar, mesmo que entrem outras cartas de mesmo valor no topo |
+| Como termina a rodada na batida automática (sem cartas) | Igual à batida normal: a partir do turno seguinte, cada um dos outros jogadores joga uma última vez; depois todos revelam |
+| Ficar sem cartas na primeira volta | A batida automática vale mesmo assim (exceção à proibição de bater na primeira volta) |
 
 ### Casos-limite
 
