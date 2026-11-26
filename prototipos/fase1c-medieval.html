@@ -1,0 +1,224 @@
+<title>Novidade Taverna Medieval</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Jersey+15&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: um jogo; a página apresenta uma segunda direção de arte para comparar
+   IDEA taverna de fantasia sombria numa noite de chuva: parede de pedra, janela em arco, velas; o tema é só ambiente
+   PICTURE a mesma mesa em andamento, agora sobre a parede da taverna com janela, lua, castelo e velas tremulando
+   COLOUR mundo noturno fixo; três canais: Taverna, Pedra e Ferro, Brasão
+   TYPE Jacquard 24 (gótico em pixel, títulos) + Jersey 15 (números e rótulos) + Atkinson Hyperlegible (texto)
+   LAYOUT igual à cidade à noite, para comparação justa; celular: placar vira faixa sobre a mesa */
+:root{color-scheme:dark;--bg:#1a120c;--bg2:#24180f;--panel:#2e1f14;--line:#4d3522;--ink:#f3e6cc;--mute:#cdb895;--acc:#f0a830;--hot:#c8322a;--info:#8fc4d8;--gold:#ffd760;--card:#efe0bd;--cardink:#22160d;--back:#6e1e1a;--back2:#4d1310;--stone:#2a221e;--stone2:#352b25;--sky1:#0c1020;--sky2:#26314d;--moon:#f3e6cc;--sh:#0b0705}
+[data-pal=ferro]{--bg:#121518;--bg2:#1a1e23;--panel:#20262c;--line:#3a444e;--ink:#e8ecef;--mute:#aab4bd;--acc:#9fd0a0;--hot:#d0463a;--info:#8fb8e0;--gold:#e8d27a;--card:#e4e2da;--cardink:#14181c;--back:#3d4a3a;--back2:#2b3529;--stone:#22272c;--stone2:#2c3238;--sky1:#0a0d12;--sky2:#1f2a36;--moon:#dfe6ea;--sh:#06080a}
+[data-pal=brasao]{--bg:#0e1712;--bg2:#14211a;--panel:#1a2a21;--line:#2f4a3a;--ink:#f1ead6;--mute:#bfc7ad;--acc:#e3b64a;--hot:#b8262f;--info:#a6d6e8;--gold:#ffe27a;--card:#f2e7c9;--cardink:#10180f;--back:#1d4a33;--back2:#123322;--stone:#1c231f;--stone2:#252e28;--sky1:#070b10;--sky2:#1c2a33;--moon:#f1ead6;--sh:#050806}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:30px 20px}
+.hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font:400 clamp(38px,5.6vw,60px)/1 "Jacquard 24",serif;margin:0;color:var(--acc)}
+header p{margin:8px 0 0;color:var(--mute);max-width:58ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:400 20px "Jersey 15";color:var(--ink);background:var(--panel);border:0;padding:8px 14px;min-height:44px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line),4px 4px 0 var(--sh)}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--cardink);box-shadow:inset 0 0 0 2px var(--acc),4px 4px 0 var(--sh)}
+.tabs button:active{transform:translate(2px,2px)}
+.scene{position:relative;overflow:hidden;background:var(--stone);box-shadow:inset 0 0 0 3px var(--line);display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr);min-height:620px}
+.bgart{position:absolute;inset:0;width:100%;height:100%}
+.felt{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 58% 58%,color-mix(in srgb,var(--bg) 62%,transparent) 0,color-mix(in srgb,var(--bg) 30%,transparent) 60%,transparent 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.flame{animation:flick .5s steps(2) infinite}
+.flame.b{animation-duration:.7s}
+@keyframes flick{50%{opacity:.7;transform:translateY(-2px)}}
+.rainline{animation:rain .8s linear infinite}
+@keyframes rain{to{transform:translate(-6px,40px)}}
+.hud{position:relative;z-index:2;background:var(--panel);box-shadow:inset -3px 0 0 var(--line);padding:18px;display:flex;flex-direction:column;gap:14px}
+.logo{font:400 40px/1 "Jacquard 24";color:var(--acc);text-shadow:3px 3px 0 var(--sh)}
+.box{background:var(--bg);padding:10px 12px;box-shadow:inset 0 0 0 2px var(--line)}
+.box label{display:block;font:400 17px/1 "Jersey 15";color:var(--mute)}
+.big{font:400 46px/1 "Jersey 15";white-space:nowrap}
+.big em{font-style:normal;font-size:26px;color:var(--mute)}
+.meter{height:14px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--line);margin-top:6px;position:relative}
+.meter i{position:absolute;inset:3px auto 3px 3px;background:var(--hot)}
+.who{display:grid;grid-template-columns:minmax(0,1fr) auto;font:400 22px/1.2 "Jersey 15";gap:2px 10px}
+.who b{font-weight:400;color:var(--acc)}
+.feed{font-size:14px;line-height:1.4;color:var(--mute)}
+.feed p{margin:0 0 6px}.feed b{color:var(--ink)}
+.cutbar{background:var(--hot);color:var(--ink);font:400 19px "Jersey 15";padding:6px 10px;display:flex;justify-content:space-between;align-items:center;box-shadow:4px 4px 0 var(--sh)}
+.table{position:relative;z-index:2;display:grid;grid-template-rows:auto 1fr auto;gap:18px;padding:22px clamp(14px,3vw,36px)}
+.opps{display:flex;justify-content:space-around;gap:16px;flex-wrap:wrap}
+.opp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.opp span,.pile,.me span{font:400 21px "Jersey 15";color:var(--ink);text-shadow:2px 2px 0 var(--sh)}
+.g2{display:grid;grid-template-columns:repeat(2,var(--w));gap:6px}
+.mid{display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,48px);flex-wrap:wrap}
+.pile{display:flex;flex-direction:column;align-items:center;gap:6px}
+.held{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+.held .tag{font:400 19px "Jersey 15";color:var(--cardink);background:var(--acc);padding:3px 10px;box-shadow:3px 3px 0 var(--sh)}
+.halo{position:absolute;inset:-30px;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 38%,transparent) 0,transparent 65%);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.me{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pop{position:absolute;z-index:3;font:400 clamp(34px,4.6vw,52px)/1 "Jacquard 24";color:var(--hot);text-shadow:3px 3px 0 var(--sh),-1px -1px 0 var(--ink);animation:bob 1.6s steps(4) infinite}
+.pop.a{right:7%;top:42%}
+.pop.b{right:14%;bottom:9%;color:var(--gold);font:400 clamp(26px,3.4vw,38px) "Jersey 15";animation-delay:-.8s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.pc{position:relative;width:var(--w);aspect-ratio:5/7;flex:none}
+.pc .s,.pc .f,.pc .in{position:absolute;clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px),0 6px,3px 6px,3px 3px,6px 3px)}
+.pc .s{inset:5px -5px -5px 5px;background:var(--sh)}
+.pc .f{inset:0;background:var(--cardink)}
+.pc .in{inset:3px;background:var(--card) radial-gradient(circle at 30% 20%,rgba(255,255,255,.25),transparent 60%);color:var(--cardink);display:grid;place-items:center;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px color-mix(in srgb,var(--cardink) 40%,transparent)}
+.pc.back .in{background:var(--back) repeating-conic-gradient(var(--back2) 0 25%,transparent 0 50%) 0 0/10px 10px;box-shadow:inset 0 0 0 3px var(--back),inset 0 0 0 5px var(--acc)}
+.pc.back .in::after{content:"N";font:400 calc(var(--w)*.5)/1 "Jacquard 24";color:var(--acc);background:var(--cardink);width:.9em;height:1.05em;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
+.pc .r{position:absolute;top:6%;left:11%;font:400 calc(var(--w)*.26)/1 "Jersey 15"}
+.pc .c{font:400 calc(var(--w)*.62)/1 "Jacquard 24"}
+.pc .p{position:absolute;bottom:6%;right:9%;font:400 calc(var(--w)*.17)/1 "Jersey 15";background:var(--cardink);color:var(--card);padding:1px 5px}
+.pc .pw{position:absolute;bottom:6%;left:11%;font:400 calc(var(--w)*.12)/1.05 "Jersey 15";color:var(--cardink);opacity:.8}
+.pc.fig .c{color:var(--hot)}
+.pc.fig .in::before{content:"";position:absolute;top:7%;right:10%;width:calc(var(--w)*.17);aspect-ratio:1;border-radius:50%;background:var(--hot);box-shadow:inset -2px -2px 0 rgba(0,0,0,.3)}
+.tilt{transform:rotate(-6deg);animation:wob 3s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-3deg) translateY(-6px)}}
+.float{animation:fl 3.4s ease-in-out infinite}
+.float:nth-child(2){animation-delay:-1.1s}.float:nth-child(3){animation-delay:-2.2s}.float:nth-child(4){animation-delay:-.6s}
+@keyframes fl{50%{transform:translateY(-4px)}}
+.lift{transform:translateY(-10px)}
+.lift .f{background:var(--info)}
+.band{padding-block:clamp(36px,5vw,60px)}
+h2{font:400 clamp(34px,4.2vw,46px)/1.05 "Jacquard 24";margin:0 0 8px;color:var(--acc)}
+.intro{color:var(--mute);margin:0 0 22px;max-width:66ch;font-size:17px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:10px 0;border-bottom:2px solid var(--line);display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px}
+.list b{font:400 20px/1.3 "Jersey 15";color:var(--acc)}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sw div{background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);padding:8px;font-size:14px}
+.sw i{display:block;height:46px;margin-bottom:6px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.sw b{display:block;font:400 18px "Jersey 15"}
+.type div{padding:12px 0;border-bottom:2px solid var(--line)}
+.type small{display:block;color:var(--mute);font-size:14px}
+.not{color:var(--mute);font-size:15px;padding-block:8px 48px}
+@media(max-width:860px){.scene{grid-template-columns:minmax(0,1fr)}.hud{box-shadow:inset 0 -3px 0 var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hud .logo,.hud .cutbar,.hud .feed{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.big{font-size:38px}.pop{display:none}.sw{grid-template-columns:repeat(2,minmax(0,1fr))}.list li{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<header class="pad"><div class="wrap hd">
+  <div>
+    <h1>Novidade: taverna</h1>
+    <p>A mesma mesa, agora numa taverna de fantasia sombria: parede de pedra, janela em arco com chuva e lua, castelo no morro e velas tremulando. O cenário dá o clima; os textos do jogo não falam dele.</p>
+  </div>
+  <div class="tabs" role="group" aria-label="Canal de cores">
+    <button data-p="taverna" aria-pressed="true">Taverna</button>
+    <button data-p="ferro" aria-pressed="false">Pedra e ferro</button>
+    <button data-p="brasao" aria-pressed="false">Brasão</button>
+  </div>
+</div></header>
+
+<div class="pad"><div class="wrap">
+<section class="scene" aria-label="Mesa de exemplo numa taverna à noite, rodada 3, sua vez">
+  <svg class="bgart" id="art" aria-hidden="true"></svg>
+  <div class="felt"></div>
+  <aside class="hud">
+    <div class="logo">Novidade</div>
+    <div class="box"><label>Rodada</label><div class="big">3</div></div>
+    <div class="box"><label>Seu total</label><div class="big">27<em> / 50</em></div><div class="meter"><i style="width:calc(54% - 6px)"></i></div></div>
+    <div class="box who"><span>Ana</span><b>18</b><span>Bruno</span><b>41</b><span>Caio</span><b>33</b></div>
+    <div class="feed"><p><b>Bruno</b> olhou uma carta da Ana. Diz que não era nada.</p><p><b>Caio</b> errou o corte e levou uma de lembrança.</p></div>
+    <div class="cutbar"><span>Corte aberto</span><span>2,4 s</span></div>
+  </aside>
+  <div class="table">
+    <div class="opps" id="opps"></div>
+    <div class="mid">
+      <div class="pile"><div id="deck"></div>monte · 31</div>
+      <div class="pile"><div id="disc"></div>descarte</div>
+      <div class="held"><div class="halo"></div><div id="held" class="tilt"></div><span class="tag">Sua carta</span></div>
+    </div>
+    <div class="me"><div class="g2" id="mine"></div><span>você</span></div>
+  </div>
+  <div class="pop a">Corte!</div>
+  <div class="pop b">+0</div>
+</section>
+</div></div>
+
+<section class="band pad"><div class="wrap two">
+  <div>
+    <h2>O que muda em relação à cidade</h2>
+    <p class="intro">A mecânica, o tom dos textos e a sensação de jogo são os mesmos. Muda o mundo em volta.</p>
+    <ul class="list">
+      <li><b>Cenário</b><span>Taverna de pedra com janela em arco, chuva, lua e um castelo no morro.</span></li>
+      <li><b>Luz</b><span>Velas tremulando no lugar do neon. Luz quente e baixa.</span></li>
+      <li><b>Cartas</b><span>Face de pergaminho; figuras com selo de cera vermelho, que marca o poder.</span></li>
+      <li><b>Verso</b><span>Xadrez de tecido com o N num escudo.</span></li>
+      <li><b>Letras</b><span>Gótica em pixel nos títulos; números em pixel simples para leitura rápida.</span></li>
+    </ul>
+  </div>
+  <div class="type">
+    <h2>Letras</h2>
+    <p class="intro">Todas gratuitas, do Google Fonts.</p>
+    <div><span style="font:400 46px/1 'Jacquard 24'">Novidade · Bati!</span><small>Jacquard 24: logo, títulos e avisos grandes</small></div>
+    <div><span style="font:400 40px/1 'Jersey 15'">27 / 50 · +13</span><small>Jersey 15: placar, rótulos e números</small></div>
+    <div><span style="font:700 20px/1.3 'Atkinson Hyperlegible'">Corte: descarte uma carta de mesmo valor.</span><small>Atkinson Hyperlegible: regras, tutorial e textos longos</small></div>
+  </div>
+</div></section>
+
+<section class="band pad" style="padding-top:0"><div class="wrap">
+  <h2>Paleta do canal</h2>
+  <p class="intro">As funções das cores são as mesmas da cidade à noite; só os tons mudam.</p>
+  <div class="sw" id="sw"></div>
+</div></section>
+
+<footer class="pad not"><div class="wrap">Protótipo de direção de arte para comparar com a cidade à noite. A inspiração é a fantasia medieval sombria como gênero; nada aqui vem de uma obra específica.</div></footer>
+
+<script>
+{
+  const card=(o,w)=>{
+    const cls=['pc',o.back?'back':'',o.fig?'fig':'',o.cls||''].join(' ');
+    const inner=o.back?'':`<span class="r">${o.r}</span><span class="c">${o.r}</span>${o.pw?`<span class="pw">${o.pw}</span>`:''}<span class="p">${o.p}</span>`;
+    return `<div class="${cls}" style="--w:${w}"><i class="s"></i><i class="f"></i><div class="in">${inner}</div></div>`;
+  };
+  const B={back:1};
+  const sm='clamp(30px,4vw,42px)',md='clamp(58px,8vw,82px)',mw='clamp(54px,8vw,78px)';
+  document.getElementById('opps').innerHTML=['Ana','Bruno','Caio'].map((n,i)=>`<div class="opp"><div class="g2" style="--w:${sm}">${[B,B,B,i==0?{back:1,cls:'lift'}:B].map(c=>card(c,sm)).join('')}</div><span>${n}</span></div>`).join('');
+  document.getElementById('deck').innerHTML=card(B,md);
+  document.getElementById('disc').innerHTML=card({r:'7',p:'7'},md);
+  document.getElementById('held').innerHTML=card({r:'K',p:'13',fig:1,pw:'olha 2<br>troca'},'clamp(84px,12vw,120px)');
+  const mine=document.getElementById('mine');mine.style.setProperty('--w',mw);
+  mine.innerHTML=[B,B,B,B].map(c=>`<div class="float">${card(c,mw)}</div>`).join('');
+
+  const svg=document.getElementById('art');
+  const draw=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+    const hud=document.querySelector('.hud'),side=hud.offsetHeight>H*.9?hud.offsetWidth:0,top=side?0:hud.offsetHeight;
+    const TW=W-side,TH=H-top;
+    let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+    const px=6;let o='';
+    for(let y=0,row=0;y<H;y+=px*5,row++)for(let x=-(row%2)*px*5;x<W;x+=px*10){
+      o+=`<rect x="${x+1}" y="${y+1}" width="${px*10-2}" height="${px*5-2}" fill="${rnd()<.5?'var(--stone)':'var(--stone2)'}"/>`;}
+    const ww=Math.min(TW*.42,360),wh=Math.min(TH*.62,380),wx=side+TW/2-ww/2,wy=top+TH*.08,r=ww/2;
+    o+=`<defs><clipPath id="win"><path d="M${wx} ${wy+r} A${r} ${r} 0 0 1 ${wx+ww} ${wy+r} V${wy+wh} H${wx}Z"/></clipPath><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>`;
+    o+=`<path d="M${wx-px*3} ${wy+r} A${r+px*3} ${r+px*3} 0 0 1 ${wx+ww+px*3} ${wy+r} V${wy+wh+px*2} H${wx-px*3}Z" fill="var(--sh)"/>`;
+    o+=`<g clip-path="url(#win)"><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="url(#sky)"/>`;
+    o+=`<circle cx="${wx+ww*.72}" cy="${wy+wh*.28}" r="${ww*.09}" fill="var(--moon)" opacity=".9"/><circle cx="${wx+ww*.75}" cy="${wy+wh*.26}" r="${ww*.075}" fill="var(--sky1)" opacity=".35"/>`;
+    const hb=wy+wh;
+    o+=`<path d="M${wx} ${hb-wh*.18} Q${wx+ww*.3} ${hb-wh*.32} ${wx+ww*.55} ${hb-wh*.24} T${wx+ww} ${hb-wh*.2} V${hb} H${wx}Z" fill="var(--sh)" opacity=".85"/>`;
+    const cx=wx+ww*.3,cy=hb-wh*.3,u=ww*.03;
+    o+=`<g fill="var(--sh)"><rect x="${cx-u*4}" y="${cy-u*5}" width="${u*8}" height="${u*6}"/><rect x="${cx-u*6}" y="${cy-u*9}" width="${u*3}" height="${u*10}"/><rect x="${cx+u*3}" y="${cy-u*8}" width="${u*3}" height="${u*9}"/><polygon points="${cx-u*6.6},${cy-u*9} ${cx-u*4.5},${cy-u*12} ${cx-u*2.4},${cy-u*9}"/><polygon points="${cx+u*2.4},${cy-u*8} ${cx+u*4.5},${cy-u*11} ${cx+u*6.6},${cy-u*8}"/></g>`;
+    o+=`<rect x="${cx-u*5.4}" y="${cy-u*7}" width="${u}" height="${u}" fill="var(--acc)"/><rect x="${cx+u*4}" y="${cy-u*6}" width="${u}" height="${u}" fill="var(--acc)"/>`;
+    let rain='';for(let i=0;i<40;i++){const x=wx+rnd()*ww,y=wy+rnd()*wh;rain+=`<rect x="${x}" y="${y}" width="2" height="${px*2}" fill="var(--moon)" opacity=".25"/>`;}
+    o+=`<g class="rainline">${rain}</g><g class="rainline" style="animation-delay:-.4s" transform="translate(${ww*.1} ${-wh*.3})">${rain}</g>`;
+    o+=`<rect x="${wx+ww/2-px/2}" y="${wy}" width="${px}" height="${wh}" fill="var(--sh)"/><rect x="${wx}" y="${wy+wh*.55}" width="${ww}" height="${px}" fill="var(--sh)"/></g>`;
+    o+=`<rect x="${wx-px*4}" y="${wy+wh+px*2}" width="${ww+px*8}" height="${px*3}" fill="var(--stone2)"/>`;
+    const candle=(x,y,h,cls)=>`<circle cx="${x}" cy="${y-h-px*2}" r="${px*9}" fill="var(--acc)" opacity=".10"/><rect x="${x-px*1.5}" y="${y-h}" width="${px*3}" height="${h}" fill="var(--card)"/><rect x="${x-px*1.5}" y="${y-h}" width="${px}" height="${h}" fill="#fff" opacity=".35"/><g class="flame ${cls}"><rect x="${x-px/2}" y="${y-h-px*3}" width="${px}" height="${px*2}" fill="var(--gold)"/><rect x="${x-px/2}" y="${y-h-px*4}" width="${px}" height="${px}" fill="var(--acc)"/></g><rect x="${x-px*3}" y="${y}" width="${px*6}" height="${px}" fill="var(--sh)"/>`;
+    o+=candle(side+TW*.07,top+TH*.62,px*6,'')+candle(side+TW*.11,top+TH*.62,px*4,'b')+candle(side+TW*.93,top+TH*.5,px*7,'b');
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o;
+  };
+  const ro=new ResizeObserver(draw);ro.observe(svg);
+
+  const roles=[['--bg','Fundo','a noite'],['--panel','Painel','placar e menus'],['--card','Carta','face das cartas'],['--back','Verso','costas das cartas'],['--acc','Destaque','sua carta, sua vez'],['--hot','Alerta','corte, penalidade, figuras'],['--info','Espiada','carta que alguém olhou'],['--gold','Zero','o 8 e pontos bons']];
+  const sw=document.getElementById('sw');
+  const paint=()=>{const cs=getComputedStyle(document.documentElement);sw.innerHTML=roles.map(([v,n,d])=>`<div><i style="background:${cs.getPropertyValue(v)}"></i><b>${n}</b>${d}</div>`).join('');};
+  const set=p=>{document.documentElement.dataset.pal=p;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));paint();try{localStorage.setItem('pal3',p)}catch(e){}};
+  document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.p)));
+  let start='taverna';try{start=localStorage.getItem('pal3')||start}catch(e){}
+  set(start);
+}
+</script>
