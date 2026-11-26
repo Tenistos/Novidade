@@ -1,178 +1,180 @@
 <title>Novidade Baralho</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Jersey+15&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Cinzel:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: um jogo; a página compara estilos de carta para decidir
-   IDEA mostruário de cartas sobre a mesa da taverna, como um baralho aberto em leque
-   PICTURE as seis cartas pedidas (verso, Ás, 8, Valete, Dama, Rei) grandes, no estilo escolhido
-   COLOUR mundo da taverna fixo; canais trocáveis só para conferir as cartas em cada um
-   TYPE Jacquard 24 + Jersey 15 + Atkinson Hyperlegible, como aprovado na Fase 1
-   LAYOUT laptop: título, seletores, fileira de seis cartas; abaixo teste de tamanho pequeno e figuras. Celular: três cartas por linha */
-:root{color-scheme:dark;--bg:#1a120c;--bg2:#24180f;--panel:#2e1f14;--line:#4d3522;--ink:#f3e6cc;--mute:#cdb895;--acc:#f0a830;--hot:#c8322a;--info:#8fc4d8;--gold:#ffd760;--card:#efe0bd;--cardink:#22160d;--back:#6e1e1a;--back2:#4d1310;--skin:#e2b48a;--hair:#5b3a22;--sh:#0b0705}
-[data-pal=ferro]{--bg:#121518;--bg2:#1a1e23;--panel:#20262c;--line:#3a444e;--ink:#e8ecef;--mute:#aab4bd;--acc:#9fd0a0;--hot:#d0463a;--info:#8fb8e0;--gold:#e8d27a;--card:#e4e2da;--cardink:#14181c;--back:#3d4a3a;--back2:#2b3529;--hair:#3b3530;--sh:#06080a}
-[data-pal=brasao]{--bg:#0e1712;--bg2:#14211a;--panel:#1a2a21;--line:#2f4a3a;--ink:#f1ead6;--mute:#bfc7ad;--acc:#e3b64a;--hot:#b8262f;--info:#a6d6e8;--gold:#ffe27a;--card:#f2e7c9;--cardink:#10180f;--back:#1d4a33;--back2:#123322;--hair:#4a3320;--sh:#050806}
+/* VOICE occasion: um jogo; página para aprovar o baralho simplificado
+   IDEA um baralho de verdade aberto na mesa da taverna: naipe completo em leque e três versos para escolher
+   PICTURE as 13 cartas de um naipe, com pips clássicos, Ás decorado e figuras chapadas; três versos lado a lado
+   COLOUR mundo da taverna fixo; vermelho clássico e tinta escura nas faces
+   TYPE Cinzel em tudo que está na carta; Jacquard 24 só nos títulos da página; Atkinson nos textos
+   LAYOUT laptop: título e seletores, versos em três colunas, depois grade de 13 cartas. Celular: versos e cartas em grade de 3 */
+:root{color-scheme:dark;--bg:#1a120c;--bg2:#24180f;--panel:#2e1f14;--line:#4d3522;--ink:#f3e6cc;--mute:#cdb895;--acc:#f0a830;--info:#5fa8d8;--card:#f1e4c6;--back:#6e1e1a;--back2:#4d1310;--sh:#0b0705;--red:#b3262a;--blk:#1f1a17;--gold:#d9a640}
+[data-pal=ferro]{--bg:#121518;--bg2:#1a1e23;--panel:#20262c;--line:#3a444e;--ink:#e8ecef;--mute:#aab4bd;--acc:#9fd0a0;--card:#ebe8e0;--back:#3d4a3a;--back2:#2b3529;--sh:#06080a;--gold:#c9c08a}
+[data-pal=brasao]{--bg:#0e1712;--bg2:#14211a;--panel:#1a2a21;--line:#2f4a3a;--ink:#f1ead6;--mute:#bfc7ad;--acc:#e3b64a;--card:#f3e9cd;--back:#1d4a33;--back2:#123322;--sh:#050806}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
 .pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-header{padding-block:30px 8px}
+header{padding-block:30px 6px}
 h1{font:400 clamp(40px,5.6vw,60px)/1 "Jacquard 24",serif;margin:0;color:var(--acc)}
-header p{margin:8px 0 0;color:var(--mute);max-width:64ch}
-.ctrl{display:flex;flex-wrap:wrap;gap:12px 28px;margin:22px 0 0}
-.ctrl span{display:block;font:400 17px "Jersey 15";color:var(--mute);margin-bottom:6px}
+header p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:18px}
+.ctrl span{display:block;font-weight:700;font-size:14px;color:var(--mute);margin-bottom:6px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs button{font:400 20px "Jersey 15";color:var(--ink);background:var(--panel);border:0;padding:8px 14px;min-height:44px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line),4px 4px 0 var(--sh)}
-.tabs button[aria-pressed=true]{background:var(--acc);color:var(--cardink);box-shadow:inset 0 0 0 2px var(--acc),4px 4px 0 var(--sh)}
-.tabs button:active{transform:translate(2px,2px)}
-.stage{margin-top:22px;background:var(--bg2) repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 38px);box-shadow:inset 0 0 0 3px var(--line);padding:clamp(22px,3.4vw,44px) clamp(14px,3vw,40px) clamp(18px,3vw,36px)}
-.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,2vw,26px);align-items:start}
-.slot{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.slot b{font:400 22px/1 "Jersey 15"}
-.slot small{color:var(--mute);font-size:14px;line-height:1.3;max-width:16ch}
-.desc{margin:22px 0 0;color:var(--mute);max-width:80ch}
-.desc b{color:var(--ink)}
+.tabs button{font:700 16px "Cinzel",serif;color:var(--ink);background:var(--panel);border:0;padding:9px 14px;min-height:44px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--line),4px 4px 0 var(--sh)}
+.tabs button[aria-pressed=true]{background:var(--acc);color:#1a120c;box-shadow:inset 0 0 0 2px var(--acc),4px 4px 0 var(--sh)}
+.band{padding-block:clamp(26px,4vw,44px)}
+h2{font:400 clamp(34px,4.2vw,46px)/1.05 "Jacquard 24";margin:0 0 6px;color:var(--acc)}
+.lead{margin:0 0 18px;color:var(--mute);max-width:70ch}
+.stage{background:var(--bg2) repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 38px);box-shadow:inset 0 0 0 3px var(--line);padding:clamp(18px,3vw,34px)}
+.backs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vw,40px)}
+.deck{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(8px,1.6vw,20px) clamp(8px,1.4vw,18px)}
+.slot{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.slot b{font:700 15px/1.2 "Cinzel"}
+.slot small{color:var(--mute);font-size:14px;line-height:1.35;max-width:22ch}
+.backs .pc{max-width:220px}
 /* carta */
-.pc{position:relative;width:100%;max-width:var(--w,170px);aspect-ratio:5/7;container-type:inline-size;animation:fl 3.6s ease-in-out infinite}
-.slot:nth-child(2) .pc{animation-delay:-.6s}.slot:nth-child(3) .pc{animation-delay:-1.2s}.slot:nth-child(4) .pc{animation-delay:-1.8s}.slot:nth-child(5) .pc{animation-delay:-2.4s}.slot:nth-child(6) .pc{animation-delay:-3s}
-@keyframes fl{50%{transform:translateY(-5px) rotate(-1deg)}}
-.pc:hover{transform:translateY(-10px) rotate(-3deg);animation-play-state:paused}
-.pc>.s,.pc>.f,.pc>.in{position:absolute;clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px),0 6px,3px 6px,3px 3px,6px 3px)}
-.pc>.s{inset:5px -5px -5px 5px;background:var(--sh)}
-.pc>.f{inset:0;background:var(--cardink)}
-.pc>.in{inset:3px;background:var(--card);color:var(--cardink);overflow:hidden}
-.idx{position:absolute;top:5cqw;left:7cqw;display:flex;flex-direction:column;align-items:center;font:400 17cqw/.9 "Jersey 15"}
-.idx.br{top:auto;left:auto;bottom:5cqw;right:7cqw;transform:rotate(180deg)}
-.idx svg{width:9cqw;margin-top:2cqw}
-.mid{position:absolute;inset:0;display:grid;place-items:center}
-.num{font:400 52cqw/1 "Jacquard 24"}
-.pts{position:absolute;bottom:5cqw;left:7cqw;font:400 11cqw/1 "Jersey 15";background:var(--cardink);color:var(--card);padding:1cqw 3cqw}
-.pow{position:absolute;bottom:5cqw;right:6cqw;display:flex;gap:2cqw;align-items:center}
-.pow i{display:block;width:9cqw;height:9cqw}
-.port{width:70%;image-rendering:pixelated}
-.seal{position:absolute;top:5cqw;right:6cqw;width:13cqw;aspect-ratio:1;border-radius:50%;background:var(--hot);box-shadow:inset -1cqw -1cqw 0 rgba(0,0,0,.3),inset 1cqw 1cqw 0 rgba(255,255,255,.2)}
-.zero>.in{background:color-mix(in srgb,var(--gold) 45%,var(--card))}
-.zero .num{color:var(--cardink);text-shadow:1.2cqw 1.2cqw 0 var(--gold)}
-.zero .tag0{position:absolute;top:6cqw;right:6cqw;font:400 11cqw/1 "Jersey 15";background:var(--gold);color:var(--cardink);padding:1cqw 3cqw;box-shadow:0 0 0 1cqw var(--cardink)}
-/* estilo 1: pergaminho */
-.st-perg .back>.in{background:var(--back) repeating-conic-gradient(var(--back2) 0 25%,transparent 0 50%) 0 0/9cqw 9cqw;box-shadow:inset 0 0 0 4cqw var(--back),inset 0 0 0 5.5cqw var(--acc)}
-.st-perg .back .mid::after{content:"N";font:400 46cqw/1 "Jacquard 24";color:var(--acc);background:var(--cardink);width:46cqw;height:56cqw;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
-.st-perg .in{box-shadow:inset 0 0 0 3cqw var(--card),inset 0 0 0 4cqw color-mix(in srgb,var(--cardink) 35%,transparent)}
-.st-perg .fig .port{width:74%;margin-top:6cqw}
-/* estilo 2: iluminura */
-.st-ilum .in{box-shadow:inset 0 0 0 5cqw var(--back),inset 0 0 0 6.5cqw var(--acc)}
-.st-ilum .idx{top:9cqw;left:10cqw}.st-ilum .idx.br{bottom:9cqw;right:10cqw}
-.st-ilum .num{background:var(--back);color:var(--acc);width:58cqw;height:62cqw;display:grid;place-items:center;box-shadow:0 0 0 2cqw var(--acc),0 0 0 3.5cqw var(--cardink);font-size:48cqw}
-.st-ilum .zero .num{background:var(--gold);color:var(--cardink);text-shadow:none}
-.st-ilum .pts{bottom:9cqw;left:10cqw}.st-ilum .pow{bottom:9cqw;right:9cqw}.st-ilum .seal{top:9cqw;right:9cqw}.st-ilum .zero .tag0{top:9cqw;right:9cqw}
-.st-ilum .fig .port{width:62%;background:var(--info);border-radius:50% 50% 0 0/38% 38% 0 0;padding:6cqw 4cqw 0;box-shadow:0 0 0 1.5cqw var(--cardink)}
-.st-ilum .back>.in{background:repeating-linear-gradient(45deg,transparent 0 6cqw,color-mix(in srgb,var(--acc) 55%,transparent) 6cqw 7cqw),repeating-linear-gradient(-45deg,transparent 0 6cqw,color-mix(in srgb,var(--acc) 55%,transparent) 6cqw 7cqw),var(--back);box-shadow:inset 0 0 0 5cqw var(--cardink),inset 0 0 0 6.5cqw var(--acc)}
-.st-ilum .back .mid::after{content:"N";font:400 40cqw/1 "Jacquard 24";color:var(--acc);background:var(--cardink);width:50cqw;height:50cqw;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2cqw var(--acc)}
-/* estilo 3: com naipes */
-.st-naipe .in{box-shadow:inset 0 0 0 3cqw var(--card),inset 0 0 0 3.6cqw var(--cardink)}
-.st-naipe .pips{position:absolute;inset:22cqw 20cqw;display:grid;grid-template-columns:1fr 1fr;align-content:space-between;justify-items:center}
-.st-naipe .pips svg{width:15cqw}
-.st-naipe .ace svg{width:44cqw}
-.st-naipe .fig .port{width:66%;margin-top:4cqw}
-.st-naipe .back>.in{background:var(--cardink) repeating-conic-gradient(from 45deg,var(--back) 0 25%,var(--back2) 0 50%) 0 0/12cqw 12cqw;box-shadow:inset 0 0 0 4cqw var(--cardink),inset 0 0 0 5cqw var(--card)}
-.st-naipe .back .mid::after{content:"N";font:400 40cqw/1 "Jacquard 24";color:var(--card);background:var(--cardink);padding:2cqw 7cqw;box-shadow:0 0 0 1.5cqw var(--card)}
-/* seções */
-.band{padding-block:clamp(36px,5vw,56px)}
-h2{font:400 clamp(34px,4.2vw,46px)/1.05 "Jacquard 24";margin:0 0 8px;color:var(--acc)}
-.intro{color:var(--mute);margin:0 0 20px;max-width:68ch}
-.small{display:flex;flex-wrap:wrap;gap:22px 34px;align-items:end}
-.small .grp{display:flex;flex-direction:column;gap:8px}
-.small .grp>div{display:flex;gap:8px;flex-wrap:wrap}
-.small .pc{animation:none;width:var(--w)}
-.small .grp>span{font:400 17px "Jersey 15";color:var(--mute)}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.fg{background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),5px 5px 0 var(--sh);padding:18px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:start}
-.fg .port{width:72px}
-.fg h3{margin:0 0 4px;font:400 24px/1.1 "Jersey 15";color:var(--acc)}
-.fg p{margin:0;font-size:15px}
-.not{color:var(--mute);font-size:15px;padding-block:0 48px}
-@media(max-width:860px){.row{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px}.figs{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.pc{position:relative;width:100%;max-width:170px;aspect-ratio:5/7;container-type:inline-size;border-radius:7%/5%;background:var(--card);box-shadow:0 0 0 1px rgba(0,0,0,.5),4px 5px 0 var(--sh);color:var(--blk);overflow:hidden;transition:transform .2s}
+.pc:hover{transform:translateY(-8px) rotate(-2deg)}
+.pc::before{content:"";position:absolute;inset:4cqw;border-radius:3cqw;box-shadow:inset 0 0 0 .8cqw color-mix(in srgb,var(--blk) 22%,transparent);pointer-events:none}
+.pc.red{color:var(--red)}
+.idx{position:absolute;top:6cqw;left:6.5cqw;display:flex;flex-direction:column;align-items:center;font:700 15cqw/.95 "Cinzel",serif;letter-spacing:-.04em;z-index:2;width:12cqw}
+.idx svg{width:10cqw;margin-top:1.2cqw}
+.idx.br{top:auto;left:auto;bottom:6cqw;right:6.5cqw;transform:rotate(180deg)}
+.pips{position:absolute;inset:20cqw 31cqw}
+.pips svg{position:absolute;width:16cqw;transform:translate(-50%,-50%)}
+.pips svg.dn{transform:translate(-50%,-50%) rotate(180deg)}
+.acebig{position:absolute;inset:20cqw 14cqw;display:grid;place-items:center}
+.acebig svg{width:100%;height:100%}
+.zero{background:color-mix(in srgb,var(--gold) 30%,var(--card))}
+.badge{position:absolute;bottom:6cqw;left:6cqw;font:800 9cqw/1 "Cinzel";color:#1f1a17;background:var(--gold);border-radius:99px;padding:1.6cqw 3.4cqw;z-index:2}
+.fig .frame{position:absolute;inset:6cqw 6cqw 6cqw 20cqw;border-radius:3cqw;overflow:hidden;background:var(--fbg);box-shadow:inset 0 0 0 .8cqw currentColor}
+.fig .frame svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .idx.br{display:none}
+.fig .idx{font-size:12cqw;width:12cqw}
+.fig .pw{position:absolute;left:6.5cqw;bottom:7cqw;display:flex;flex-direction:column;gap:2cqw;align-items:center;width:12cqw}
+.fig .pw i{display:block;width:9cqw;height:9cqw}
+.fig .pt{position:absolute;left:6.5cqw;top:36cqw;width:12cqw;text-align:center;font:800 8cqw/1 "Cinzel";color:#1f1a17}
+.back{background:var(--back)}
+.back::before{display:none}
+.back svg{position:absolute;inset:0;width:100%;height:100%}
+.not{color:var(--mute);font-size:15px;padding-block:4px 48px}
+.not p{margin:0 0 6px;max-width:80ch}
+@media(max-width:980px){.deck{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:640px){.deck{grid-template-columns:repeat(3,minmax(0,1fr))}.backs{grid-template-columns:repeat(3,minmax(0,1fr))}.slot small{display:none}}
 </style>
 
 <header class="pad"><div class="wrap">
   <h1>Novidade: o baralho</h1>
-  <p>Três estilos de carta para a taverna. Em todos, o naipe não conta para nada, cada carta mostra quanto vale, o 8 tem destaque próprio e as figuras trazem um retrato que lembra o seu poder.</p>
+  <p>Versão simplificada: naipes dispostos como num baralho comum, Ás decorado, figuras em desenho chapado e uma única fonte nas cartas (Cinzel, de letras romanas clássicas). O 8 tem fundo dourado porque vale zero; as figuras mostram os pontos e o poder na lateral (olho azul é olhar, setas são trocar).</p>
   <div class="ctrl">
-    <div><span>Estilo da carta</span><div class="tabs" id="st"><button data-v="perg" aria-pressed="true">1 · Pergaminho</button><button data-v="ilum" aria-pressed="false">2 · Iluminura</button><button data-v="naipe" aria-pressed="false">3 · Com naipes</button></div></div>
+    <div><span>Naipe</span><div class="tabs" id="st"><button data-v="c" aria-pressed="true">♥ Copas</button><button data-v="o" aria-pressed="false">♦ Ouros</button><button data-v="e" aria-pressed="false">♠ Espadas</button><button data-v="p" aria-pressed="false">♣ Paus</button></div></div>
     <div><span>Canal de cor</span><div class="tabs" id="pal"><button data-v="taverna" aria-pressed="true">Taverna</button><button data-v="ferro" aria-pressed="false">Pedra e ferro</button><button data-v="brasao" aria-pressed="false">Brasão</button></div></div>
   </div>
 </div></header>
 
-<div class="pad"><div class="wrap">
-  <section class="stage st-perg" id="stage" aria-label="Amostra das cartas">
-    <div class="row" id="row"></div>
-  </section>
-  <p class="desc" id="desc"></p>
-</div></div>
-
 <section class="band pad"><div class="wrap">
-  <h2>Leitura em tamanho pequeno</h2>
-  <p class="intro">No celular, com seis jogadores, as cartas dos adversários ficam com uns 44 pixels de largura. O valor e o destaque do 8 precisam continuar claros.</p>
-  <div class="small" id="small"></div>
+  <h2>Três ideias de verso</h2>
+  <p class="lead">O verso é o que todos veem quase o jogo inteiro, então precisa ser bonito sem distrair. Escolha uma.</p>
+  <div class="stage backs" id="backs"></div>
 </div></section>
 
 <section class="band pad" style="padding-top:0"><div class="wrap">
-  <h2>As figuras e seus poderes</h2>
-  <p class="intro">Cada retrato carrega o objeto do poder, para o jogador lembrar sem ler. Azul é olhar; vermelho é trocar.</p>
-  <div class="figs" id="figs"></div>
+  <h2 id="suitTitle">Copas completo</h2>
+  <p class="lead" id="suitLead"></p>
+  <div class="stage deck" id="deck"></div>
 </div></section>
 
-<footer class="pad not"><div class="wrap">Protótipo: as cartas ainda serão refinadas (traço dos retratos, cores, animações). Todos os desenhos são originais.</div></footer>
+<footer class="pad not"><div class="wrap">
+  <p>Os personagens são os mesmos aprovados antes, agora em desenho chapado com um ou dois traços marcantes cada. Espadas usa arquétipos próprios, sem personagens de outras obras.</p>
+</div></footer>
 
 <script>
 {
-  const C={k:'var(--cardink)',s:'var(--skin)',h:'var(--hair)',g:'var(--acc)',r:'var(--hot)',i:'var(--info)',e:'var(--cardink)',b:'var(--back)',w:'var(--card)'};
-  const art={
-    Q:["....g.g.g.....","....ggggg.....","...hhhhhhh....","..hhsssssshh..","..hssessesshh.","..hssssssssh..","..hsssrrsssh..","..hhssssssh...","..hhhssssh....","...rrrrrrr.kgk","..rrrrrrrrrkik",".rrrgrrrrrrkik",".rrrrrrrrrrkik","rrrrrrgrrrrkkk","rrrrrrgrrrrr..","rrrrrrgrrrrr.."],
-    J:["..........rr..","...kkkkkkkr...","..kkkkkkkkkk..","...hssssssh...","...ssessess...","...ssssssss...","...sssrrsss...","....ssssss....","...gggggggg...","..bbbbbbbbbb..",".ibbbbbbbbbbi.","iibbbbgbbbbbii",".ibbbbgbbbbbi.","..bbbbgbbbbb..","..bbbbbbbbbb..","..bbbbbbbbbb.."],
-    K:["...g..gg..g...","...gg.gg.gg...","...grggiggrg..","...ggggggggg..","...sssssssss..","...ssesssess..","...sssssssss..","...hhhsssshh..","...hhhhhhhhh..","....hhhhhhh...","..rrrhhhhhrrr.",".rrrrrhhhrrrrr",".rrgrrrhrrrgrr","rrrrrrrgrrrrrr","rrrrrrrgrrrrrr","rrrrrrrgrrrrrr"]
+  const SUIT={
+    c:'<path d="M50 90C22 68 6 52 6 32 6 17 17 7 30 7c9 0 16 5 20 13 4-8 11-13 20-13 13 0 24 10 24 25 0 20-16 36-44 58z"/>',
+    o:'<path d="M50 4 86 50 50 96 14 50z"/>',
+    e:'<path d="M50 5c12 18 42 33 42 55 0 13-10 21-22 21-8 0-14-4-17-9 1 10 5 17 12 23H35c7-6 11-13 12-23-3 5-9 9-17 9-12 0-22-8-22-21 0-22 30-37 42-55z"/>',
+    p:'<circle cx="50" cy="29" r="20"/><circle cx="28" cy="58" r="20"/><circle cx="72" cy="58" r="20"/><path d="M45 50h10c0 22 4 34 13 45H32c9-11 13-23 13-45z"/>'
   };
-  const pix=(m,cls='port')=>{let o='';m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(C[ch])o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${C[ch]}"/>`}));return `<svg class="${cls}" viewBox="0 0 14 16" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`;};
-  const suitMap={c:["rr.rr","rrrrr","rrrrr",".rrr.","..r.."],o:["..r..",".rrr.","rrrrr",".rrr.","..r.."],e:["..k..",".kkk.","kkkkk","kkkkk","..k.."],p:[".kkk.",".kkk.","kkkkk","kkkkk","..k.."]};
-  const suit=k=>{let o='';suitMap[k].forEach((r,y)=>[...r].forEach((ch,x)=>{if(C[ch])o+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${C[ch]}"/>`}));return `<svg viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`;};
-  const eye='<i><svg viewBox="0 0 5 5" shape-rendering="crispEdges"><rect x="0" y="2" width="5" height="1" fill="var(--info)"/><rect x="1" y="1" width="3" height="3" fill="var(--info)"/><rect x="2" y="2" width="1" height="1" fill="var(--cardink)"/></svg></i>';
-  const swap='<i><svg viewBox="0 0 5 5" shape-rendering="crispEdges"><g fill="var(--hot)"><rect x="0" y="1" width="4" height="1"/><rect x="3" y="0" width="1" height="3"/><rect x="1" y="3" width="4" height="1"/><rect x="1" y="2" width="1" height="3"/></g></svg></i>';
-  const cards=[
-    {k:'back',name:'Verso',note:'o que todos veem a maior parte do tempo'},
-    {r:'A',p:1,s:'c',name:'Ás',note:'vale 1'},
-    {r:'8',p:0,s:'o',zero:1,name:'8',note:'vale 0: a melhor carta'},
-    {r:'J',p:11,s:'p',fig:'J',pow:eye+swap,name:'Valete',note:'olha 1 carta e pode trocar 2'},
-    {r:'Q',p:12,s:'c',fig:'Q',pow:eye,name:'Dama',note:'olha 1 carta'},
-    {r:'K',p:13,s:'e',fig:'K',pow:eye+eye+swap,name:'Rei',note:'olha 2 cartas e pode trocar 2'}
+  const NAME={c:'Copas',o:'Ouros',e:'Espadas',p:'Paus'};
+  const RED={c:1,o:1};
+  const sv=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor">${SUIT[k]}</g></svg>`;
+  const L={2:[[.5,0],[.5,1]],3:[[.5,0],[.5,.5],[.5,1]],4:[[0,0],[1,0],[0,1],[1,1]],5:[[0,0],[1,0],[.5,.5],[0,1],[1,1]],6:[[0,0],[1,0],[0,.5],[1,.5],[0,1],[1,1]],7:[[0,0],[1,0],[.5,.25],[0,.5],[1,.5],[0,1],[1,1]],8:[[0,0],[1,0],[.5,.25],[0,.5],[1,.5],[.5,.75],[0,1],[1,1]],9:[[0,0],[1,0],[0,1/3],[1,1/3],[.5,.5],[0,2/3],[1,2/3],[0,1],[1,1]],10:[[0,0],[1,0],[.5,1/6],[0,1/3],[1,1/3],[0,2/3],[1,2/3],[.5,5/6],[0,1],[1,1]]};
+  const idx=(r,k)=>`<span class="idx">${r}${sv(k)}</span><span class="idx br">${r}${sv(k)}</span>`;
+  const shell=(cls,inner)=>`<div class="pc ${cls}">${inner}</div>`;
+  const num=(r,k)=>shell((RED[k]?'red ':'')+(r==8?'zero':''),idx(r,k)+`<div class="pips">${L[r].map(([x,y])=>sv(k,y>.5?'dn':'').replace('<svg ',`<svg style="left:${x*100}%;top:${y*100}%" `)).join('')}</div>`+(r==8?'<span class="badge">0</span>':''));
+  /* Ás decorado */
+  const aceArt=k=>{const col=RED[k]?'var(--red)':'var(--blk)';let ex='';
+    if(k==='c')ex='<path d="M36 22 38 10 44 17 50 7 56 17 62 10 64 22z" fill="var(--gold)" stroke="#5a3a10" stroke-width="1"/><circle cx="50" cy="15" r="1.8" fill="var(--red)"/>';
+    if(k==='o')ex='<path d="M50 24 66 50 50 76 34 50z" fill="none" stroke="#f6d9a0" stroke-width="1.4" opacity=".7"/><path d="M50 24v52M34 50h32" stroke="#f6d9a0" stroke-width="1" opacity=".5"/>';
+    if(k==='e')ex='<path d="M49 2h2v94h-2z" fill="#9aa3ab"/><path d="M38 84h24v3H38z" fill="var(--gold)"/>';
+    if(k==='p')ex='<g fill="#4a7a3a"><path d="M14 22c6-8 14-8 18-2-6 2-12 4-18 2z"/><path d="M86 22c-6-8-14-8-18-2 6 2 12 4 18 2z"/><path d="M14 80c6 8 14 8 18 2-6-2-12-4-18-2z"/><path d="M86 80c-6 8-14 8-18 2 6-2 12-4 18-2z"/></g>';
+    const sc=k==='e'?'translate(50 52) scale(.52) translate(-50 -50)':'translate(50 52) scale(.5) translate(-50 -50)';
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="51" r="42" fill="none" stroke="var(--gold)" stroke-width="2.4"/><circle cx="50" cy="51" r="38" fill="none" stroke="var(--gold)" stroke-width=".8" stroke-dasharray="2 3"/>${k==='e'?ex:''}<g transform="${sc}" fill="${col}">${SUIT[k]}</g>${k!=='e'?ex:''}</svg>`;};
+  const ace=k=>shell(RED[k]?'red':'',idx('A',k)+`<div class="acebig">${aceArt(k)}</div>`);
+  /* figuras chapadas */
+  const S='stroke="#2a1d14" stroke-width="1.6" stroke-linejoin="round"';
+  const bust=(o)=>{const sk=o.skin||'#e8bb93';
+    return `<svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      ${o.back||''}
+      <path d="M8 132c3-28 20-40 42-40s39 12 42 40z" fill="${o.body}" ${S}/>${o.collar||''}
+      <path d="M43 78h14v16H43z" fill="${sk}" ${S}/>
+      ${o.under||''}
+      <ellipse cx="50" cy="62" rx="17" ry="20" fill="${sk}" ${S}/>
+      ${o.hair||''}
+      <g fill="#2a1d14"><circle cx="43.5" cy="62" r="${o.closed?0:1.9}"/><circle cx="56.5" cy="62" r="${o.closed?0:1.9}"/></g>
+      ${o.closed?'<path d="M40 62h6M54 62h6" stroke="#2a1d14" stroke-width="1.6"/>':''}
+      <path d="${o.brow||'M40 56.5h6M54 56.5h6'}" stroke="#2a1d14" stroke-width="1.6" fill="none"/>
+      <path d="M50 64v6h-2" stroke="#b07a5a" stroke-width="1.4" fill="none"/>
+      ${o.mouth||'<path d="M45 74q5 3 10 0" stroke="#8e3a30" stroke-width="1.6" fill="none"/>'}
+      ${o.top||''}
+    </svg>`;};
+  const crown=(c='var(--gold)',gem='var(--red)',dx=0,rot=0)=>`<g transform="rotate(${rot} 50 40) translate(${dx} 0)"><path d="M34 44 36 28 43 36 50 24 57 36 64 28 66 44z" fill="${c}" ${S}/><circle cx="50" cy="38" r="2.2" fill="${gem}"/></g>`;
+  const F={
+    e:{bg:'#d9d2c2',lead:'Espadas: aventureiros de estrada.',f:{
+      J:{t:'O menestrel',o:{body:'#3f6b3a',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#7a4a26" '+S+'/>',top:'<ellipse cx="50" cy="44" rx="27" ry="5" fill="#2f5a2c" '+S+'/><path d="M36 44c0-14 7-20 15-20s14 6 14 20z" fill="#2f5a2c" '+S+'/><path d="M62 32c10-10 20-14 28-16-6 8-14 16-25 20z" fill="var(--red)" '+S+'/>',mouth:'<path d="M44 73q6 5 12 0" stroke="#8e3a30" stroke-width="1.6" fill="none"/>'}},
+      Q:{t:'A feiticeira',o:{body:'#3b2056',back:'<path d="M20 132 22 62C22 34 34 22 50 22s28 12 28 40l2 70z" fill="#4b2a6b" '+S+'/>',top:'<path d="M31 58c0-16 8-24 19-24s19 8 19 24c-5-8-11-12-19-12s-14 4-19 12z" fill="#4b2a6b" '+S+'/><circle cx="76" cy="108" r="7" fill="#9fdcf8" '+S+'/><circle cx="74" cy="106" r="2" fill="#fff"/>'}},
+      K:{t:'O caçador',o:{body:'#3a302a',back:'<path d="M70 50h5v44h-5z" fill="#5a3a22" '+S+'/><path d="M64 92h17v4H64z" fill="#9aa3ab" '+S+'/><circle cx="72.5" cy="48" r="4" fill="var(--gold)" '+S+'/>',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#d4d0ca" '+S+'/><path d="M34 66c2 14 9 20 16 20s14-6 16-20c-4 6-9 8-16 8s-12-2-16-8z" fill="#7d776f" '+S+'/>',top:'<path d="M42 52l4 16" stroke="var(--red)" stroke-width="2"/>',brow:'M40 55l6 2M54 57l6-2'}}
+    }},
+    c:{bg:'#efcdbd',lead:'Copas: a realeza da festa.',f:{
+      J:{t:'O escudeiro',o:{body:'#a52a2a',top:'<g transform="rotate(12 50 48)"><path d="M30 54c0-18 9-26 20-26s20 8 20 26z" fill="#a8b0b8" '+S+'/><path d="M28 54h44v4H28z" fill="#7a828a" '+S+'/></g><path d="M66 100h16v22H66z" fill="#8a5a32" '+S+'/><path d="M64 96h20v6H64z" fill="#f4efe4" '+S+'/><path d="M82 104h4v12h-4" fill="none" '+S+'/>',closed:1,mouth:'<ellipse cx="50" cy="74" rx="4" ry="3" fill="#5a1a16"/>'}},
+      Q:{t:'A anfitriã',o:{body:'#efe6d6',back:'<path d="M30 64c-2-20 8-28 20-28s22 8 20 28l2 30H28z" fill="#b83a1e" '+S+'/>',hair:'<path d="M33 60c0-14 8-20 17-20s17 6 17 20c-4-6-10-9-17-9s-13 3-17 9z" fill="#b83a1e" '+S+'/>',top:crown('var(--gold)','var(--red)',4,10)+'<path d="M70 96q6 8 12 0z" fill="#7a1a3a" '+S+'/><path d="M76 100v12M71 112h10" stroke="#2a1d14" stroke-width="1.6"/>'}},
+      K:{t:'O banqueteiro',o:{body:'#a52a2a',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#6e2e14" '+S+'/><path d="M34 66c2 16 9 22 16 22s14-6 16-22c-4 6-9 8-16 8s-12-2-16-8z" fill="#c8682e" '+S+'/>',top:crown()+'<ellipse cx="76" cy="108" rx="9" ry="7" fill="#9a5a2a" '+S+'/><path d="M80 100l6-8" stroke="#f4efe4" stroke-width="3"/>',mouth:'<ellipse cx="50" cy="75" rx="4" ry="3" fill="#5a1a16"/>'}}
+    }},
+    o:{bg:'#efdca6',lead:'Ouros: a nobreza esnobe.',f:{
+      J:{t:'O pajem',o:{body:'#2f7a78',collar:'<ellipse cx="50" cy="94" rx="20" ry="5" fill="#f4efe4" '+S+'/>',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#e0b44a" '+S+'/>',closed:1,mouth:'<path d="M46 74q5 2 9-1" stroke="#8e3a30" stroke-width="1.6" fill="none"/>'}},
+      Q:{t:'A duquesa',o:{body:'#3a4fa0',back:'<path d="M28 72c-4-34 6-52 22-52s26 18 22 52z" fill="#ece6dc" '+S+'/>',top:'<circle cx="59" cy="70" r="1.4" fill="#2a1d14"/>'}},
+      K:{t:'O barão',o:{body:'#5a2a6b',hair:'<path d="M33 60c-1-14 7-20 17-20s18 6 17 20c-4-6-10-8-17-8s-13 2-17 8z" fill="#3a2a1e" '+S+'/>',top:crown('var(--gold)','#3aa860')+'<circle cx="56.5" cy="62" r="4.6" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M61 64q4 14 2 26" stroke="var(--gold)" stroke-width="1" fill="none"/>',mouth:'<path d="M40 70q4 3 10 0q6 3 10 0" stroke="#3a2a1e" stroke-width="2.4" fill="none"/><path d="M47 76h6" stroke="#8e3a30" stroke-width="1.4"/>'}}
+    }},
+    p:{bg:'#c9d1ad',lead:'Paus: os brutos do norte.',f:{
+      J:{t:'O novato',o:{skin:'#d9a074',body:'#7a5a3a',top:'<path d="M34 61h32" stroke="var(--red)" stroke-width="3.2" opacity=".85"/>',brow:'M40 55l6 2M54 57l6-2',mouth:'<path d="M44 74h12" stroke="#5a1a16" stroke-width="2"/>'}},
+      Q:{t:'A guerreira',o:{body:'#8a929a',hair:'<path d="M33 60c0-14 8-20 17-20s17 6 17 20c-4-6-10-9-17-9s-13 3-17 9z" fill="#c9772e" '+S+'/><path d="M30 58h6v40h-6zM64 58h6v40h-6z" fill="#c9772e" '+S+'/>',top:'<path d="M56 70l7 3" stroke="var(--red)" stroke-width="1.8"/>',brow:'M40 55l6 2M54 57l6-2'}},
+      K:{t:'O chefe',o:{body:'#5a3a22',hair:'<path d="M33 66c2 20 9 28 17 28s15-8 17-28c-4 6-9 9-17 9s-13-3-17-9z" fill="#9a4a22" '+S+'/>',top:'<path d="M31 56c0-18 9-24 19-24s19 6 19 24z" fill="#a8b0b8" '+S+'/><path d="M31 54c-6-6-10-14-10-22 6 4 10 10 13 16zM69 54c6-6 10-14 10-22-6 4-10 10-13 16z" fill="#f4efe4" '+S+'/>',brow:'M40 55l6 2M54 57l6-2',mouth:'<path d="M45 76h10" stroke="#5a1a16" stroke-width="1.8"/>'}}
+    }}
+  };
+  const eye='<i><svg viewBox="0 0 20 20"><path d="M1 10q9-9 18 0q-9 9-18 0z" fill="var(--info)" stroke="#2a1d14" stroke-width="1.4"/><circle cx="10" cy="10" r="2.6" fill="#2a1d14"/></svg></i>';
+  const swap='<i><svg viewBox="0 0 20 20" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13l-3-3M17 13H4l3 3"/></svg></i>';
+  const POW={J:[eye,swap],Q:[eye],K:[eye,eye,swap]},PTS={J:11,Q:12,K:13};
+  const fig=(r,k)=>{const d=F[k].f[r];return shell((RED[k]?'red ':'')+'fig',`<div class="frame" style="--fbg:${F[k].bg}">${bust(d.o)}</div>`+idx(r,k)+`<span class="pt">${PTS[r]}</span><span class="pw">${POW[r].join('')}</span>`);};
+  /* versos */
+  const backs=[
+    {t:'Carta lacrada',d:'Um envelope fechado com lacre: cada carta é uma novidade que ainda não foi aberta.',svg:`<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="var(--gold)" stroke-width="1.4"/><rect x="8" y="8" width="84" height="124" rx="3" fill="none" stroke="var(--gold)" stroke-width=".5" stroke-dasharray="1.5 2"/>${[[20,22],[80,22],[20,118],[80,118]].map(([x,y])=>`<path d="M${x} ${y-4}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="var(--gold)"/>`).join('')}<g transform="translate(50 70)"><rect x="-30" y="-21" width="60" height="42" rx="2" fill="#efe2c2" stroke="#2a1d14" stroke-width="1.2"/><path d="M-30-21 0 4 30-21" fill="#e2d2ac" stroke="#2a1d14" stroke-width="1.2"/><path d="M-30 21-8 2M30 21 8 2" stroke="#c9b68a" stroke-width="1"/><circle cx="0" cy="4" r="10" fill="#a81f22" stroke="#2a1d14" stroke-width="1.2"/><circle cx="0" cy="4" r="7" fill="none" stroke="#7a1416" stroke-width="1"/><text x="0" y="8.2" text-anchor="middle" font-family="Cinzel" font-weight="800" font-size="11" fill="#f1d6a0">N</text></g></svg>`},
+    {t:'Janela da taverna',d:'O mesmo cenário da mesa: lua, chuva e uma vela no parapeito.',svg:`<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="var(--gold)" stroke-width="1.4"/><defs><clipPath id="wb"><path d="M24 112V52a26 26 0 0 1 52 0v60z"/></clipPath><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1020"/><stop offset="1" stop-color="#2a3556"/></linearGradient></defs><path d="M20 114V52a30 30 0 0 1 60 0v62z" fill="#2a1d14"/><g clip-path="url(#wb)"><rect x="20" y="20" width="60" height="100" fill="url(#sk)"/><circle cx="62" cy="44" r="7" fill="#f3e6cc"/><circle cx="65" cy="42" r="6" fill="#0c1020" opacity=".35"/><path d="M24 104l12-10 10 6 12-14 18 18z" fill="#060810"/><path d="M38 92v-8h3v-4h3v4h3v8z" fill="#060810"/><rect x="42" y="86" width="1.4" height="1.4" fill="var(--gold)"/>${Array.from({length:22},(_,i)=>`<path d="M${24+((i*13)%52)} ${28+((i*29)%74)}l-1.5 5" stroke="#cfd8ee" stroke-width=".6" opacity=".5"/>`).join('')}<path d="M49.3 26v86M24 70h52" stroke="#2a1d14" stroke-width="2.2"/></g><rect x="16" y="112" width="68" height="5" fill="#4d3522"/><rect x="66" y="100" width="5" height="12" fill="#f1e4c6"/><path d="M68.5 92q3 4 0 8q-3-4 0-8z" fill="var(--acc)"/><circle cx="68.5" cy="97" r="9" fill="var(--acc)" opacity=".18"/></svg>`},
+    {t:'Olho e chave',d:'Desenho simétrico: o olho de quem espia e as chaves de quem troca. Fica igual de qualquer lado.',svg:`<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="var(--gold)" stroke-width="1.4"/><path d="M50 14 86 70 50 126 14 70z" fill="none" stroke="var(--gold)" stroke-width="1"/><path d="M50 22 80 70 50 118 20 70z" fill="color-mix(in srgb,var(--back2) 70%,#000)" stroke="var(--gold)" stroke-width=".6"/>${[0,180].map(r=>`<g transform="rotate(${r} 50 70)"><circle cx="50" cy="38" r="4.5" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M50 42.5v12M50 49h4M50 53h3" stroke="var(--gold)" stroke-width="1.6"/></g>`).join('')}<path d="M30 70q20-18 40 0q-20 18-40 0z" fill="#f1e4c6" stroke="var(--gold)" stroke-width="1.2"/><circle cx="50" cy="70" r="7" fill="#5fa8d8"/><circle cx="50" cy="70" r="3.4" fill="#1a120c"/><circle cx="48" cy="68" r="1.2" fill="#fff"/>${[[14,14],[86,14],[14,126],[86,126]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="var(--gold)"/>`).join('')}</svg>`}
   ];
-  let style='perg';
-  const face=(c)=>{
-    if(c.k==='back')return `<div class="mid"></div>`;
-    const showSuit=style==='naipe';
-    const idx=`<span class="idx">${c.r}${showSuit?suit(c.s):''}</span>`;
-    let mid;
-    if(c.fig)mid=`<div class="mid">${pix(art[c.fig])}</div>`;
-    else if(showSuit&&c.r==='A')mid=`<div class="mid ace">${suit(c.s)}</div>`;
-    else if(showSuit)mid=`<div class="pips">${Array(8).fill(suit(c.s)).join('')}</div>`;
-    else mid=`<div class="mid"><span class="num">${c.r}</span></div>`;
-    return idx+mid+(c.fig?'<span class="seal"></span>':'')+(c.zero?'<span class="tag0">zero</span>':'')+`<span class="pts">${c.p} pt</span>`+(c.pow?`<span class="pow">${c.pow}</span>`:'');
-  };
-  const card=(c,w)=>`<div class="pc ${c.k==='back'?'back':''} ${c.zero?'zero':''} ${c.fig?'fig':''}" ${w?`style="--w:${w}px;width:${w}px"`:''}><i class="s"></i><i class="f"></i><div class="in">${face(c)}</div></div>`;
-  const descs={perg:'<b>Pergaminho.</b> Número grande em letra gótica no centro, retratos nas figuras com selo de cera. É o estilo da direção aprovada: limpo e fácil de ler.',ilum:'<b>Iluminura.</b> Moldura colorida e o valor dentro de uma capitular, como nos livros medievais. Mais ornamentado; o verso tem treliça dourada.',naipe:'<b>Com naipes.</b> Copas, ouros, espadas e paus em pixel, como num baralho comum. Mais familiar para quem já joga, mas o naipe não serve para nada nas regras.'};
-  const render=()=>{
-    document.getElementById('row').innerHTML=cards.map(c=>`<div class="slot">${card(c)}<b>${c.name}</b><small>${c.note}</small></div>`).join('');
-    const sm=document.getElementById('small');
-    sm.className='small st-'+style;
-    sm.innerHTML=[44,64].map(w=>`<div class="grp"><div>${cards.map(c=>card(c,w)).join('')}</div><span>${w} px de largura</span></div>`).join('');
-    document.getElementById('desc').innerHTML=descs[style];
+  document.getElementById('backs').innerHTML=backs.map(b=>`<div class="slot"><div class="pc back">${b.svg}</div><b>${b.t}</b><small>${b.d}</small></div>`).join('');
+  const render=k=>{
+    document.getElementById('suitTitle').textContent=NAME[k]+' completo';
+    document.getElementById('suitLead').textContent=F[k].lead+' Do Ás ao Rei, como o jogador vai ver na mesa.';
+    const cards=[['A',ace(k),'Ás · 1 pt'],...[2,3,4,5,6,7,8,9,10].map(n=>[n,num(n,k),n==8?'8 · vale 0':n+' · '+n+' pt']),...['J','Q','K'].map(r=>[r,fig(r,k),F[k].f[r].t+' · '+PTS[r]+' pt'])];
+    document.getElementById('deck').innerHTML=cards.map(([r,h,l])=>`<div class="slot">${h}<small>${l}</small></div>`).join('');
   };
   const tabs=(id,fn)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)}));
-  tabs('st',v=>{style=v;document.getElementById('stage').className='stage st-'+v;render();});
-  tabs('pal',v=>{document.documentElement.dataset.pal=v;});
-  render();
-  const fdesc={J:['Valete','Segura duas moedas, uma em cada mão: olha 1 carta e pode trocar 2 de lugar.'],Q:['Dama','Segura uma lanterna: olha 1 carta, sua ou de outro jogador.'],K:['Rei','Coroa com uma pedra azul e o manto aberto: olha 2 cartas e pode trocar 2 de lugar.']};
-  document.getElementById('figs').innerHTML=['Q','J','K'].map(k=>`<div class="fg">${pix(art[k])}<div><h3>${fdesc[k][0]}</h3><p>${fdesc[k][1]}</p></div></div>`).join('');
+  tabs('st',render);
+  tabs('pal',v=>document.documentElement.dataset.pal=v);
+  render('c');
 }
 </script>
