@@ -59,8 +59,13 @@ _Em andamento (feita antes da Fase 2, a pedido)._
 - Ouros, nobreza esnobe: Valete pajem com espelho, Dama duquesa com leque, Rei barão com monóculo e saco de moedas.
 - Paus, brutos do norte: Valete novato com clava, Dama guerreira com machado, Rei chefe com elmo de chifres.
 
+- Personagens das 12 figuras aprovados.
+- Retratos detalhados, não retrô: o dobro da resolução (28 x 22 pixels por metade), com luz, sombra e contorno.
+- Ases decorados: naipe grande com moldura dourada e enfeite próprio (coroa em copas, lapidação em ouros, espada em espadas, folhagem em paus).
+
 **Pendente**
-- Refinar os retratos (mais detalhe) e a animação ao usar o poder.
+- Ajustes finos nas figuras (em andamento).
+- Animação ao usar o poder (Fase 4).
 - Refinar o logo.
 
 ## Fase 4 — Mecânicas e interação
