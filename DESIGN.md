@@ -60,7 +60,9 @@ _Em andamento (feita antes da Fase 2, a pedido)._
 - Paus, brutos do norte: Valete novato com clava, Dama guerreira com machado, Rei chefe com elmo de chifres.
 
 - Personagens das 12 figuras aprovados.
-- Retratos detalhados, não retrô: o dobro da resolução (28 x 22 pixels por metade), com luz, sombra e contorno.
+- Retratos detalhados, não retrô, com traço fino: pixels pequenos (84 x 66 por metade da figura), contorno de 1 pixel, luz e sombra em degradê, sobrancelhas, olhos e boca finos.
+- Rei de espadas: cabelo curto grisalho preso, barba mais escura, espada em punho na frente do ombro.
+- Rei de copas: coroa mais baixa, cabelo escuro aparecendo dos lados, barba ruiva.
 - Ases decorados: naipe grande com moldura dourada e enfeite próprio (coroa em copas, lapidação em ouros, espada em espadas, folhagem em paus).
 
 **Pendente**
