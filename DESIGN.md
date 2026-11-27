@@ -40,7 +40,7 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 2 — A mesa
 
-_Em andamento._
+**Aprovado em 27/11/2026.** Cenário escolhido: tampo de couro escuro com costura dourada (da Lareira), luz laranja da lareira de um lado, janela com lua e chuva no canto e caneca na mesa (seletor "Escolhido" em prototipos/fase2-mesa.html). Os outros cenários ficam registrados como alternativas.
 
 **Modelo A (salvo como opção, aprovado como bom):** prototipos/fase2-mesa.html
 - Perspectiva: vista de cima, mesa de madeira da taverna com luz de vela; no computador, a janela com chuva e lua aparece num canto.
@@ -57,7 +57,7 @@ _Em andamento._
 
 **Estrutura definida: Modelo A.** Modelos B (mesa redonda), C (foco na mão) e D (pano de jogo) descartados (prototipos/fase2-mesa-modelos.html, só como registro).
 
-**Cenários em teste para o Modelo A** (seletor "Cenário" em prototipos/fase2-mesa.html):
+**Cenários testados para o Modelo A** (seletor "Cenário" em prototipos/fase2-mesa.html):
 1. Taverna com chuva: madeira, velas, janela com lua e chuva.
 2. Lareira: tampo de couro escuro costurado, luz alaranjada tremulando de um lado, canecas.
 3. Adega de pedra: mesa de pedra, barris, lanterna de ferro; luz mais fria.
@@ -85,7 +85,7 @@ _Em andamento._
 
 ## Fase 4 — Mecânicas e interação
 
-_Ainda não iniciada._
+_Em andamento._
 
 ## Fase 5 — Adversários e modos
 

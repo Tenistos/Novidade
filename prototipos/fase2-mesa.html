@@ -142,10 +142,10 @@ main{padding-block:20px 10px}
 
 <header class="pad"><div class="wrap">
   <h1>Novidade: a mesa</h1>
-  <p>Modelo A, com a estrutura aprovada. Agora testando cinco cenários para a mesma mesa. Segunda versão: sem placar durante a rodada, sem barra de botões e com o histórico opcional, para sobrar espaço para as mãos, que ficaram maiores. A pontuação aparece só no fim da rodada (veja em "Momento").</p>
+  <p>Mesa aprovada: Modelo A com o cenário de couro, lareira e janela de chuva (os outros cenários ficam no seletor para consulta).  sem placar durante a rodada, sem barra de botões e com o histórico opcional, para sobrar espaço para as mãos, que ficaram maiores. A pontuação aparece só no fim da rodada (veja em "Momento").</p>
   <div class="ctrl">
     <div><span>Aparelho</span><div class="tabs" id="dev"><button data-v="pc" aria-pressed="true">Computador</button><button data-v="mob" aria-pressed="false">Celular</button></div></div>
-    <div style="flex-basis:100%"><span>Cenário</span><div class="tabs" id="sc"><button data-v="chuva" aria-pressed="true">1 · Taverna com chuva</button><button data-v="lareira" aria-pressed="false">2 · Lareira</button><button data-v="adega" aria-pressed="false">3 · Adega de pedra</button><button data-v="banquete" aria-pressed="false">4 · Banquete</button><button data-v="tempestade" aria-pressed="false">5 · Tempestade</button></div><p id="sdesc" style="margin:8px 0 0;color:var(--mute);font-size:15px;max-width:80ch"></p></div>
+    <div style="flex-basis:100%"><span>Cenário</span><div class="tabs" id="sc"><button data-v="final" aria-pressed="true">Escolhido</button><button data-v="chuva" aria-pressed="false">1 · Taverna com chuva</button><button data-v="lareira" aria-pressed="false">2 · Lareira</button><button data-v="adega" aria-pressed="false">3 · Adega de pedra</button><button data-v="banquete" aria-pressed="false">4 · Banquete</button><button data-v="tempestade" aria-pressed="false">5 · Tempestade</button></div><p id="sdesc" style="margin:8px 0 0;color:var(--mute);font-size:15px;max-width:80ch"></p></div>
     <div><span>Momento</span><div class="tabs" id="ph"><button data-v="jogo" aria-pressed="true">Durante a rodada</button><button data-v="fim" aria-pressed="false">Fim da rodada</button></div></div>
     <div><span>Jogadores</span><div class="tabs" id="np"></div></div>
   </div>
@@ -177,16 +177,17 @@ main{padding-block:20px 10px}
   let dev='pc',np=4;
   document.getElementById('np').innerHTML=[2,3,4,5,6].map(v=>`<button data-v="${v}" aria-pressed="${v===np}">${v}</button>`).join('');
 
-  let scene='chuva';
+  let scene='final';
   const cand=(l,t)=>`<div class="candle" style="left:${l}%;top:${t}%"></div>`;
   const SCENE={
+    final:mob=>`<div class="table t-leather"></div><div class="fire"></div>`+(mob?'':`<div class="window"><span class="moon"></span></div><div class="mug" style="left:8%;top:66%"></div>`),
     chuva:mob=>`<div class="table"></div>`+(mob?cand(7,60):`<div class="window"><span class="moon"></span></div>${cand(7,74)}${cand(90,70)}`),
     lareira:mob=>`<div class="table t-leather"></div><div class="fire"></div>`+(mob?'':`<div class="mug" style="left:8%;top:66%"></div><div class="mug" style="left:88%;top:26%"></div>`),
     adega:mob=>`<div class="table t-stone"></div><div class="lantern" style="${mob?'left:8%;top:56%':'left:6%;top:62%'}"></div>`+(mob?'':`<div class="barrel" style="right:-40px;top:8%"></div><div class="barrel" style="right:-30px;top:44%"></div>`),
     banquete:mob=>`<div class="table t-dark"></div><div class="runner"></div>`+(mob?cand(8,60):`<div class="candelabra" style="left:7%;top:60%"></div><div class="candelabra" style="left:89%;top:62%"></div><div class="goblet" style="left:86%;top:30%"></div><div class="coins" style="left:9%;top:34%"></div>`),
     tempestade:mob=>`<div class="table t-storm"></div><div class="rainfx"></div><div class="flash"></div>`+(mob?'':`<div class="window storm"><span class="moon"></span></div>`)+cand(mob?7:8,mob?60:72)
   };
-  const SDESC={chuva:'<b>Taverna com chuva.</b> Madeira da mesa, velas e a janela com lua e chuva. O cenário que já vínhamos usando.',lareira:'<b>Lareira.</b> Tampo com couro escuro costurado e a luz alaranjada de uma lareira tremulando de um lado. O mais aconchegante.',adega:'<b>Adega de pedra.</b> Mesa de pedra no porão da taverna, barris encostados e uma lanterna de ferro. Mais fria e misteriosa.',banquete:'<b>Banquete.</b> Madeira escura com um caminho de mesa vinho bordado em ouro, candelabros, uma taça e moedas. O mais nobre.',tempestade:'<b>Tempestade.</b> Luz azulada da lua, chuva forte por cima de tudo e relâmpagos de vez em quando. O mais dramático.'};
+  const SDESC={final:'<b>Escolhido: couro com lareira e janela de chuva.</b> Tampo de couro escuro costurado, luz laranja da lareira de um lado e a janela com lua e chuva no canto.',chuva:'<b>Taverna com chuva.</b> Madeira da mesa, velas e a janela com lua e chuva. O cenário que já vínhamos usando.',lareira:'<b>Lareira.</b> Tampo com couro escuro costurado e a luz alaranjada de uma lareira tremulando de um lado. O mais aconchegante.',adega:'<b>Adega de pedra.</b> Mesa de pedra no porão da taverna, barris encostados e uma lanterna de ferro. Mais fria e misteriosa.',banquete:'<b>Banquete.</b> Madeira escura com um caminho de mesa vinho bordado em ouro, candelabros, uma taça e moedas. O mais nobre.',tempestade:'<b>Tempestade.</b> Luz azulada da lua, chuva forte por cima de tudo e relâmpagos de vez em quando. O mais dramático.'};
   let showLog=false,phase='jogo';
   const render=()=>{
     const d=document.getElementById('device');d.className='device '+dev;
