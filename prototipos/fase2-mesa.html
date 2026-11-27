@@ -104,6 +104,33 @@ main{padding-block:20px 10px}
 .endbox td:last-child{width:40%}
 .endbox .m{display:block;height:4px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:4px;overflow:hidden}.endbox .m i{display:block;height:100%;background:var(--gold)}
 .endbox tr.out td{color:var(--hot)}.endbox tr.out .m i{background:var(--hot)}
+.t-leather{background:radial-gradient(ellipse at 50% 50%,#5a2f1c 0,#3e1f12 70%,#2a140b 100%)}
+.t-leather::before{background:radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.5px) 0 0/5px 5px;box-shadow:inset 0 0 0 26px #3a2010,inset 0 0 0 28px rgba(224,172,69,.0),inset 0 0 0 30px #2a1608}
+.t-leather::after{background:radial-gradient(ellipse at 0% 50%,rgba(255,130,40,.38) 0,transparent 55%),radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(10,5,2,.75) 100%);outline:2px dashed rgba(224,172,69,.4);outline-offset:-38px;animation:fire 2.4s ease-in-out infinite}
+@keyframes fire{0%,100%{opacity:1}40%{opacity:.82}70%{opacity:.95}}
+.fire{position:absolute;left:-60px;top:30%;width:120px;height:40%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,180,60,.55),rgba(255,90,20,.25) 45%,transparent 70%);filter:blur(6px);z-index:1;animation:fire 1.1s ease-in-out infinite}
+.mug{position:absolute;z-index:1;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#c88a3a 0 40%,#6b4a2a 42% 60%,#3a2414 62%);box-shadow:3px 4px 0 rgba(0,0,0,.45),0 0 0 3px #2a1a0e}
+.mug::after{content:"";position:absolute;right:-12px;top:10px;width:12px;height:14px;border:3px solid #6b4a2a;border-left:0;border-radius:0 8px 8px 0}
+.t-stone{background:#4a4440}
+.t-stone::before{background:linear-gradient(#3a3532 2px,transparent 2px) 0 0/100% 90px,linear-gradient(90deg,#3a3532 2px,transparent 2px) 0 0/140px 90px,radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px) 0 0/7px 7px;opacity:1}
+.t-stone::after{background:radial-gradient(ellipse at 10% 75%,rgba(255,190,100,.28) 0,transparent 40%),radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(8,8,10,.8) 100%)}
+.lantern{position:absolute;z-index:2;width:22px;height:32px;border-radius:4px 4px 2px 2px;background:radial-gradient(#fff0b0,#f0a830 60%,#a8741c);box-shadow:0 0 0 3px #1e1a18,0 0 50px 28px rgba(255,180,80,.2)}
+.lantern::before{content:"";position:absolute;left:5px;top:-10px;width:12px;height:10px;border:3px solid #1e1a18;border-bottom:0;border-radius:8px 8px 0 0}
+.barrel{position:absolute;z-index:1;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#7a5030 0 30%,#5a3820 32% 60%,#3a2414 62% 66%,#5a3820 68%);box-shadow:0 0 0 6px #2b2320,6px 8px 0 rgba(0,0,0,.4)}
+.t-dark{background:repeating-linear-gradient(90deg,#3a2214 0 70px,#341e11 70px 72px,#2e1a0e 72px 140px,#28160b 140px 142px)}
+.t-dark::after{background:radial-gradient(ellipse at 50% 50%,rgba(255,200,120,.12) 0,transparent 50%),radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(6,3,1,.78) 100%)}
+.runner{position:absolute;left:30%;right:30%;top:-2%;bottom:-2%;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 5px),linear-gradient(90deg,#4d1310,#6e1e1a 20%,#6e1e1a 80%,#4d1310);box-shadow:inset 6px 0 0 #2a0a08,inset 10px 0 0 #c99a3a,inset -6px 0 0 #2a0a08,inset -10px 0 0 #c99a3a,0 0 30px rgba(0,0,0,.5);z-index:1}
+.candelabra{position:absolute;z-index:2;width:70px;height:40px;border-bottom:4px solid #c99a3a}
+.candelabra::before{content:"";position:absolute;inset:auto 0 0;height:30px;background:linear-gradient(90deg,transparent 8px,#efe2c4 8px 16px,transparent 16px 31px,#efe2c4 31px 39px,transparent 39px 54px,#efe2c4 54px 62px,transparent 62px);box-shadow:0 0 50px 20px rgba(255,180,80,.18)}
+.candelabra::after{content:"";position:absolute;left:0;right:0;top:-6px;height:14px;background:radial-gradient(circle at 12px 7px,#ffd27a 3px,transparent 5px),radial-gradient(circle at 35px 7px,#ffd27a 3px,transparent 5px),radial-gradient(circle at 58px 7px,#ffd27a 3px,transparent 5px);animation:fl .3s steps(2) infinite}
+.goblet{position:absolute;z-index:2;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#5a0e14 0 45%,#e0ac45 48% 62%,#9a6416 64%);box-shadow:3px 4px 0 rgba(0,0,0,.4)}
+.coins{position:absolute;z-index:2;width:60px;height:40px;background:radial-gradient(circle at 12px 14px,#e0ac45 9px,#9a6416 10px,transparent 11px),radial-gradient(circle at 30px 24px,#e0ac45 9px,#9a6416 10px,transparent 11px),radial-gradient(circle at 46px 12px,#e0ac45 9px,#9a6416 10px,transparent 11px);filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4))}
+.t-storm{background:repeating-linear-gradient(90deg,#3a3036 0 64px,#352b31 64px 66px,#2f262c 66px 130px,#2a2228 130px 132px)}
+.t-storm::after{background:radial-gradient(ellipse at 85% 10%,rgba(160,190,255,.22) 0,transparent 50%),radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(4,4,10,.82) 100%)}
+.rainfx{position:absolute;inset:-40px;z-index:5;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(200,215,255,.10) 18px 19px,transparent 19px 33px);animation:rain .5s linear infinite}
+.flash{position:absolute;inset:0;z-index:5;pointer-events:none;background:rgba(200,220,255,.35);opacity:0;animation:flash 7s infinite}
+@keyframes flash{0%,88%,92%,96%,100%{opacity:0}89%,95%{opacity:1}}
+.window.storm{background:linear-gradient(#05070e,#1a2236)}
 .notes{padding-block:22px 48px}
 .notes h2{font:400 clamp(30px,3.6vw,40px)/1 "Jacquard 24";color:var(--acc);margin:0 0 12px}
 .notes ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -115,9 +142,10 @@ main{padding-block:20px 10px}
 
 <header class="pad"><div class="wrap">
   <h1>Novidade: a mesa</h1>
-  <p>Segunda versão: sem placar durante a rodada, sem barra de botões e com o histórico opcional, para sobrar espaço para as mãos, que ficaram maiores. A pontuação aparece só no fim da rodada (veja em "Momento").</p>
+  <p>Modelo A, com a estrutura aprovada. Agora testando cinco cenários para a mesma mesa. Segunda versão: sem placar durante a rodada, sem barra de botões e com o histórico opcional, para sobrar espaço para as mãos, que ficaram maiores. A pontuação aparece só no fim da rodada (veja em "Momento").</p>
   <div class="ctrl">
     <div><span>Aparelho</span><div class="tabs" id="dev"><button data-v="pc" aria-pressed="true">Computador</button><button data-v="mob" aria-pressed="false">Celular</button></div></div>
+    <div style="flex-basis:100%"><span>Cenário</span><div class="tabs" id="sc"><button data-v="chuva" aria-pressed="true">1 · Taverna com chuva</button><button data-v="lareira" aria-pressed="false">2 · Lareira</button><button data-v="adega" aria-pressed="false">3 · Adega de pedra</button><button data-v="banquete" aria-pressed="false">4 · Banquete</button><button data-v="tempestade" aria-pressed="false">5 · Tempestade</button></div><p id="sdesc" style="margin:8px 0 0;color:var(--mute);font-size:15px;max-width:80ch"></p></div>
     <div><span>Momento</span><div class="tabs" id="ph"><button data-v="jogo" aria-pressed="true">Durante a rodada</button><button data-v="fim" aria-pressed="false">Fim da rodada</button></div></div>
     <div><span>Jogadores</span><div class="tabs" id="np"></div></div>
   </div>
@@ -148,6 +176,17 @@ main{padding-block:20px 10px}
   const PL=[{n:'Ana',p:18},{n:'Bruno',p:41},{n:'Caio',p:33},{n:'Duda',p:12},{n:'Edu',p:27}];
   let dev='pc',np=4;
   document.getElementById('np').innerHTML=[2,3,4,5,6].map(v=>`<button data-v="${v}" aria-pressed="${v===np}">${v}</button>`).join('');
+
+  let scene='chuva';
+  const cand=(l,t)=>`<div class="candle" style="left:${l}%;top:${t}%"></div>`;
+  const SCENE={
+    chuva:mob=>`<div class="table"></div>`+(mob?cand(7,60):`<div class="window"><span class="moon"></span></div>${cand(7,74)}${cand(90,70)}`),
+    lareira:mob=>`<div class="table t-leather"></div><div class="fire"></div>`+(mob?'':`<div class="mug" style="left:8%;top:66%"></div><div class="mug" style="left:88%;top:26%"></div>`),
+    adega:mob=>`<div class="table t-stone"></div><div class="lantern" style="${mob?'left:8%;top:56%':'left:6%;top:62%'}"></div>`+(mob?'':`<div class="barrel" style="right:-40px;top:8%"></div><div class="barrel" style="right:-30px;top:44%"></div>`),
+    banquete:mob=>`<div class="table t-dark"></div><div class="runner"></div>`+(mob?cand(8,60):`<div class="candelabra" style="left:7%;top:60%"></div><div class="candelabra" style="left:89%;top:62%"></div><div class="goblet" style="left:86%;top:30%"></div><div class="coins" style="left:9%;top:34%"></div>`),
+    tempestade:mob=>`<div class="table t-storm"></div><div class="rainfx"></div><div class="flash"></div>`+(mob?'':`<div class="window storm"><span class="moon"></span></div>`)+cand(mob?7:8,mob?60:72)
+  };
+  const SDESC={chuva:'<b>Taverna com chuva.</b> Madeira da mesa, velas e a janela com lua e chuva. O cenário que já vínhamos usando.',lareira:'<b>Lareira.</b> Tampo com couro escuro costurado e a luz alaranjada de uma lareira tremulando de um lado. O mais aconchegante.',adega:'<b>Adega de pedra.</b> Mesa de pedra no porão da taverna, barris encostados e uma lanterna de ferro. Mais fria e misteriosa.',banquete:'<b>Banquete.</b> Madeira escura com um caminho de mesa vinho bordado em ouro, candelabros, uma taça e moedas. O mais nobre.',tempestade:'<b>Tempestade.</b> Luz azulada da lua, chuva forte por cima de tudo e relâmpagos de vez em quando. O mais dramático.'};
   let showLog=false,phase='jogo';
   const render=()=>{
     const d=document.getElementById('device');d.className='device '+dev;
@@ -156,9 +195,7 @@ main{padding-block:20px 10px}
     const mob=dev==='mob';
     const ow=mob?(np>4?28:34):Math.max(36,Math.min(56,W*.045)),mw=mob?70:Math.max(62,Math.min(86,W*.072)),cw=mob?60:Math.max(64,Math.min(92,W*.075));
     const CX=50;
-    let html='<div class="table"></div>';
-    if(!mob)html+=`<div class="window"><span class="moon"></span></div><div class="candle" style="left:7%;top:74%"></div><div class="candle" style="left:90%;top:70%"></div>`;
-    else html+=`<div class="candle" style="left:7%;top:60%"></div>`;
+    let html=SCENE[scene](mob);
     opp.forEach((o,i)=>{let x,y;
       if(mob){const per=np>4?3:np-1,row=Math.floor(i/per),col=i%per,cnt=Math.min(per,opp.length-row*per);x=(col+1)/(cnt+1)*100;if(np>4)x=(col+1)/(cnt+1)*100;y=17+row*15.5;}
       else{const k=opp.length,a=(160+220*(i+1)/(k+1))*Math.PI/180;x=CX+Math.cos(a)*38;y=46+Math.sin(a)*30;}
@@ -183,6 +220,8 @@ main{padding-block:20px 10px}
   tabs('dev',v=>{dev=v;requestAnimationFrame(render);});
   tabs('np',v=>{np=+v;render();});
   tabs('ph',v=>{phase=v;render();});
+  tabs('sc',v=>{scene=v;document.getElementById('sdesc').innerHTML=SDESC[v];render();});
+  document.getElementById('sdesc').innerHTML=SDESC[scene];
   const ro=new ResizeObserver(()=>render());ro.observe(document.getElementById('device'));
 }
 </script>

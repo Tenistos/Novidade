@@ -55,10 +55,14 @@ _Em andamento._
 - Mãos e cartas maiores, aproveitando o espaço liberado.
 - Logo na interface: Letreiro Inicial grande.
 
-**Modelos alternativos em teste** (prototipos/fase2-mesa-modelos.html), com as mesmas regras de tela (sem placar na rodada, ações enxutas, histórico opcional):
-- B · Mesa redonda: tampo vinho com borda de madeira, todos em roda.
-- C · Foco na mão: adversários numa faixa compacta no topo; centro e mão grandes. Mais confortável no celular.
-- D · Pano de jogo: pano verde-escuro com borda bordada em ouro e N estampado, sobre a mesa de madeira.
+**Estrutura definida: Modelo A.** Modelos B (mesa redonda), C (foco na mão) e D (pano de jogo) descartados (prototipos/fase2-mesa-modelos.html, só como registro).
+
+**Cenários em teste para o Modelo A** (seletor "Cenário" em prototipos/fase2-mesa.html):
+1. Taverna com chuva: madeira, velas, janela com lua e chuva.
+2. Lareira: tampo de couro escuro costurado, luz alaranjada tremulando de um lado, canecas.
+3. Adega de pedra: mesa de pedra, barris, lanterna de ferro; luz mais fria.
+4. Banquete: madeira escura com caminho de mesa vinho bordado em ouro, candelabros, taça e moedas.
+5. Tempestade: luz azulada, chuva forte por cima da cena e relâmpagos ocasionais.
 
 ## Fase 3 — O baralho
 
