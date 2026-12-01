@@ -89,7 +89,7 @@ _Em andamento._
 
 **Decidido**
 - Ações por toque: tocar no monte para comprar; tocar numa carta sua para trocar; botão Descartar para descartar a carta comprada. Funciona igual no celular e no computador.
-- Janela de corte: ajustável nas configurações (2, 3 ou 5 segundos), padrão 3 segundos.
+- Janela de corte: ajustável nas configurações (2, 3, 4 ou 5 segundos), padrão 4 segundos.
 - Pontos e poderes não aparecem durante a partida: ficam só no tutorial e na tela de regras (botão de regras sempre acessível).
 
 **Protótipo jogável 1: ações básicas** (prototipos/fase4-acoes.html)
@@ -99,7 +99,17 @@ _Em andamento._
 - Animações: carta comprada entra com "pop", descarte cai com impacto, carta trocada vira.
 - Janela de corte: barra vermelha pelo tempo configurado em ⚙ (2, 3 ou 5 s); cortar ainda não funciona.
 - Barra do topo: logo, Regras (valores e poderes), ⚙ (tempo do corte, recomeçar), ☰ (histórico).
-- Ainda não: poderes, corte, bater, pontuação.
+- Janela de corte: barra vermelha pelo tempo configurado em ⚙ (padrão 4 s).
+
+**Corte (implementado no protótipo)**
+- Com a janela aberta, toque direto numa carta (sua ou de outro) para cortar; o aviso diz "Toque numa carta igual para cortar".
+- Acertou com carta sua: ela vai ao descarte, o lugar fica vazio e o aviso vira "Corte!".
+- Acertou carta de outro: a janela pausa e você escolhe uma carta sua para entregar na posição vazia; depois a janela reabre.
+- Errou: a carta aparece com borda vermelha e tremida por 1,6 s, volta virada (sua carta passa a ser conhecida), você leva uma carta de penalidade numa posição nova e fica fora até a próxima janela.
+- Um corte certo reabre a janela com o tempo cheio (o topo continua com o mesmo valor).
+- Mãos que crescem com penalidades se reorganizam em mais colunas e cartas menores, sem invadir o centro.
+- Adversários automáticos lembram das cartas que viram (fileira de baixo e cartas trocadas) e cortam com 75% de chance; às vezes chutam e erram.
+- Ainda não: poderes, bater, pontuação, batida automática de quem fica sem cartas.
 
 ## Fase 5 — Adversários e modos
 
