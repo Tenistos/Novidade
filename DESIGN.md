@@ -92,6 +92,15 @@ _Em andamento._
 - Janela de corte: ajustável nas configurações (2, 3 ou 5 segundos), padrão 3 segundos.
 - Pontos e poderes não aparecem durante a partida: ficam só no tutorial e na tela de regras (botão de regras sempre acessível).
 
+**Protótipo jogável 1: ações básicas** (prototipos/fase4-acoes.html)
+- Você contra 3 adversários automáticos, na mesa Lareira.
+- Início: botão Espiar mostra a fileira de baixo por 3 segundos; essas cartas ficam com borda azul (conhecidas).
+- Sua vez: o monte pulsa; tocar compra. A carta comprada aparece ao lado da mão com Descartar; tocar numa carta sua troca (a nova carta vira conhecida).
+- Animações: carta comprada entra com "pop", descarte cai com impacto, carta trocada vira.
+- Janela de corte: barra vermelha pelo tempo configurado em ⚙ (2, 3 ou 5 s); cortar ainda não funciona.
+- Barra do topo: logo, Regras (valores e poderes), ⚙ (tempo do corte, recomeçar), ☰ (histórico).
+- Ainda não: poderes, corte, bater, pontuação.
+
 ## Fase 5 — Adversários e modos
 
 _Ainda não iniciada._
