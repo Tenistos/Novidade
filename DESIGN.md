@@ -87,6 +87,11 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 _Em andamento._
 
+**Decidido**
+- Ações por toque: tocar no monte para comprar; tocar numa carta sua para trocar; botão Descartar para descartar a carta comprada. Funciona igual no celular e no computador.
+- Janela de corte: ajustável nas configurações (2, 3 ou 5 segundos), padrão 3 segundos.
+- Pontos e poderes não aparecem durante a partida: ficam só no tutorial e na tela de regras (botão de regras sempre acessível).
+
 ## Fase 5 — Adversários e modos
 
 _Ainda não iniciada._
