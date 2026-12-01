@@ -97,7 +97,6 @@ _Em andamento._
 - Início: botão Espiar mostra a fileira de baixo por 3 segundos; essas cartas ficam com borda azul (conhecidas).
 - Sua vez: o monte pulsa; tocar compra. A carta comprada aparece ao lado da mão com Descartar; tocar numa carta sua troca (a nova carta vira conhecida).
 - Animações: carta comprada entra com "pop", descarte cai com impacto, carta trocada vira.
-- Janela de corte: barra vermelha pelo tempo configurado em ⚙ (2, 3 ou 5 s); cortar ainda não funciona.
 - Barra do topo: logo, Regras (valores e poderes), ⚙ (tempo do corte, recomeçar), ☰ (histórico).
 - Janela de corte: barra vermelha pelo tempo configurado em ⚙ (padrão 4 s).
 
