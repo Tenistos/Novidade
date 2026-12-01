@@ -40,7 +40,7 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 2 — A mesa
 
-**Aprovado em 27/11/2026.** Cenário escolhido: tampo de couro escuro com costura dourada (da Lareira), luz laranja da lareira de um lado, janela com lua e chuva no canto e caneca na mesa (seletor "Escolhido" em prototipos/fase2-mesa.html). Os outros cenários ficam registrados como alternativas.
+**Aprovado em 27/11/2026.** Cenário do design original: Lareira. Tampo de couro escuro com costura dourada, luz laranja da lareira tremulando de um lado e canecas na mesa (botão "Escolhido" em prototipos/fase2-mesa.html). Os outros cenários (incluindo a mistura com janela de chuva) ficam registrados como alternativas para o futuro.
 
 **Modelo A (salvo como opção, aprovado como bom):** prototipos/fase2-mesa.html
 - Perspectiva: vista de cima, mesa de madeira da taverna com luz de vela; no computador, a janela com chuva e lua aparece num canto.
