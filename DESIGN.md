@@ -108,7 +108,16 @@ _Em andamento._
 - Um corte certo reabre a janela com o tempo cheio (o topo continua com o mesmo valor).
 - Mãos que crescem com penalidades se reorganizam em mais colunas e cartas menores, sem invadir o centro.
 - Adversários automáticos lembram das cartas que viram (fileira de baixo e cartas trocadas) e cortam com 75% de chance; às vezes chutam e erram.
-- Ainda não: poderes, bater, pontuação, batida automática de quem fica sem cartas.
+- Decidido: corte certo reabre a janela com o tempo cheio; cortar é tocar direto na carta, sem botão.
+
+**Poderes (implementado no protótipo)**
+- Disparam ao descartar Dama, Valete ou Rei na própria vez (comprada e descartada, ou saída da mão numa troca), antes da janela de corte. Corte não dá poder.
+- Dama: toque em 1 carta (sua ou de outro) para olhar. Valete: olha 1 e depois pode trocar 2. Rei: olha 2 (uma de cada vez) e depois pode trocar 2.
+- Olhar: a carta vira só para você por 2,2 s, com o aviso "Memorize!"; depois fica com borda azul.
+- Trocar: toque numa carta (fica destacada em âmbar) e depois numa carta de outro jogador; trocar duas do mesmo jogador é bloqueado com aviso. Botões "Não usar" e "Não trocar" para recusar.
+- Borda azul de memória vale para cartas de qualquer jogador e acompanha a carta quando ela troca de lugar. Cartas trocadas por qualquer jogador brilham em dourado, para todos verem que posições mudaram.
+- Adversários usam os poderes: olham cartas próprias desconhecidas e, com Valete ou Rei, trocam uma carta alta que conhecem com uma carta de outro jogador (inclusive a sua, com aviso na tela).
+- Ainda não: bater, pontuação, batida automática de quem fica sem cartas.
 
 ## Fase 5 — Adversários e modos
 
