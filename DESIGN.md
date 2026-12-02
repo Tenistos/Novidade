@@ -118,7 +118,17 @@ _Em andamento._
 - Borda azul de memória vale para cartas de qualquer jogador e acompanha a carta quando ela troca de lugar.
 - Troca (sua ou de adversário): as duas cartas voam, viradas, uma para o lugar da outra, crescendo no meio do caminho, com uma linha dourada tracejada ligando as duas posições. Depois, as duas posições ficam com moldura dourada e um selo ⇄ por 5 s.
 - Adversários usam os poderes: olham cartas próprias desconhecidas e, com Valete ou Rei, trocam uma carta alta que conhecem com uma carta de outro jogador (inclusive a sua, com aviso na tela).
-- Ainda não: bater, pontuação, batida automática de quem fica sem cartas.
+
+**Bater e fim da rodada (implementado no protótipo)**
+- Botão Bater fica aceso (pulsando) só quando pode: na sua vez, antes de comprar ou durante a sua própria janela de corte, e a partir da segunda volta. Fora disso, um aviso explica por quê.
+- Bater antes de comprar encerra a sua vez na hora; bater depois de jogar deixa a janela de corte terminar.
+- Quem bateu: etiqueta "bateu" no nome, cartas com moldura vermelha e travadas (ninguém olha, troca nem corta; quem bateu não corta). Aviso fixo "Última volta · X bateu".
+- Quem fica sem cartas (por corte ou ao entregar a última) bate automaticamente, mesmo na primeira volta.
+- Quando a vez voltaria para quem bateu: todas as cartas viram, cada nome mostra a soma ("Ana · 27 pts"), e após 2,6 s aparece o quadro da rodada: pontos da rodada, total acumulado com barra até 50, etiquetas "bateu" e "eliminado".
+- Acima de 50 o jogador sai (assento esmaecido com "fora") e é pulado nas rodadas seguintes. Fim da partida: último que restar vence; se todos os restantes passarem de 50 na mesma rodada, vence o menor total, depois o menor ponto na rodada, e empate persistente divide a vitória. Se você for eliminado, a partida acaba para você ("Nova partida").
+- Rodadas: o primeiro a jogar roda a cada rodada; cada rodada começa com o Espiar. Topo mostra "Rodada N".
+- Adversários batem quando conhecem todas as cartas e a soma é baixa (até 7, ou até 12 com 2 cartas ou menos; mais tolerantes em rodadas longas).
+- Regra opcional "risco de bater" (+10): desligada, como decidido.
 
 ## Fase 5 — Adversários e modos
 
