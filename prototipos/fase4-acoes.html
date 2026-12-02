@@ -161,6 +161,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
 <section class="pad notes"><div class="wrap"><ul>
   <li><b>Poderes</b>Ao descartar Dama, Valete ou Rei na sua vez (comprada ou saída da troca), o poder começa antes do corte. Toque nas cartas para olhar; com Valete e Rei, toque depois em 2 cartas de jogadores diferentes para trocar. Pode recusar.</li>
   <li><b>Olhar e trocar</b>A carta olhada aparece grande no centro por 4 segundos (ou até tocar em Pronto), e a posição dela brilha em azul. Na troca, as duas cartas voam uma para o lugar da outra, com uma linha dourada ligando as posições; depois as duas ficam marcadas com ⇄ por alguns segundos.</li>
+  <li><b>Som de fundo</b>Em ⚙, escolha entre Lareira suave, Chuva na janela, Taverna ao fundo, Música de alaúde ou Silêncio. Toque numa opção para ouvir na hora.</li>
   <li><b>Tutorial e reações</b>Ao abrir, escolha Aprender jogando para uma rodada guiada passo a passo (dá para rever em ⚙). Durante o jogo, o botão Reagir solta frases curtas em balão; os adversários também provocam.</li>
   <li><b>Bater e fim da rodada</b>Quem bate fica com as cartas travadas (moldura vermelha) e não joga mais; aparece o aviso de última volta. Quem fica sem cartas bate automaticamente. Na revelação, cada um mostra a soma; depois vem o quadro com pontos da rodada, total e eliminados.</li>
 </ul></div></section>
@@ -228,7 +229,8 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
 
 
   /* ---------- sons (sintetizados, sem arquivos) ---------- */
-  const SND={on:true,amb:true};try{const v=JSON.parse(localStorage.getItem('nov_snd')||'null');if(v)Object.assign(SND,v);}catch(e){}
+  const BGOK=k=>['lareira','chuva','taverna','musica','nenhum'].includes(k);
+  const SND={on:true,bg:'lareira'};try{const v=JSON.parse(localStorage.getItem('nov_snd')||'null');if(v)Object.assign(SND,v);}catch(e){}if(!BGOK(SND.bg))SND.bg='lareira';
   const saveSnd=()=>{try{localStorage.setItem('nov_snd',JSON.stringify(SND))}catch(e){}};
   let AC=null,MASTER=null,AMB=null;
   const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.55;MASTER.connect(AC.destination);}catch(e){return null;}}if(AC.state==='suspended')AC.resume();return AC;};
@@ -253,11 +255,31 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     tick:()=>{tone(1500,0,.04,'square',.04);}
   };
   const sfx=k=>{if(!SND.on||!SOUNDS[k])return;try{if(!ac())return;SOUNDS[k]();}catch(e){}};
-  const ambient=()=>{if(!AC)return;if(SND.on&&SND.amb){if(AMB)return;const a=AC,len=a.sampleRate*6,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);
-      for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*.03;}
-      for(let k=0;k<70;k++){const at=Math.floor(Math.random()*len),L=Math.floor(a.sampleRate*(.002+Math.random()*.01)),amp=.2+Math.random()*.6;for(let j=0;j<L&&at+j<len;j++)d[at+j]+=(Math.random()*2-1)*amp*(1-j/L);}
-      const src=a.createBufferSource();src.buffer=b;src.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;const g=a.createGain();g.gain.value=.22;src.connect(f);f.connect(g);g.connect(MASTER);src.start();AMB={src,g};}
-    else if(AMB){try{AMB.src.stop()}catch(e){}AMB=null;}};
+  /* fundos sonoros: gerados no jogo, escolhidos em ⚙ */
+  const BG={lareira:'Lareira suave',chuva:'Chuva na janela',taverna:'Taverna ao fundo',musica:'Música de alaúde',nenhum:'Silêncio'};
+  const stopAmb=()=>{if(!AMB)return;const g=AMB.g,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);const st=AMB.stop;setTimeout(()=>{try{st()}catch(e){}},700);AMB=null;};
+  const loopBuf=(sec,fill)=>{const a=AC,len=Math.floor(a.sampleRate*sec),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);fill(d,a.sampleRate,len);
+    const x=Math.floor(a.sampleRate*.25);for(let k=0;k<x;k++){const w=k/x;d[k]=d[k]*w+d[len-x+k]*(1-w);}const out=a.createBuffer(1,len-x,a.sampleRate);out.getChannelData(0).set(d.subarray(0,len-x));return out;};
+  const brown=(d)=>{let l=0;for(let k=0;k<d.length;k++){l=(l+.02*(Math.random()*2-1))/1.02;d[k]=l*3.2;}};
+  const pink=(d)=>{let b0=0,b1=0,b2=0;for(let k=0;k<d.length;k++){const w=Math.random()*2-1;b0=.997*b0+w*.029591;b1=.985*b1+w*.032534;b2=.95*b2+w*.048056;d[k]=(b0+b1+b2+w*.05)*.9;}};
+  const playLoop=(buf,vol,filt)=>{const a=AC,src=a.createBufferSource();src.buffer=buf;src.loop=true;const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(vol,a.currentTime+1.2);let n=src;(filt||[]).forEach(f=>{const F=a.createBiquadFilter();F.type=f[0];F.frequency.value=f[1];if(f[2])F.Q.value=f[2];n.connect(F);n=F;});n.connect(g);g.connect(MASTER);src.start();return {g,stop:()=>src.stop()};};
+  const AMBS={
+    lareira:()=>{const buf=loopBuf(8,(d,sr,len)=>{brown(d);for(let k=0;k<45;k++){const at=Math.floor(Math.random()*len),L=Math.floor(sr*(.004+Math.random()*.012)),amp=.08+Math.random()*.18;for(let q=0;q<L&&at+q<len;q++)d[at+q]+=(Math.random()*2-1)*amp*Math.pow(1-q/L,2);}});
+      return playLoop(buf,.16,[['lowpass',900],['highpass',60]]);},
+    chuva:()=>{const buf=loopBuf(8,(d,sr,len)=>{pink(d);for(let k=0;k<260;k++){const at=Math.floor(Math.random()*len),L=Math.floor(sr*.003),amp=.05+Math.random()*.1;for(let q=0;q<L&&at+q<len;q++)d[at+q]+=(Math.random()*2-1)*amp*(1-q/L);}});
+      return playLoop(buf,.2,[['lowpass',3200],['highpass',300]]);},
+    taverna:()=>{const buf=loopBuf(10,(d,sr,len)=>{pink(d);for(let k=0;k<d.length;k++){const t=k/sr;d[k]*=.55+.25*Math.sin(t*1.3)+.2*Math.sin(t*3.1+1);}
+        for(let k=0;k<5;k++){const at=Math.floor(Math.random()*(len-sr)),f=1800+Math.random()*900;for(let q=0;q<sr*.5;q++){const t=q/sr;d[at+q]+=Math.sin(2*Math.PI*f*t)*.05*Math.exp(-t*9);}}});
+      return playLoop(buf,.2,[['bandpass',550,.6],['lowpass',2200]]);},
+    musica:()=>{const a=AC,g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.5,a.currentTime+1);g.connect(MASTER);
+      const notes=[0,2,3,5,7,9,10,12],base=196,pluck=(semi,t,v=.09,d=1.6)=>{const f=base*Math.pow(2,semi/12);[1,2.01].forEach((m,i)=>{const o=a.createOscillator(),e=a.createGain();o.type=i?'sine':'triangle';o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v/(i?3:1),t+.005);e.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(e);e.connect(g);o.start(t);o.stop(t+d+.1);});};
+      const drone=a.createOscillator(),dg=a.createGain(),lp=a.createBiquadFilter();drone.type='sawtooth';drone.frequency.value=base/2;lp.type='lowpass';lp.frequency.value=320;dg.gain.value=.018;drone.connect(lp);lp.connect(dg);dg.connect(g);drone.start();
+      const PH=[[0,3,7,5,3,2,0,-2],[3,5,7,10,9,7,5,3],[7,5,3,2,0,2,3,0],[-2,0,2,3,5,3,2,0]];let next=a.currentTime+.3,ph=0,alive=true;
+      const sched=()=>{if(!alive)return;while(next<a.currentTime+1.5){const line=PH[ph%PH.length];line.forEach((n,k)=>{pluck(n,next+k*.42,k%4===0?.1:.07);if(k%4===0)pluck(n-12,next+k*.42,.06,2.2);});next+=line.length*.42+.42;ph++;}setTimeout(sched,400);};sched();
+      return {g,stop:()=>{alive=false;drone.stop();}};},
+    nenhum:()=>null
+  };
+  const ambient=()=>{if(!AC)return;const want=SND.on?SND.bg:'nenhum';if(AMB&&AMB.kind===want)return;stopAmb();if(want==='nenhum')return;const r=AMBS[want]();if(r){AMB=r;AMB.kind=want;}};
   document.addEventListener('pointerdown',()=>{ac();ambient();},{once:true});
 
   const pickOne=a=>a[Math.floor(Math.random()*a.length)];
@@ -372,6 +394,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     cfg(){S.modal='cfg';render();},
     close(){S.modal=null;render();},
     snd(v){SND[v]=!SND[v];saveSnd();ac();ambient();if(v==='on'&&SND.on)sfx('turn');render();},
+    bg(v){SND.bg=v;saveSnd();ac();ambient();render();},
     seeend(){S.toEnd&&S.toEnd();},
     tutnext(){},
     tutstart(){S.modal=null;startTutorial();},
@@ -487,7 +510,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     if(S.knocker!==null&&S.phase!=='reveal'&&!S.modal)h+=`<div class="lastround" style="${mob?'right:10px;bottom:16px':'left:2%;bottom:4%'}">Última volta · ${P[S.knocker]} bateu</div>`;
     if(S.showLog)h+=`<div class="log" style="${mob?'left:10px;top:62px':'left:2%;top:calc(3% + 54px)'}">${S.log.map(t=>`<p>${t}</p>`).join('')||'<p>Nada ainda.</p>'}</div>`;
     if(S.modal==='rules')h+=`<div class="modal"><div class="box"><h2>Regras rápidas</h2><table><tr><td>Ás</td><td>1</td></tr><tr><td>2 a 7</td><td>o valor</td></tr><tr><td>8</td><td>0</td></tr><tr><td>9 e 10</td><td>9 e 10</td></tr><tr><td>Valete · olha 1 e pode trocar 2</td><td>11</td></tr><tr><td>Dama · olha 1</td><td>12</td></tr><tr><td>Rei · olha 2 e pode trocar 2</td><td>13</td></tr></table><p><b>Corte:</b> com a janela aberta, toque numa carta (sua ou de outro) do mesmo valor do descarte. Acertou a sua: ela sai. Acertou a de outro: você entrega uma carta sua no lugar. Errou: a carta é mostrada, volta, e você leva uma de penalidade; só pode tentar de novo na próxima janela.</p><p>Termine a rodada com a menor soma. Acima de 50 pontos acumulados, você sai.</p><button class="btn" data-a="close">Fechar</button></div></div>`;
-    if(S.modal==='cfg')h+=`<div class="modal"><div class="box"><h2>Configurações</h2><p>Tempo da janela de corte</p><div class="row">${[2,3,4,5].map(v=>`<button class="ico" data-a="time" data-v="${v}" aria-pressed="${cutTime===v}">${v} s</button>`).join('')}</div><p style="margin-top:14px">Som</p><div class="row"><button class="ico" data-a="snd" data-v="on" aria-pressed="${SND.on}">Efeitos ${SND.on?'ligados':'desligados'}</button><button class="ico" data-a="snd" data-v="amb" aria-pressed="${SND.amb&&SND.on}">Lareira ${SND.amb?'ligada':'desligada'}</button></div><div class="row" style="margin-top:16px"><button class="btn ghost" data-a="tutstart">Ver tutorial</button><button class="btn ghost" data-a="restart">Recomeçar a partida</button><button class="btn" data-a="close">Fechar</button></div></div></div>`;
+    if(S.modal==='cfg')h+=`<div class="modal"><div class="box"><h2>Configurações</h2><p>Tempo da janela de corte</p><div class="row">${[2,3,4,5].map(v=>`<button class="ico" data-a="time" data-v="${v}" aria-pressed="${cutTime===v}">${v} s</button>`).join('')}</div><p style="margin-top:14px">Som</p><div class="row"><button class="ico" data-a="snd" data-v="on" aria-pressed="${SND.on}">Efeitos ${SND.on?'ligados':'desligados'}</button></div><p style="margin-top:12px">Som de fundo</p><div class="row">${Object.entries(BG).map(([k,t])=>`<button class="ico" data-a="bg" data-v="${k}" aria-pressed="${SND.bg===k}">${t}</button>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn ghost" data-a="tutstart">Ver tutorial</button><button class="btn ghost" data-a="restart">Recomeçar a partida</button><button class="btn" data-a="close">Fechar</button></div></div></div>`;
     if(S.modal==='end'&&S.result){const R=S.result,over=!!R.winners||R.meOut;
       const title=R.winners?(R.winners.length>1?'Empate! Vitória dividida':(R.winners[0]===0?'Você venceu!':`${P[R.winners[0]]} venceu`)):R.meOut?'Você foi eliminado':`Fim da rodada ${ROUND}`;
       h+=`<div class="modal"><div class="box endbox"><h2>${title}</h2>${R.winners&&R.winners.length>1?`<p>${R.winners.map(p=>P[p]).join(' e ')} dividem a vitória.</p>`:''}<table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${R.rows.map(o=>`<tr class="${R.newOut.includes(o.p)?'out':''} ${o.p===S.knocker?'kn':''}"><td>${P[o.p]}${o.p===S.knocker?' <em class="tag knock">bateu</em>':''}${R.newOut.includes(o.p)?' <em class="tag out">eliminado</em>':''}</td><td>+${o.r}</td><td><b>${o.t}</b><span class="m"><i style="width:${Math.min(100,o.t/50*100)}%"></i></span></td></tr>`).join('')}</tbody></table><p class="small">Acima de 50 pontos acumulados, o jogador sai. Com 50 exatos, continua.</p>
