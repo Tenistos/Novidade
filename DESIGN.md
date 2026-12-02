@@ -174,7 +174,7 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 - Jogo web que roda no navegador (computador e celular) e pode ser instalado na tela inicial do celular (PWA), sem loja.
 - Ferramentas: TypeScript, Vite (montagem e prévia ao vivo), testes automáticos para cada regra do REGRAS.md.
 - Código no GitHub, conta do Reynaldo: Tenistos. Repositório público.
-- Publicação gratuita no GitHub Pages (endereço previsto: tenistos.github.io/novidade).
+- Publicação gratuita no GitHub Pages (endereço previsto: tenistos.github.io/Novidade).
 - Futuro, sem decisão: lojas de aplicativo (Google Play ~US$ 25 único; App Store ~US$ 99/ano), domínio próprio (~R$ 40/ano), modo online (servidor).
 
 ## Fase 7 — Plano de construção

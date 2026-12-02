@@ -1,7 +1,7 @@
 # Como rodar o Novidade
 
 ## Jogar
-Abra no navegador: https://tenistos.github.io/novidade/
+Abra no navegador: https://tenistos.github.io/Novidade/
 (o endereço passa a funcionar depois da primeira publicação no GitHub).
 
 ## Publicação automática
@@ -10,10 +10,10 @@ Toda vez que uma versão nova é enviada ao GitHub (ramo `main`), o GitHub:
 2. monta o jogo;
 3. publica no endereço acima.
 
-Para ver o andamento: no GitHub, aba **Actions** do repositório `novidade`.
+Para ver o andamento: no GitHub, aba **Actions** do repositório `Novidade`.
 
 ### Ligar o GitHub Pages (uma vez só)
-No repositório `novidade` no GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+No repositório `Novidade` no GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## Para quem for mexer no código
 Precisa do Node.js 22.
