@@ -138,7 +138,7 @@ _Em andamento._
 - Configurações (⚙): Efeitos ligados/desligados e escolha do som de fundo; a escolha fica salva no aparelho. O som só começa depois do primeiro toque na tela (regra dos navegadores).
 
 **Tutorial: partida guiada (implementado no protótipo)**
-- Ao abrir o jogo: tela com o logo e os botões "Aprender jogando" e "Jogar agora". O tutorial também fica em ⚙ → "Ver tutorial".
+- Ao abrir o jogo: a capa (tela cheia) com fundo de couro escuro iluminado pela lareira, o logo Letreiro Inicial grande em ouro com o filete de naipes, um leque de cinco cartas que se abre com o 8 de copas dourado (a carta que vale zero) no centro, os botões "Aprender jogando" e "Jogar agora" e a linha "2 a 6 jogadores". Imagem da capa exportada em assets/capa-16x9.png. O tutorial também fica em ⚙ → "Ver tutorial".
 - Uma rodada de treino com cartas combinadas, passo a passo, numa caixa "Tutorial" que destaca com contorno pulsante o que tocar: objetivo e valores, espiar, comprar, trocar, janela de corte (Bruno corta), seu corte com um 7, a Dama olhando uma carta do Caio, Valete e Rei explicados, bater com soma 3, revelação e fim da rodada.
 - Durante o tutorial só a ação pedida funciona (as outras mostram "Siga a dica do tutorial"); a janela de corte espera você; botão "Sair do tutorial" sempre visível. No fim, "Jogar uma partida".
 
