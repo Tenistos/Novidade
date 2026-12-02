@@ -196,3 +196,5 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 - Página da etapa: resultado dos testes por seção e simulador de 300 partidas aleatórias no navegador (0 erros).
 - Publicação automática no GitHub Pages a cada versão (.github/workflows/publicar.yml), rodando os testes antes.
 - Caso-limite novo, não previsto no REGRAS.md: se o monte e o descarte se esgotarem (só acontece com muitas penalidades), a rodada termina e todos revelam; se não houver carta para a penalidade, não há penalidade. Confirmado pelo Reynaldo em 02/12/2026.
+
+**Etapa 2 — feita (aguardando aprovação).** Mesa e cartas paradas no jogo de verdade (src/ui/): cenário Lareira em tela cheia, adversários em arco (computador) ou em fileiras (celular), monte e descarte no centro, sua mão embaixo com a fileira de baixo marcada em azul, barra do topo e botão Bater (ainda sem função). Cartas com as faces clássicas, textura linho com pergaminho e 8 dourado; verso em treliça. Barra de conferência temporária: 2 a 6 jogadores, mostrar todas as cartas, dar de novo. Os testes da Etapa 1 continuam rodando a cada publicação.
