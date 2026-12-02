@@ -129,7 +129,7 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 - Rodadas: o primeiro a jogar roda a cada rodada; cada rodada começa com o Espiar. Topo mostra "Rodada N".
 - Adversários batem quando conhecem todas as cartas e a soma é baixa (até 7, ou até 12 com 2 cartas ou menos; mais tolerantes em rodadas longas).
 - Regra opcional "risco de bater" (+10): desligada, como decidido.
-- Qualidade dos adversários automáticos: revisar depois (pedido do Reynaldo).
+- Qualidade dos adversários automáticos: revisada na Fase 5 (três níveis).
 
 **Sons (implementado no protótipo)**
 - Sintetizados no próprio jogo, sem arquivos: compra (folhear), virar carta, descarte com impacto, corte certo (sino curto), corte errado (zumbido grave), poder (arpejo), troca (vento), bater (duas batidas na madeira), revelação (cartas virando em sequência), fim de rodada (fanfarra curta) e eliminação (tom descendente), aviso discreto quando chega a sua vez.
@@ -148,7 +148,24 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 5 — Adversários e modos
 
-_Em andamento._
+_Em andamento._ Protótipo: prototipos/fase4-acoes.html (o mesmo jogo, agora com a tela de nova partida).
+
+**Decidido**
+- Três níveis de adversário, escolhidos para a mesa toda:
+  - Aprendiz: lembra só cerca de metade do que viu, corta pouco, às vezes chuta; com Valete/Rei troca quase ao acaso; bate só com soma bem baixa e todas as cartas conhecidas.
+  - Taverneiro: lembra da maioria, corta quando tem certeza, às vezes corta carta de outro que conhece; troca suas cartas altas conhecidas; bate com soma até cerca de 7.
+  - Trapaceiro: lembra de tudo, acompanha cartas que trocam de lugar, corta cartas dos outros que conhece, usa Dama/Valete/Rei para espiar os outros e empurrar suas cartas altas para quem lidera (ou pegar uma carta baixa conhecida), bate cedo e pode arriscar com cartas desconhecidas.
+- Modos na primeira versão: contra o computador (2 a 6 jogadores à mesa, você + 1 a 5 adversários: Ana, Bruno, Caio, Duda, Edu) e mesmo aparelho (2 a 6 pessoas, com nomes).
+- Online: fica para uma versão futura.
+- Partida normal (até 50) e partida rápida (até 30).
+
+**Implementado no protótipo**
+- Capa → Jogar abre "Nova partida": modo, número de jogadores, nível (no modo computador) ou nomes (no mesmo aparelho), Normal ou Rápida, e Começar. As escolhas ficam salvas no aparelho.
+- Memória por jogador: cada carta guarda quem já a viu; a borda azul mostra só o que o jogador da vez conhece. Trocas fazem os adversários esquecerem conforme o nível.
+- Mesmo aparelho: tela "Vez de [nome] — passe o aparelho" esconde a mesa entre um jogador e outro, inclusive na hora de espiar; a mesa gira para quem joga ficar embaixo. Na janela de corte aparece "Quem corta?" com o nome de cada pessoa, para quem quiser cortar tocar no próprio nome antes da carta.
+- Adversários mostram o nível ao lado do nome (escondido no celular com 5 ou 6 jogadores).
+- Mesa com 5 e 6 jogadores: arco mais aberto no computador, duas fileiras no celular.
+- Fim da partida: "Jogar de novo" ou "Menu inicial"; topo mostra "até 30" na partida rápida.
 
 ## Fase 6 — Tecnologia
 

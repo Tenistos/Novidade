@@ -180,6 +180,28 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
 .cvbtns .btn{min-width:170px;min-height:46px;font-size:15px}
 .cvfoot{position:relative;font-size:13px;color:var(--mute)}
 @media(max-width:600px){.cvbtns{flex-direction:column;width:min(80%,280px)}.cvbtns .btn{width:100%}}
+.tag.lvl{background:rgba(255,255,255,.1);color:var(--mute);font-weight:400}
+.cutas{position:absolute;z-index:4;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:rgba(20,12,6,.88);padding:6px 10px;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.cutas span{font-size:12px;color:var(--mute);margin-right:2px}
+.cutas button{font:700 13px "Atkinson Hyperlegible";border:0;border-radius:99px;padding:6px 12px;background:#3a2617;color:var(--ink);cursor:pointer}
+.cutas button[aria-pressed=true]{background:var(--hot);color:#fff}.cutas button:disabled{opacity:.4}
+.passov{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 42%,#4a2414 0,#2a140b 55%,#120805 100%)}
+.passbox{text-align:center;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.passlogo{font:400 40px/1 "Jacquard 24";color:var(--acc)}.passlogo b{font-weight:400;font-size:1.4em}
+.passwho{font:700 24px/1.2 "Atkinson Hyperlegible";color:var(--ink);margin:6px 0 0}.passwho b{color:var(--acc)}
+.passbox p{margin:0;color:var(--mute)}.passbox .cvb{min-width:240px;margin-top:8px}
+.box.setup{width:min(520px,100%)}
+.setup .lbl{margin:12px 0 6px;font-weight:700;color:var(--ink);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.opts{display:grid;gap:8px}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.nums{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opt{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;border:0;border-radius:10px;padding:10px 12px;background:#2e1f14;color:var(--ink);cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line);font:400 13px "Atkinson Hyperlegible"}
+.opts.nums .opt{align-items:center;font-size:18px}
+.opt b{font-weight:700;font-size:14.5px}.opts.nums .opt b{font-size:18px}
+.opt small{color:var(--mute);font-size:12px;line-height:1.3}
+.opt.on{background:#4a3018;box-shadow:inset 0 0 0 2px var(--acc)}.opt.on b{color:var(--acc)}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.names input{font:16px "Atkinson Hyperlegible";padding:9px 10px;border-radius:8px;border:0;background:#1a120c;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);min-width:0}
+.names input:focus{outline:2px solid var(--acc)}
+@media(max-width:600px){.opts.three{grid-template-columns:minmax(0,1fr)}}
 .btn{font:700 14px "Atkinson Hyperlegible";border:0;border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer;background:var(--acc);color:#1a120c}
 .btn.ghost{background:#3a2617;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .btn:active{transform:translateY(1px)}
@@ -238,15 +260,36 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
   const label=id=>`${RN[rank(id)]||rank(id)} de ${NAMES[id[0]]}`;
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   let cutTime=4;try{cutTime=+(localStorage.getItem('nov_cut2')||4)}catch(e){}
-  const P=['Você','Ana','Bruno','Caio'];
+  /* ---------- configuração da partida ---------- */
+  const BOTN=['Ana','Bruno','Caio','Duda','Edu'];
+  const LVN=['Aprendiz','Taverneiro','Trapaceiro'];
+  let CFG={mode:'cpu',n:4,lvl:1,lim:50,names:['Jogador 1','Jogador 2','Jogador 3','Jogador 4','Jogador 5','Jogador 6']};
+  try{const v=JSON.parse(localStorage.getItem('nov_cfg')||'null');if(v)Object.assign(CFG,v);}catch(e){}
+  const saveCfg=()=>{try{localStorage.setItem('nov_cfg',JSON.stringify(CFG))}catch(e){}};
+  let P=[],HUM=[],LV=[],N=4,LIM=50,HOT=false,V=0;
+  const applyCfg=()=>{N=Math.max(2,Math.min(6,CFG.n));LIM=CFG.lim;HOT=CFG.mode==='hot';
+    if(HOT){P=CFG.names.slice(0,N).map((s,i)=>String(s||'').trim().slice(0,14)||'Jogador '+(i+1));HUM=P.map(()=>true);LV=P.map(()=>1);}
+    else{P=['Você',...BOTN.slice(0,N-1)];HUM=P.map((_,i)=>i===0);LV=P.map(()=>CFG.lvl);}V=0;};
+  applyCfg();
+  /* comportamento por nível: memória, cortes, uso de poderes, quando bater */
+  const AI=[{recall:.55,hit:.45,guess:.12,other:0,keep:0,knock:4,smart:.4,pw:.3},
+            {recall:.85,hit:.8,guess:.05,other:.2,keep:.5,knock:7,smart:.8,pw:.85},
+            {recall:1,hit:.95,guess:.02,other:.65,keep:1,knock:9,smart:1,pw:1}];
+  const kn=(c,p)=>!!(c&&c.kn&&c.kn.includes(p));
+  const learn=(c,p)=>{if(c&&!kn(c,p))c.kn.push(p);};
+  const rem=(c,p)=>kn(c,p)&&(HUM[p]||Math.random()<AI[LV[p]].recall);
+  const nm=p=>!HOT&&p===0?'Você':P[p];
+  const pron=p=>p===0&&!HOT?'sua':['Ana','Duda'].includes(P[p])?'dela':'dele';
   let S;
-  let TOT=[0,0,0,0],OUT=new Set(),ROUND=0,LOG=[];
-  const alive=()=>[0,1,2,3].filter(p=>!OUT.has(p));
+  let TOT=[],OUT=new Set(),ROUND=0,LOG=[];
+  const alive=()=>P.map((_,i)=>i).filter(p=>!OUT.has(p));
+  const card0=(id,p,i)=>({id,kn:(!HUM[p]&&i>=2)?[p]:[]});
   const newRound=()=>{if(S){clearTimeout(S.wt);(S.bt||[]).forEach(clearTimeout);}ROUND++;const deck=shuffle(SUITS.flatMap(s=>RANKS.map(r=>s+r)));
     const al=alive(),start=al[(ROUND-1)%al.length];
-    S={deck,disc:[],hands:P.map((_,p)=>OUT.has(p)?[]:[0,1,2,3].map(i=>({id:deck.pop(),known:false,mem:p>0&&i>=2}))),turn:start,start,phase:'peek',held:null,cutUntil:0,blocked:new Set(),give:null,log:LOG,showLog:false,modal:null,anim:{},toast:'',wt:0,bt:[],knocker:null,turns:0};
+    S={deck,disc:[],hands:P.map((_,p)=>OUT.has(p)?[]:[0,1,2,3].map(i=>card0(deck.pop(),p,i))),turn:start,start,phase:'peek',held:null,cutUntil:0,blocked:new Set(),give:null,log:LOG,showLog:false,modal:null,anim:{},toast:'',wt:0,bt:[],knocker:null,turns:0,cutter:null,peekQ:al.filter(p=>HUM[p])};
+    V=S.peekQ[0]??0;if(HOT){S.phase='pass';S.passTo=V;S.passNext='peek';}
     log(`— Rodada ${ROUND} —`);render();};
-  const newMatch=()=>{TOT=[0,0,0,0];OUT=new Set();ROUND=0;LOG=[];newRound();};
+  const newMatch=()=>{applyCfg();TOT=P.map(()=>0);OUT=new Set();ROUND=0;LOG=[];newRound();};
   const log=t=>{S.log.unshift(t);if(S.log.length>30)S.log.pop();};
   const draw=()=>{if(!S.deck.length){const top=S.disc.pop();S.deck=shuffle(S.disc);S.disc=[top];log('Monte vazio. Reembaralhando o descarte.');}return S.deck.pop();};
   const toast=(t,ms=1800)=>{S.toast=t;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast='';render();},ms);};
@@ -255,15 +298,15 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
   /* janela de corte */
   const openWindow=()=>{clearTimeout(S.wt);S.bt.forEach(clearTimeout);S.bt=[];S.phase='cut';S.cutUntil=Date.now()+(S.tut?(S.tut.auto?1500:600000):cutTime*1000);if(!S.tut){S.wt=setTimeout(closeWindow,cutTime*1000);scheduleBots();}else if(S.tut.auto){S.wt=setTimeout(closeWindow,1500);}render();};
   const closeWindow=()=>{S.bt.forEach(clearTimeout);S.bt=[];S.blocked=new Set();S.cutUntil=0;nextTurn();};
-  const nextAlive=p=>{let n=p;do{n=(n+1)%4;}while(OUT.has(n));return n;};
+  const nextAlive=p=>{let n=p;do{n=(n+1)%N;}while(OUT.has(n));return n;};
   const nextTurn=()=>{S.turns++;const n=nextAlive(S.turn);if(S.knocker!==null&&n===S.knocker){endRound();return;}S.turn=n;startTurn();};
   const canKnock=()=>S.knocker===null&&S.turns>=alive().length;
   const knock=(p,auto)=>{if(S.knocker!==null)return;S.knocker=p;S.anim.knock=p;sfx('knock');if(!auto)setTimeout(()=>botSay(otherBot(p),pickOne(['Duvido!','Será?','Tá blefando...'])),900);
-    log(auto?`<b>${P[p]}</b> ficou sem cartas e bateu automaticamente.`:`<b>${P[p]}</b> bateu! Última volta para os outros.`);
-    toast(p===0?(auto?'Você ficou sem cartas: bateu automaticamente.':'Você bateu! Os outros jogam uma última vez.'):`<b>${P[p]}</b> bateu! Última volta.`,2400);};
+    log(auto?`<b>${nm(p)}</b> ficou sem cartas e bateu automaticamente.`:`<b>${nm(p)}</b> bateu! Última volta para os outros.`);
+    toast(!HOT&&p===0?(auto?'Você ficou sem cartas: bateu automaticamente.':'Você bateu! Os outros jogam uma última vez.'):`<b>${nm(p)}</b> bateu! Última volta.`,2400);};
   const locked=p=>S.knocker===p;
   const pts=p=>S.hands[p].filter(Boolean).reduce((a,c)=>a+VAL(rank(c.id)),0);
-  const endRound=()=>{clearTimeout(S.wt);S.bt.forEach(clearTimeout);S.bt=[];S.phase='reveal';S.held=null;S.toast='';
+  const endRound=()=>{clearTimeout(S.wt);S.bt.forEach(clearTimeout);S.bt=[];S.phase='reveal';S.held=null;S.toast='';S.cutter=null;
     alive().forEach(p=>S.hands[p].forEach(c=>{if(c)c.show=true;}));log('Todos revelam as cartas.');
     S.revStart=Date.now();S.revDelay={};S.revSeat={};let t=300;
     const order=[...alive().filter(p=>p!==S.knocker),...(S.knocker!==null?[S.knocker]:[])];
@@ -273,18 +316,18 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     const tick=()=>{if(S.phase!=='reveal')return;const el=Date.now()-S.revStart;g.querySelectorAll('.cnt').forEach(e=>{const to=+e.dataset.to,at=+e.dataset.at;e.textContent=Math.round(to*Math.max(0,Math.min(1,(el-at)/700)));});requestAnimationFrame(tick);};
     render();requestAnimationFrame(tick);
     const go=()=>{clearTimeout(S.revT);if(S.phase!=='reveal'||S.modal)return;S.toEnd=null;
-    {const al=alive(),rows=al.map(p=>({p,r:pts(p),before:TOT[p]}));rows.forEach(o=>{TOT[o.p]+=o.r;o.t=TOT[o.p];});
-      const newOut=rows.filter(o=>o.t>50).map(o=>o.p);const remaining=al.filter(p=>!newOut.includes(p));
+      const al=alive(),rows=al.map(p=>({p,r:pts(p),before:TOT[p]}));rows.forEach(o=>{TOT[o.p]+=o.r;o.t=TOT[o.p];});
+      const newOut=rows.filter(o=>o.t>LIM).map(o=>o.p);const remaining=al.filter(p=>!newOut.includes(p));
       let winners=null;
       if(remaining.length===0){const min=Math.min(...rows.map(o=>o.t));let c=rows.filter(o=>o.t===min);const mr=Math.min(...c.map(o=>o.r));c=c.filter(o=>o.r===mr);winners=c.map(o=>o.p);}
       else if(remaining.length===1)winners=remaining;
       newOut.forEach(p=>OUT.add(p));
-      if(!winners&&OUT.has(0))winners=remaining.length?null:winners;
-      S.result={rows:rows.sort((a,b)=>a.t-b.t),newOut,winners,meOut:OUT.has(0)};
-      newOut.forEach(p=>log(`<b>${P[p]}</b> passou de 50 e está fora.`));
-      S.modal='end';sfx(S.result.winners||S.result.meOut?(S.result.winners&&S.result.winners.includes(0)?'fanfare':'out'):(newOut.length?'out':'fanfare'));render();}};
+      const meOut=!HOT&&OUT.has(0);
+      S.result={rows:rows.sort((a,b)=>a.t-b.t),newOut,winners,meOut};
+      newOut.forEach(p=>log(`<b>${nm(p)}</b> passou de ${LIM} e está fora.`));
+      const iWon=winners&&(HOT||winners.includes(0));
+      S.modal='end';sfx(winners||meOut?(iWon?'fanfare':'out'):(newOut.length?'out':'fanfare'));render();};
     S.toEnd=go;S.revT=setTimeout(go,Math.max(6000,S.revWinAt+2600));};
-
 
   /* ---------- sons (sintetizados, sem arquivos) ---------- */
   const BGOK=k=>['serena','lume','festa','nenhum'].includes(k);
@@ -402,33 +445,44 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
   document.addEventListener('pointerdown',()=>{ac();ambient();},{once:true});
 
   const pickOne=a=>a[Math.floor(Math.random()*a.length)];
-  const otherBot=x=>{const o=alive().filter(p=>p>0&&p!==x);return o.length?pickOne(o):null;};
+  const otherBot=x=>{const o=alive().filter(p=>!HUM[p]&&p!==x);return o.length?pickOne(o):null;};
   const PHRASES=['Duvido!','Eita!','Boa!','Hmm...','Tô tranquilo','Pode vir'];
-  const botSay=(p,t)=>{if(p===null||p===undefined||!S)return;say(p,t);};
+  const botSay=(p,t)=>{if(p===null||p===undefined||!S||HUM[p])return;say(p,t);};
   const say=(p,t)=>{S.bubbles=S.bubbles||{};S.bubbles[p]={t,until:Date.now()+2600};render();setTimeout(()=>S&&render(),2700);};
-  const bubble=p=>{const b=S.bubbles&&S.bubbles[p];return b&&b.until>Date.now()?`<span class="bubble ${p===0?'me':''}">${b.t}</span>`:'';};
+  const bubble=p=>{const b=S.bubbles&&S.bubbles[p];return b&&b.until>Date.now()?`<span class="bubble ${p===V?'me':''}">${b.t}</span>`:'';};
   const VAL=r=>r==='A'?1:r==='8'?0:r==='J'?11:r==='Q'?12:r==='K'?13:+r;
   const FIG={Q:'Dama',J:'Valete',K:'Rei'};
+  const slotsOf=p=>S.hands[p].map((c,i)=>c?i:-1).filter(i=>i>=0);
   const discard=(id,who)=>{S.disc.push(id);S.anim.disc=true;sfx('slam');const r=rank(id);
-    if(who!==undefined&&FIG[r]){S.disc.length&&startPower(who,r);return;}
+    if(who!==undefined&&FIG[r]){startPower(who,r);return;}
     openWindow();};
   const startPower=(who,r)=>{setTimeout(()=>sfx('power'),250);
-    if(who===0){S.phase='power';S.pw={r,looks:r==='K'?2:1,swap:r!=='Q',step:'look',sel:null};S.toast='';render();return;}
+    if(HUM[who]){S.phase='power';S.pw={r,looks:r==='K'?2:1,swap:r!=='Q',step:'look',sel:null};S.toast='';render();return;}
     S.phase='botpower';render();
-    setTimeout(()=>{const h=S.hands[who],slots=h.map((c,i)=>c?i:-1).filter(i=>i>=0);
-      const unk=slots.filter(i=>!h[i].mem);let n=r==='K'?2:1;const looked=[];
-      while(n-->0&&unk.length){const i=unk.splice(Math.floor(Math.random()*unk.length),1)[0];h[i].mem=true;looked.push(i);}
-      S.anim.look=looked.map(i=>[who,i]);
-      let msg=`<b>${P[who]}</b> usou ${r==='Q'?'a':'o'} ${FIG[r]} e olhou ${looked.length>1?'duas cartas':'uma carta'} ${who===1?'dela':'dele'}`;
-      if(r!=='Q'){const hi=slots.filter(i=>h[i].mem&&VAL(rank(h[i].id))>=9).sort((a,b)=>VAL(rank(h[b].id))-VAL(rank(h[a].id)))[0];
-        const others=alive().filter(q=>q!==who&&!locked(q)&&S.hands[q].some(Boolean));
-        if(hi!==undefined&&others.length&&Math.random()<.85){const q=others[Math.floor(Math.random()*others.length)];const qs=S.hands[q].map((c,i)=>c?i:-1).filter(i=>i>=0);const j=qs[Math.floor(Math.random()*qs.length)];
-          msg+=` e trocou uma carta ${who===1?'dela':'dele'} com uma ${q===0?'<b>sua</b>':'de '+P[q]}`;log(msg+'.');render();
-          animateSwap(who,hi,q,j,()=>{if(q===0){toast(`${P[who]} trocou uma carta com você!`,2200);botSay(who,'Hehe');}setTimeout(openWindow,1200);});return;}}
+    setTimeout(()=>{const h=S.hands[who],A=AI[LV[who]],slots=slotsOf(who);
+      const unk=slots.filter(i=>!kn(h[i],who));let n=r==='K'?2:1;const looked=[];
+      while(n-->0){
+        if(unk.length){const i=unk.splice(Math.floor(Math.random()*unk.length),1)[0];learn(h[i],who);looked.push([who,i]);}
+        else if(LV[who]>0){const opts=[];alive().forEach(q=>{if(q!==who&&!locked(q))slotsOf(q).forEach(j=>{if(!kn(S.hands[q][j],who))opts.push([q,j]);});});
+          if(opts.length){const [q,j]=pickOne(opts);learn(S.hands[q][j],who);looked.push([q,j]);}}}
+      S.anim.look=looked;
+      const lookTxt=looked.length?looked.every(([q])=>q===who)?`olhou ${looked.length>1?'duas cartas':'uma carta'} ${pron(who)}`:`olhou ${looked.length>1?'duas cartas':'uma carta'}`:'não olhou nada';
+      let msg=`<b>${nm(who)}</b> usou ${r==='Q'?'a':'o'} ${FIG[r]} e ${lookTxt}`;
+      if(r!=='Q'&&Math.random()<A.pw){
+        const known=slots.filter(i=>h[i]&&kn(h[i],who)).sort((a,b)=>VAL(rank(h[b].id))-VAL(rank(h[a].id)));
+        const hi=known.length&&VAL(rank(h[known[0]].id))>=(LV[who]===0?5:8)?known[0]:(LV[who]===0&&slots.length?pickOne(slots):undefined);
+        const others=alive().filter(q=>q!==who&&!locked(q)&&count(q)>0);
+        let pair=null;
+        if(hi!==undefined&&others.length){
+          if(LV[who]===2){let best=null;others.forEach(q=>slotsOf(q).forEach(j=>{const c=S.hands[q][j];if(kn(c,who)&&VAL(rank(c.id))<=3&&(!best||VAL(rank(c.id))<best.v))best={q,j,v:VAL(rank(c.id))};}));
+            if(best)pair=[best.q,best.j];else{const lead=others.slice().sort((a,b)=>TOT[a]-TOT[b]||count(a)-count(b))[0];pair=[lead,pickOne(slotsOf(lead))];}}
+          else{const q=pickOne(others);pair=[q,pickOne(slotsOf(q))];}}
+        if(pair){const [q,j]=pair;msg+=` e trocou uma carta ${pron(who)} com uma ${!HOT&&q===0?'<b>sua</b>':'de '+P[q]}`;log(msg+'.');render();
+          animateSwap(who,hi,q,j,()=>{if(HUM[q]){toast(`${P[who]} trocou uma carta com ${!HOT&&q===0?'você':P[q]}!`,2200);botSay(who,'Hehe');}setTimeout(openWindow,1200);});return;}}
       log(msg+'.');setTimeout(openWindow,900);render();},800);};
   const swapCards=(a,i,b,j)=>{const A=S.hands[a][i],B=S.hands[b][j];
-    const move=c=>({id:c.id,known:c.known,mem:false});
-    S.hands[a][i]=move(B,a);S.hands[b][j]=move(A,b);
+    const move=c=>({id:c.id,kn:c.kn.filter(p=>HUM[p]||Math.random()<AI[LV[p]].keep)});
+    S.hands[a][i]=move(B);S.hands[b][j]=move(A);
     S.swapN=(S.swapN||0)%9+1;const until=Date.now()+5000;S.marks=S.marks||{};S.marks[a+','+i]={n:S.swapN,until};S.marks[b+','+j]={n:S.swapN,until};
     S.anim.swapped=[[a,i],[b,j]];setTimeout(()=>S&&render(),5100);};
   /* troca animada: as duas cartas voam uma para o lugar da outra, com uma linha dourada ligando os lugares */
@@ -451,88 +505,110 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
   };
 
   const scheduleBots=()=>{const r=rank(top());
-    [1,2,3].forEach(p=>{if(S.blocked.has(p)||locked(p)||OUT.has(p))return;const h=S.hands[p];
-      const hit=h.findIndex(c=>c&&c.mem&&rank(c.id)===r);
-      let idx=-1;if(hit>=0&&Math.random()<.75)idx=hit;else if(Math.random()<.08){const opts=h.map((c,i)=>c&&!c.mem?i:-1).filter(i=>i>=0);if(opts.length)idx=opts[Math.floor(Math.random()*opts.length)];}
-      if(idx>=0)S.bt.push(setTimeout(()=>{if(S.phase==='cut'&&rank(top())===r&&S.hands[p][idx])cut(p,p,idx);},900+Math.random()*cutTime*600));});};
+    alive().forEach(p=>{if(HUM[p]||S.blocked.has(p)||locked(p))return;const h=S.hands[p],A=AI[LV[p]];
+      let tgt=null;const own=h.findIndex(c=>c&&rank(c.id)===r&&rem(c,p));
+      if(own>=0&&Math.random()<A.hit)tgt=[p,own];
+      else if(A.other&&count(p)>0&&Math.random()<A.other){const opts=[];alive().forEach(q=>{if(q!==p&&!locked(q))slotsOf(q).forEach(j=>{const c=S.hands[q][j];if(rank(c.id)===r&&rem(c,p))opts.push([q,j]);});});if(opts.length)tgt=pickOne(opts);}
+      if(!tgt&&Math.random()<A.guess){const opts=slotsOf(p).filter(i=>!kn(h[i],p));if(opts.length)tgt=[p,pickOne(opts)];}
+      if(tgt)S.bt.push(setTimeout(()=>{if(S.phase==='cut'&&rank(top())===r&&S.hands[tgt[0]][tgt[1]])cut(p,tgt[0],tgt[1]);},900+Math.random()*cutTime*600));});};
   const cut=(who,target,idx)=>{
     if(S.phase!=='cut'||S.blocked.has(who)||locked(who))return;
-    if(locked(target)){if(who===0)toast(`As cartas de ${target===0?'quem bateu':P[target]} estão travadas.`);return;}
+    if(locked(target)){if(HUM[who])toast(`As cartas de ${nm(target)} estão travadas.`);return;}
     const c=S.hands[target][idx];if(!c)return;
-    if(who!==target&&count(who)===0){toast('Você precisa ter uma carta para entregar.');return;}
+    if(who!==target&&count(who)===0){if(HUM[who])toast('É preciso ter uma carta para entregar.');return;}
     const r=rank(top());
     if(rank(c.id)===r){
       S.hands[target][idx]=null;S.disc.push(c.id);S.anim.disc=true;
-      log(`<b>${P[who]}</b> cortou com ${who===target?'':'a carta de '+P[target]+': '}${label(c.id)}.`);
-      if(who!==target){clearTimeout(S.wt);S.bt.forEach(clearTimeout);S.bt=[];S.phase='give';S.give={target,idx};S.toast='';render();return;}
-      S.anim.cutOk=true;sfx('cut');if(who>0&&Math.random()<.5)botSay(who,pickOne(['Boa!','Essa eu sabia.','Corte!']));if(count(target)===0)knock(target,true);openWindow();
+      log(`<b>${nm(who)}</b> cortou com ${who===target?'':'a carta de '+nm(target)+': '}${label(c.id)}.`);
+      if(who!==target){clearTimeout(S.wt);S.bt.forEach(clearTimeout);S.bt=[];sfx('cut');
+        if(HUM[who]){S.phase='give';S.give={who,target,idx};S.toast='';render();return;}
+        const mine=slotsOf(who).sort((a,b)=>(kn(S.hands[who][b],who)?VAL(rank(S.hands[who][b].id)):6)-(kn(S.hands[who][a],who)?VAL(rank(S.hands[who][a].id)):6));
+        giveCard(who,target,idx,mine[0]);botSay(who,'Toma!');return;}
+      S.anim.cutOk=true;sfx('cut');if(!HUM[who]&&Math.random()<.5)botSay(who,pickOne(['Boa!','Essa eu sabia.','Corte!']));if(count(target)===0)knock(target,true);openWindow();
     }else{
-      c.reveal=true;sfx('wrong');setTimeout(()=>botSay(otherBot(who),pickOne(['Eita!','Errou feio!','Hahaha','Que pena...'])),500);if(who===0||target===0)c.known=target===0?true:c.known;[1,2,3].forEach(p=>{if(p===target)c.mem=true;});
-      const pen={id:draw(),known:false,mem:false};S.hands[who].push(pen);S.blocked.add(who);
-      log(`<b>${P[who]}</b> errou o corte com ${label(c.id)} e levou uma de lembrança.`);
+      c.reveal=true;sfx('wrong');setTimeout(()=>botSay(otherBot(who),pickOne(['Eita!','Errou feio!','Hahaha','Que pena...'])),500);alive().forEach(p=>learn(c,p));
+      const pen={id:draw(),kn:[]};S.hands[who].push(pen);S.blocked.add(who);
+      log(`<b>${nm(who)}</b> errou o corte com ${label(c.id)} e levou uma de lembrança.`);
       S.anim.pen=[who,S.hands[who].length-1];
-      if(who===0)toast(`Errou! Era ${label(c.id)}. Você leva uma carta de penalidade.`,2200);else render();
+      if(HUM[who])toast(`Errou! Era ${label(c.id)}. ${!HOT&&who===0?'Você leva':P[who]+' leva'} uma carta de penalidade.`,2200);else render();
       setTimeout(()=>{c.reveal=false;render();},1600);
     }};
-  const startTurn=()=>{S.phase=S.turn===0?'mine':'bot';if(S.turn===0)sfx('turn');render();
-    if(S.turn===0)return;
-    setTimeout(()=>{const p=S.turn,h=S.hands[p];
-      if(!S.tut&&canKnock()){const cs=h.filter(Boolean),allKnown=cs.every(x=>x.mem),sum=cs.reduce((a,x)=>a+VAL(rank(x.id)),0);
-        if(cs.length===0||(allKnown&&(sum<=7||(cs.length<=2&&sum<=12)))||(S.turns>alive().length*5&&allKnown&&sum<=14)){knock(p);S.phase='next';render();setTimeout(nextTurn,1600);return;}}
-      const c=draw();const slots=h.map((x,i)=>x?i:-1).filter(i=>i>=0);const swap=!S.tut&&slots.length&&Math.random()<.55;
-      if(swap){const unknown=slots.filter(i=>!h[i].mem);const i=(unknown.length?unknown:slots)[Math.floor(Math.random()*(unknown.length?unknown:slots).length)];const old=h[i].id;h[i]={id:c,known:false,mem:true};S.anim.bot=[p,i];log(`<b>${P[p]}</b> trocou uma carta e descartou ${label(old)}.`);discard(old,p);}
-      else{log(`<b>${P[p]}</b> comprou e descartou ${label(c)}.`);discard(c,p);}},900);};
-  const act={
-    peek(){S.phase='peeking';[2,3].forEach(i=>{S.hands[0][i].show=true;S.hands[0][i].known=true;});render();
-      setTimeout(()=>{[2,3].forEach(i=>S.hands[0][i].show=false);log('<b>Você</b> espiou a fileira de baixo.');S.turn=S.start;startTurn();if(!S.tut){if(S.turn===0)toast('Sua vez: toque no <b>monte</b> para comprar.',2200);else toast(`Começa <b>${P[S.turn]}</b>.`,1600);}},3000);},
-    deck(){if(S.phase!=='mine')return;S.toast='';sfx('draw');S.held=draw();S.phase='holding';S.anim.held=true;log('<b>Você</b> comprou uma carta.');render();},
-    swap(i){i=+i;if(S.phase!=='holding'||!S.hands[0][i])return;const h=S.hands[0];const old=h[i].id;h[i]={id:S.held,known:true};S.held=null;S.anim.mine=i;log(`<b>Você</b> trocou e descartou ${label(old)}.`);discard(old,0);},
-    drop(){if(S.phase!=='holding')return;const c=S.held;S.held=null;log(`<b>Você</b> descartou ${label(c)}.`);discard(c,0);},
-
-    look(v){if(S.phase!=='power'||S.pw.step!=='look'||S.pw.busy)return;const [p,i]=v.split(',').map(Number);const c=S.hands[p][i];if(!c)return;
-      if(locked(p)){toast(`As cartas de ${P[p]} estão travadas: ${p===0?'você':'ele'} bateu.`);return;}
-      c.known=true;S.pw.busy=true;S.view={id:c.id,p,i};sfx('flip');render();
-      const fin=()=>{if(!S.view)return;clearTimeout(S.viewT);S.view=null;S.pw.busy=false;S.pw.looks--;log(`<b>Você</b> olhou uma carta ${p===0?'sua':'de '+P[p]}.`);
+  const giveCard=(who,target,idx,i)=>{const c=S.hands[who][i];S.hands[who][i]=null;S.hands[target][idx]={id:c.id,kn:[]};S.anim.bot=[target,idx];
+    log(`<b>${nm(who)}</b> entregou uma carta para ${nm(target)}.`);S.give=null;if(count(who)===0)knock(who,true);openWindow();};
+  const botWantsKnock=p=>{const cs=S.hands[p].filter(Boolean),A=AI[LV[p]];if(!cs.length)return true;
+    const all=cs.every(c=>kn(c,p)),est=cs.reduce((a,c)=>a+(kn(c,p)?VAL(rank(c.id)):6),0);
+    if(LV[p]===2)return est<=A.knock||(all&&est<=11&&cs.length<=3);
+    return all&&(est<=A.knock||(cs.length<=2&&est<=A.knock+5))||(S.turns>alive().length*5&&all&&est<=A.knock+7);};
+  const botTurn=p=>{if(S.turn!==p||S.phase!=='bot')return;const h=S.hands[p],A=AI[LV[p]];
+    if(!S.tut&&canKnock()&&botWantsKnock(p)){knock(p);S.phase='next';render();setTimeout(nextTurn,1600);return;}
+    const c=draw(),v=VAL(rank(c)),slots=slotsOf(p);let tgt=-1;
+    if(!S.tut&&slots.length){
+      if(Math.random()<A.smart){const known=slots.filter(i=>rem(h[i],p)).sort((a,b)=>VAL(rank(h[b].id))-VAL(rank(h[a].id)));
+        if(known.length&&VAL(rank(h[known[0]].id))>v+1)tgt=known[0];
+        else if(v<=4){const unk=slots.filter(i=>!kn(h[i],p));if(unk.length)tgt=pickOne(unk);}}
+      else if(Math.random()<.5)tgt=pickOne(slots);}
+    if(tgt>=0){const old=h[tgt].id;h[tgt]={id:c,kn:[p]};S.anim.bot=[p,tgt];log(`<b>${nm(p)}</b> trocou uma carta e descartou ${label(old)}.`);discard(old,p);}
+    else{log(`<b>${nm(p)}</b> comprou e descartou ${label(c)}.`);discard(c,p);}};
+  const startTurn=()=>{const p=S.turn;S.cutter=null;
+    if(HUM[p]){if(HOT&&V!==p){S.phase='pass';S.passTo=p;S.passNext='mine';render();return;}V=p;S.phase='mine';sfx('turn');render();return;}
+    S.phase='bot';render();setTimeout(()=>botTurn(p),900);};
+  const afterPeek=()=>{S.peekQ.shift();if(S.peekQ.length){S.phase='pass';S.passTo=S.peekQ[0];S.passNext='peek';render();return;}
+    S.turn=S.start;startTurn();if(!S.tut&&!HOT){if(S.turn===0)toast('Sua vez: toque no <b>monte</b> para comprar.',2200);else toast(`Começa <b>${P[S.turn]}</b>.`,1600);}};
+  const look=(p,i)=>{if(S.phase!=='power'||S.pw.step!=='look'||S.pw.busy)return;const c=S.hands[p][i];if(!c)return;
+      if(locked(p)){toast(`As cartas de ${nm(p)} estão travadas: quem bateu não pode ser mexido.`);return;}
+      learn(c,V);S.pw.busy=true;S.view={id:c.id,p,i};sfx('flip');render();
+      const fin=()=>{if(!S.view)return;clearTimeout(S.viewT);S.view=null;S.pw.busy=false;S.pw.looks--;log(`<b>${nm(V)}</b> olhou uma carta ${p===V?(HOT?'própria':'sua'):'de '+nm(p)}.`);
         if(S.pw.looks>0){render();return;}
         if(S.pw.swap){S.pw.step='pick';render();}else{S.pw=null;openWindow();}};
-      S.viewFin=fin;S.viewT=setTimeout(fin,4000);},
-    viewok(){S.viewFin&&S.viewFin();},
-    pick(v){if(S.phase!=='power'||S.pw.step!=='pick')return;const [p,i]=v.split(',').map(Number);if(!S.hands[p][i])return;
-      if(locked(p)){toast(`As cartas de ${P[p]} estão travadas.`);return;}
+      S.viewFin=fin;S.viewT=setTimeout(fin,4000);};
+  const pick=(p,i)=>{if(S.phase!=='power'||S.pw.step!=='pick'||S.pw.busy)return;if(!S.hands[p][i])return;
+      if(locked(p)){toast(`As cartas de ${nm(p)} estão travadas.`);return;}
       const sel=S.pw.sel;if(!sel){S.pw.sel=[p,i];render();return;}
       if(sel[0]===p&&sel[1]===i){S.pw.sel=null;render();return;}
       if(sel[0]===p){toast('A troca é entre cartas de jogadores diferentes.');return;}
-      log(`<b>Você</b> trocou uma carta ${sel[0]===0?'sua':'de '+P[sel[0]]} com uma ${p===0?'sua':'de '+P[p]}.`);
-      S.pw.sel=null;S.pw.busy=true;render();animateSwap(sel[0],sel[1],p,i,()=>{S.pw=null;setTimeout(openWindow,700);});},
-    skip(){if(S.phase!=='power'||S.pw.busy)return;log(`<b>Você</b> ${S.pw.step==='look'?'recusou o poder':'não trocou'}.`);S.pw=null;openWindow();},
-    cutme(i){cut(0,0,+i);},
-    cutop(v){const [p,i]=v.split(',').map(Number);cut(0,p,i);},
-    give(i){i=+i;if(S.phase!=='give')return;const g=S.give,c=S.hands[0][i];if(!c)return;S.hands[0][i]=null;S.hands[g.target][g.idx]={id:c.id,known:false,mem:false};S.anim.bot=[g.target,g.idx];log(`<b>Você</b> entregou uma carta para ${P[g.target]}.`);S.give=null;if(count(0)===0)knock(0,true);openWindow();},
+      log(`<b>${nm(V)}</b> trocou uma carta ${sel[0]===V?(HOT?'própria':'sua'):'de '+nm(sel[0])} com uma ${p===V?(HOT?'própria':'sua'):'de '+nm(p)}.`);
+      S.pw.sel=null;S.pw.busy=true;render();animateSwap(sel[0],sel[1],p,i,()=>{S.pw=null;setTimeout(openWindow,700);});};
+  const act={
+    peek(){if(S.phase!=='peek')return;S.phase='peeking';const h=S.hands[V];[2,3].forEach(i=>{if(h[i]){h[i].show=true;learn(h[i],V);}});render();
+      setTimeout(()=>{[2,3].forEach(i=>{if(h[i])h[i].show=false;});log(`<b>${nm(V)}</b> espiou a fileira de baixo.`);afterPeek();},3000);},
+    passok(){if(S.phase!=='pass')return;V=S.passTo;S.phase=S.passNext;if(S.phase==='mine')sfx('turn');render();},
+    deck(){if(S.phase!=='mine')return;S.toast='';sfx('draw');S.held=draw();S.phase='holding';S.anim.held=true;log(`<b>${nm(V)}</b> comprou uma carta.`);render();},
+    drop(){if(S.phase!=='holding')return;const c=S.held;S.held=null;log(`<b>${nm(V)}</b> descartou ${label(c)}.`);discard(c,V);},
+    tap(v){const [p,i]=v.split(',').map(Number);
+      if(S.phase==='holding'){if(p!==V||!S.hands[V][i])return;const h=S.hands[V];const old=h[i].id;h[i]={id:S.held,kn:[V]};S.held=null;S.anim.mine=[V,i];log(`<b>${nm(V)}</b> trocou e descartou ${label(old)}.`);discard(old,V);return;}
+      if(S.phase==='cut'){const w=HOT?(S.cutter??V):V;if(!HUM[w])return;cut(w,p,i);return;}
+      if(S.phase==='give'){if(p!==S.give.who||!S.hands[p][i])return;const gv=S.give;giveCard(gv.who,gv.target,gv.idx,i);return;}
+      if(S.phase==='power'){if(S.pw.step==='look')look(p,i);else pick(p,i);}},
+    cutas(v){S.cutter=+v;render();},
+    viewok(){S.viewFin&&S.viewFin();},
+    skip(){if(S.phase!=='power'||S.pw.busy)return;log(`<b>${nm(V)}</b> ${S.pw.step==='look'?'recusou o poder':'não trocou'}.`);S.pw=null;openWindow();},
     log(){S.showLog=!S.showLog;render();},
     rules(){S.modal='rules';render();},
     cfg(){S.modal='cfg';render();},
     close(){S.modal=S.back||null;S.back=null;render();},
     cvrules(){S.back='start';S.modal='rules';render();},
     cvopts(){S.back='start';S.modal='cfg';render();},
-    cvmusic(){const ks=Object.keys(BG);SND.bg=ks[(ks.indexOf(SND.bg)+1)%ks.length];saveSnd();ac();ambient();render();},
+    setup(){S.modal='setup';render();},
+    setv(v){const [k,x]=v.split(':');CFG[k]=k==='mode'?x:+x;saveCfg();render();},
+    begin(){g.querySelectorAll('[data-nm]').forEach(e=>{CFG.names[+e.dataset.nm]=e.value;});saveCfg();S.modal=null;newMatch();},
     snd(v){SND[v]=!SND[v];saveSnd();ac();ambient();if(v==='on'&&SND.on)sfx('turn');render();},
     bg(v){SND.bg=v;saveSnd();ac();ambient();render();},
     seeend(){S.toEnd&&S.toEnd();},
     tutnext(){},
     tutstart(){S.modal=null;startTutorial();},
-    tutskip(){tutWaiter=null;newMatch();},
+    tutskip(){tutWaiter=null;newMatch();S.modal='start';render();},
     reactmenu(){S.reactOpen=!S.reactOpen;render();},
-    react(v){S.reactOpen=false;sfx('tick');say(0,PHRASES[+v]);if(PHRASES[+v]==='Duvido!'||Math.random()<.35)setTimeout(()=>botSay(otherBot(-1),pickOne(['Pode duvidar!','Vai ver só.','Hmm...','Calma lá'])),1300);},
+    react(v){S.reactOpen=false;sfx('tick');say(V,PHRASES[+v]);if(PHRASES[+v]==='Duvido!'||Math.random()<.35)setTimeout(()=>botSay(otherBot(-1),pickOne(['Pode duvidar!','Vai ver só.','Hmm...','Calma lá'])),1300);},
     time(v){cutTime=+v;try{localStorage.setItem('nov_cut2',v)}catch(e){};render();},
     restart(){S.modal=null;newMatch();},
+    menu(){S.modal='start';render();},
     next(){S.modal=null;newRound();},
     bater(){if(S.knocker!==null){toast('Alguém já bateu nesta rodada.');return;}
-      const mineNow=S.turn===0&&(S.phase==='mine'||S.phase==='cut');
+      const mineNow=HUM[S.turn]&&S.turn===V&&(S.phase==='mine'||S.phase==='cut');
       if(!mineNow){toast('Só dá para bater na sua vez: antes de comprar ou logo depois de jogar.');return;}
       if(!canKnock()){toast('Ninguém pode bater na primeira volta.');return;}
-      knock(0);if(S.phase==='mine'){S.phase='next';render();setTimeout(nextTurn,1400);}}
+      knock(V);if(S.phase==='mine'){S.phase='next';render();setTimeout(nextTurn,1400);}}
   };
-
   /* ---------- tutorial: partida guiada ---------- */
   let tutWaiter=null;
   const tutWait=pred=>new Promise(r=>{tutWaiter={pred,r};});
@@ -542,11 +618,11 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
   const until=fn=>new Promise(r=>{const t=setInterval(()=>{if(!S.tut){clearInterval(t);return;}if(fn()){clearInterval(t);r();}},100);});
   const tsay=(text,o={})=>{if(!S.tut)return Promise.reject();S.tut.text=text;S.tut.hl=o.hl||'';S.tut.expect=o.expect||null;S.tut.next=!!o.next;render();
     return o.next?tutWait(a=>a==='tutnext'):o.expect?tutWait(o.expect):Promise.resolve();};
-  const startTutorial=()=>{TOT=[0,0,0,0];OUT=new Set();ROUND=0;LOG=[];newRound();
+  const startTutorial=()=>{N=4;LIM=50;HOT=false;V=0;P=['Você','Ana','Bruno','Caio'];HUM=[true,false,false,false];LV=[1,1,1,1];TOT=[0,0,0,0];OUT=new Set();ROUND=0;LOG=[];newRound();
     const H=[['C9','H7','C8','D2'],['S4','D10','C6','DK'],['H9','CJ','S3','D5'],['SQ','C2','CA','H6']];
     const draws=['HA','S7','H4','S10','DQ','C5','H10','D3','S9','H2','C4'];
     const used=new Set([...H.flat(),...draws]);const rest=shuffle(SUITS.flatMap(x=>RANKS.map(r=>x+r)).filter(id=>!used.has(id)));
-    S.deck=[...rest,...draws.slice().reverse()];S.hands=H.map((h,p)=>h.map((id,i)=>({id,known:false,mem:p>0&&i>=2})));
+    S.deck=[...rest,...draws.slice().reverse()];S.hands=H.map((h,p)=>h.map((id,i)=>card0(id,p,i)));
     S.start=0;S.turn=0;S.modal=null;S.tut={auto:true};log('Tutorial: partida guiada.');render();
     runTut().catch(()=>{});};
   const runTut=async()=>{const T=S.tut;
@@ -556,14 +632,14 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     await tsay('Você viu um <b>8</b> e um <b>2</b>. O 8 vale <b>zero</b>: é a melhor carta! Ás vale 1, os números valem o próprio número, Valete 11, Dama 12 e Rei 13. A borda azul marca as cartas que você já viu.',{next:true});
     await tsay('Sua vez. Toque no <b>monte</b> para comprar uma carta.',{expect:a=>a==='deck',hl:'[data-a="deck"]'});
     T.auto=false;
-    await tsay('Saiu um <b>Ás</b>, que vale só 1. Vale a pena trocar por uma carta que você não conhece. Toque na sua carta de <b>cima à esquerda</b>.',{expect:(a,v)=>a==='swap'&&v==='0',hl:'[data-pos="0,0"]'});
+    await tsay('Saiu um <b>Ás</b>, que vale só 1. Vale a pena trocar por uma carta que você não conhece. Toque na sua carta de <b>cima à esquerda</b>.',{expect:(a,v)=>a==='tap'&&v==='0,0',hl:'[data-pos="0,0"]'});
     await wait(900);
     await tsay('A carta que saiu (um 9) foi para o descarte. Agora abre a <b>janela de corte</b>: quem tiver uma carta de mesmo valor pode jogá-la por cima, inclusive você.',{next:true});
     cut(2,2,0);botSay(2,'Boa!');await wait(600);
     await tsay('O <b>Bruno cortou</b> com outro 9 e ficou com uma carta a menos. Menos cartas, menos pontos!',{next:true});
     closeWindow();
     await until(()=>S.phase==='cut'&&top()==='S7');
-    await tsay('A Ana descartou um <b>7</b>. Psiu: a sua carta de <b>cima à direita</b> é um 7 (no jogo de verdade, você teria que lembrar). Toque nela para <b>cortar</b>!',{expect:(a,v)=>a==='cutme'&&v==='1',hl:'[data-pos="0,1"]'});
+    await tsay('A Ana descartou um <b>7</b>. Psiu: a sua carta de <b>cima à direita</b> é um 7 (no jogo de verdade, você teria que lembrar). Toque nela para <b>cortar</b>!',{expect:(a,v)=>a==='tap'&&v==='0,1',hl:'[data-pos="0,1"]'});
     await wait(500);
     await tsay('<b>Corte certo!</b> A carta saiu e o lugar ficou vazio. Se você errar, a carta volta e você ainda leva uma carta de penalidade.',{next:true});
     T.auto=true;closeWindow();
@@ -571,7 +647,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     await tsay('Sua vez de novo. Toque no <b>monte</b>.',{expect:a=>a==='deck',hl:'[data-a="deck"]'});
     T.auto=false;
     await tsay('Uma <b>Dama</b>! As figuras dão um poder quando você as descarta na sua vez. Toque em <b>Descartar</b>.',{expect:a=>a==='drop',hl:'[data-a="drop"]'});
-    await tsay('Poder da Dama: olhe <b>1 carta qualquer</b>. Toque na carta de <b>baixo à direita do Caio</b>.',{expect:(a,v)=>a==='look'&&v==='3,3',hl:'[data-pos="3,3"]'});
+    await tsay('Poder da Dama: olhe <b>1 carta qualquer</b>. Toque na carta de <b>baixo à direita do Caio</b>.',{expect:(a,v)=>a==='tap'&&v==='3,3',hl:'[data-pos="3,3"]'});
     await until(()=>!S.view&&S.phase==='cut');
     await tsay('Agora você sabe uma carta do Caio. O <b>Valete</b> olha 1 e pode trocar 2 cartas de lugar; o <b>Rei</b> olha 2 e pode trocar 2. As trocas são sempre entre jogadores diferentes.',{next:true});
     T.auto=true;closeWindow();
@@ -605,73 +681,95 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
   g.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
     if(S.tut&&!tutAllowed(a,v)){toast('Siga a dica do tutorial.');return;}
     act[a](v);
-    if(S.tut&&tutWaiter&&tutWaiter.pred(a,v)){const w=tutWaiter;tutWaiter=null;w.r();}});
+    if(S.tut&&tutWaiter&&tutWaiter.pred(a,v)){const w=tutWaiter;tutWaiter=null;S.tut.expect=null;S.tut.hl='';w.r();}});
   const card=(c,w,cls='',attrs='',pos='')=>{if(!c)return `<div class="c empty" style="--w:${w}px"></div>`;const f=c.show||c.reveal;let rd=S.phase==='reveal'&&S.revDelay&&pos&&S.revDelay[pos]!==undefined?S.revDelay[pos]-(Date.now()-S.revStart):null;let f2=f;if(rd!==null){if(rd>0)f2=false;rd=rd>-450&&rd<=0?0:null;}
     const m=pos&&S.marks&&S.marks[pos]&&S.marks[pos].until>Date.now()?S.marks[pos]:null;const viewing=S.view&&pos===S.view.p+','+S.view.i;
     const F2=f2;return `<div class="c ${F2?'face':''} ${cls} ${m?'marked':''} ${viewing?'viewing':''} ${rd!==null&&F2?'flipd':''}" style="--w:${w}px" ${attrs} ${pos?`data-pos="${pos}"`:''}><img alt="${F2?label(c.id):''}" src="${F2?faceUri(c.id):BACKURI}">${m?`<span class="sbadge">⇄</span>`:''}</div>`;};
   const faceOf=(id,w,cls='')=>`<div class="c face ${cls}" style="--w:${w}px"><img alt="${label(id)}" src="${faceUri(id)}"></div>`;
   const fit=(n,w)=>{const cols=n<=4?2:Math.min(6,Math.ceil(n/2)),rows=Math.ceil(n/cols);return {cols,w:w*Math.min(1,2/rows,3/cols)};};
-  const nameTag=p=>{const rev=S.phase==='reveal'&&!OUT.has(p);return `<span class="name ${rev?'sum':''}">${P[p]}${OUT.has(p)?' <em class="tag out">fora</em>':''}${locked(p)?' <em class="tag knock">bateu</em>':''}${rev?` <b><span class="cnt" data-to="${pts(p)}" data-at="${S.revSeat[p]||0}">${Date.now()-S.revStart>(S.revSeat[p]||0)+700?pts(p):0}</span> pts</b>`:''}${rev&&winNow(p)?' <em class="tag win">menor soma</em>':''}</span>${bubble(p)}`;};
+  const nameTag=p=>{const rev=S.phase==='reveal'&&!OUT.has(p);return `<span class="name ${rev?'sum':''}">${p===V&&!HOT?'Você':P[p]}${!HUM[p]&&!S.tut&&!(g.clientWidth<600&&N>4)?` <em class="tag lvl">${LVN[LV[p]]}</em>`:''}${OUT.has(p)?' <em class="tag out">fora</em>':''}${locked(p)?' <em class="tag knock">bateu</em>':''}${rev?` <b><span class="cnt" data-to="${pts(p)}" data-at="${S.revSeat[p]||0}">${Date.now()-S.revStart>(S.revSeat[p]||0)+700?pts(p):0}</span> pts</b>`:''}${rev&&winNow(p)?' <em class="tag win">menor soma</em>':''}</span>${bubble(p)}`;};
   const winNow=p=>S.revWin&&S.revWin.includes(p)&&Date.now()-S.revStart>=S.revWinAt;
+  const SND_ICON=on=>on?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const render=()=>{
     const W=g.clientWidth,H=g.clientHeight,mob=W<600;
-    const ow=mob?30:Math.max(34,Math.min(52,W*.043)),mw=mob?66:Math.max(58,Math.min(80,W*.068)),cw=mob?58:Math.max(62,Math.min(88,W*.072));
-    const cutting=S.phase==='cut'&&!S.blocked.has(0)&&!locked(0),giving=S.phase==='give',pw=S.phase==='power'&&S.pw&&!S.pw.busy?S.pw.step:'';
+    const others=[];for(let k=1;k<N;k++)others.push((V+k)%N);
+    const many=others.length>3;
+    const ow=mob?(many?26:30):Math.max(30,Math.min(many?44:52,W*(many?.036:.043))),mw=mob?66:Math.max(58,Math.min(80,W*.068)),cw=mob?58:Math.max(62,Math.min(88,W*.072));
+    const priv=!HOT||['mine','holding','power','peeking','give'].includes(S.phase);
+    const cutting=S.phase==='cut'&&(()=>{const w=HOT?(S.cutter??V):V;return HUM[w]&&!S.blocked.has(w)&&!locked(w);})(),giving=S.phase==='give',pw=S.phase==='power'&&S.pw&&!S.pw.busy?S.pw.step:'';
     const mark=(p,j)=>[S.anim.swapped&&S.anim.swapped.some(([a,b])=>a===p&&b===j)?'swapped':'',S.anim.look&&S.anim.look.some(([a,b])=>a===p&&b===j)?'looked':'',S.pw&&S.pw.sel&&S.pw.sel[0]===p&&S.pw.sel[1]===j?'sel':''].join(' ');
-    let h=`<div class="felt"></div><div class="fire"></div>${mob?'':'<div class="mug" style="left:8%;top:66%"></div><div class="mug" style="left:88%;top:24%"></div>'}`;
-    [1,2,3].forEach((p,i)=>{let x,y;if(mob){x=(i+1)/4*100;y=15;}else{const a=(160+220*(i+1)/4)*Math.PI/180;x=50+Math.cos(a)*38;y=44+Math.sin(a)*30;}
-      const turn=S.turn===p&&(S.phase==='bot'||S.phase==='botpower'),hand=S.hands[p],F=fit(hand.length,ow);
-      const cards=hand.map((c,j)=>{const cls=[S.anim.bot&&S.anim.bot[0]===p&&S.anim.bot[1]===j?'flip':'',S.anim.pen&&S.anim.pen[0]===p&&S.anim.pen[1]===j?'pop':'',c&&c.reveal?'wrong':'',c&&c.known?'known':'',mark(p,j)].join(' ');const a=locked(p)||OUT.has(p)?'':cutting?'cutop':pw;return card(c,F.w,cls,a&&c?`data-a="${a}" data-v="${p},${j}" role="button" aria-label="Carta de ${P[p]}"`:'',p+','+j);}).join('');
-      h+=`<div class="seat ${turn?'turn':''} ${cutting||pw?'pick':''} ${S.blocked.has(p)?'blocked':''} ${locked(p)?'lockedseat':''} ${OUT.has(p)?'outseat':''} ${S.phase==='reveal'&&winNow(p)?'roundwin':''}" style="left:${x}%;top:${y}%"><div class="g2" style="--w:${F.w}px;--cols:${F.cols}">${cards}</div>${nameTag(p)}</div>`;});
-    const cy=mob?42:46,t=top();
+    const clickable=(p,c)=>{if(!c||OUT.has(p))return false;if(S.phase==='holding')return p===V;if(cutting)return !locked(p);if(giving)return p===S.give.who;if(pw)return !locked(p);return false;};
+    const handHtml=(p,w)=>{const F=fit(S.hands[p].length,w);return {F,html:S.hands[p].map((c,j)=>{const cls=[S.anim.bot&&S.anim.bot[0]===p&&S.anim.bot[1]===j?'flip':'',S.anim.mine&&S.anim.mine[0]===p&&S.anim.mine[1]===j?'flip':'',S.anim.pen&&S.anim.pen[0]===p&&S.anim.pen[1]===j?'pop':'',c&&c.reveal?'wrong':'',priv&&kn(c,V)?'known':'',mark(p,j)].join(' ');
+      return card(c,F.w,cls,clickable(p,c)?`data-a="tap" data-v="${p},${j}" role="button" aria-label="Carta de ${nm(p)}"`:'',p+','+j);}).join('')};};
+    let h=`<div class="felt"></div><div class="fire"></div>${mob?'':'<div class="mug" style="left:8%;top:66%"></div>'+(N>4?'':'<div class="mug" style="left:88%;top:24%"></div>')}`;
+    others.forEach((p,i)=>{let x,y;const k=others.length;
+      if(mob){const per=k>3?3:k,row=Math.floor(i/per),col=i%per,cnt=Math.min(per,k-row*per);x=(col+1)/(cnt+1)*100;y=15+row*15.5;}
+      else{const a=(160+220*(i+1)/(k+1))*Math.PI/180;x=50+Math.cos(a)*(k>3?40:38);y=(k>3?50:44)+Math.sin(a)*(k>3?33:30);}
+      const turn=S.turn===p&&(S.phase==='bot'||S.phase==='botpower'),{F,html}=handHtml(p,ow);
+      h+=`<div class="seat ${turn?'turn':''} ${clickable(p,1)&&(cutting||pw||giving)?'pick':''} ${S.blocked.has(p)?'blocked':''} ${locked(p)?'lockedseat':''} ${OUT.has(p)?'outseat':''} ${S.phase==='reveal'&&winNow(p)?'roundwin':''}" style="left:${x}%;top:${y}%"><div class="g2" style="--w:${F.w}px;--cols:${F.cols}">${html}</div>${nameTag(p)}</div>`;});
+    const cy=mob?(many?50:42):(many?49:46),t=top();
     const deckReady=S.phase==='mine';
     h+=`<div class="center" style="--cw:${cw}px;top:${cy}%;left:50%"><div class="pile"><div class="stack deck ${deckReady?'ready':''}" ${deckReady?'data-a="deck" role="button" aria-label="Comprar do monte"':''}>${card({},cw)}${card({},cw).replace('class="c ','class="c " style="transform:translate(-3px,-3px)"')}${card({},cw).replace('class="c ','class="c " style="transform:translate(-6px,-6px)"')}</div>Monte · ${S.deck.length}</div><div class="pile"><div class="stack">${t?faceOf(t,cw,S.anim.disc?'slam':''):`<div class="c empty" style="--w:${cw}px"></div>`}</div>Descarte</div></div>`;
     const tt=`calc(${cy}% - ${cw*.7+58}px)`,ct=`calc(${cy}% - ${cw*.7+84}px)`;
-    if(S.phase==='cut'){const left=Math.max(0,S.cutUntil-Date.now());h+=`<div class="cut ${S.anim.cutOk?'pop':''}" style="left:50%;top:${ct}"><strong>${S.anim.cutOk?'Corte!':'Corte aberto'}</strong><span class="bar"><i style="animation-duration:${left}ms"></i></span><span class="cuthint">${locked(0)?'Você bateu: suas cartas estão travadas':S.blocked.has(0)?'Você errou: espere a próxima':'Toque numa carta igual para cortar'}</span></div>`;}
-    const me=S.hands[0],my=mob?79:80,MF=fit(me.length,mw);
-    const pick=S.phase==='holding'||cutting||giving||!!pw;
-    const mine=me.map((c,i)=>{const cls=[c&&c.known?'known':'',S.anim.mine===i?'flip':'',S.anim.pen&&S.anim.pen[0]===0&&S.anim.pen[1]===i?'pop':'',c&&c.reveal?'wrong':'',mark(0,i)].join(' ');
-      const a=locked(0)?'':S.phase==='holding'?'swap':cutting?'cutme':giving?'give':pw;return card(c,MF.w,cls,a&&c?`data-a="${a}" data-v="${pw?'0,'+i:i}" role="button"`:'','0,'+i);}).join('');
-    h+=`<div class="seat ${S.turn===0&&['mine','holding'].includes(S.phase)?'turn':''} ${pick?'pick':''} ${S.blocked.has(0)?'blocked':''} ${locked(0)?'lockedseat':''} ${S.phase==='reveal'&&winNow(0)?'roundwin':''}" style="left:50%;top:${my}%"><div class="g2" style="--w:${MF.w}px;--cols:${MF.cols}">${mine}</div>${nameTag(0)}</div>`;
-    if(S.held){const pos=mob?`right:3%;top:calc(${my}% - ${mw*1.3}px)`:`left:calc(50% + ${MF.w*MF.cols*.55+40}px);top:calc(${my}% - ${mw*.9}px)`;
-      h+=`<div class="held" style="${pos}">${faceOf(S.held,mob?mw*.8:mw,S.anim.held?'pop':'')}<button class="btn" data-a="drop">Descartar</button>${mob?'':'<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;}
-    if(S.phase==='peek')h+=`<div class="toast" style="top:${tt}">Espie a sua fileira de baixo <button class="btn" data-a="peek" style="margin-left:8px">Espiar</button></div>`;
+    if(S.phase==='cut'){const left=Math.max(0,S.cutUntil-Date.now()),w=HOT?(S.cutter??V):V;
+      const hint=!HUM[w]?'':locked(w)?`${nm(w)} bateu: cartas travadas`:S.blocked.has(w)?`${HOT?P[w]+' errou':'Você errou'}: espere a próxima`:HOT?`Cortando como <b>${P[w]}</b>: toque numa carta igual`:'Toque numa carta igual para cortar';
+      h+=`<div class="cut ${S.anim.cutOk?'pop':''}" style="left:50%;top:${ct}"><strong>${S.anim.cutOk?'Corte!':'Corte aberto'}</strong><span class="bar"><i style="animation-duration:${left}ms"></i></span>${hint?`<span class="cuthint">${hint}</span>`:''}</div>`;
+      if(HOT&&!S.tut){const hs=alive().filter(p=>HUM[p]&&!locked(p));h+=`<div class="cutas" style="${mob?'left:8px;right:8px;top:calc('+cy+'% + '+(cw*.7+30)+'px)':'left:50%;transform:translateX(-50%);top:calc('+cy+'% + '+(cw*.7+30)+'px)'}"><span>Quem corta?</span>${hs.map(p=>`<button data-a="cutas" data-v="${p}" aria-pressed="${(S.cutter??V)===p}" ${S.blocked.has(p)?'disabled':''}>${P[p]}</button>`).join('')}</div>`;}}
+    const my=mob?79:80;
+    if(!OUT.has(V)||HOT){const {F:MF,html:mine}=handHtml(V,mw);
+      h+=`<div class="seat ${S.turn===V&&['mine','holding'].includes(S.phase)?'turn':''} ${clickable(V,1)?'pick':''} ${S.blocked.has(V)?'blocked':''} ${locked(V)?'lockedseat':''} ${OUT.has(V)?'outseat':''} ${S.phase==='reveal'&&winNow(V)?'roundwin':''}" style="left:50%;top:${my}%"><div class="g2" style="--w:${MF.w}px;--cols:${MF.cols}">${mine}</div>${nameTag(V)}</div>`;
+      if(S.held){const pos=mob?`right:3%;top:calc(${my}% - ${mw*1.3}px)`:`left:calc(50% + ${MF.w*MF.cols*.55+40}px);top:calc(${my}% - ${mw*.9}px)`;
+        h+=`<div class="held" style="${pos}">${faceOf(S.held,mob?mw*.8:mw,S.anim.held?'pop':'')}<button class="btn" data-a="drop">Descartar</button>${mob?'':'<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;}}
+    if(S.phase==='peek')h+=`<div class="toast" style="top:${tt}">${HOT?`<b>${P[V]}</b>, espie`:'Espie'} a sua fileira de baixo <button class="btn" data-a="peek" style="margin-left:8px">Espiar</button></div>`;
     if(S.phase==='peeking')h+=`<div class="toast" style="top:${tt}">Memorize! As cartas viram em 3 segundos.</div>`;
-    if(giving)h+=`<div class="toast" style="top:${tt}">Acertou! Escolha uma carta sua para entregar a <b>${P[S.give.target]}</b>.</div>`;
+    if(giving)h+=`<div class="toast" style="top:${tt}">Acertou! ${HOT?`<b>${P[S.give.who]}</b>, escolha`:'Escolha'} uma carta sua para entregar a <b>${nm(S.give.target)}</b>.</div>`;
     else if(S.phase==='power'&&S.pw&&!(S.tut&&S.tut.text)){const f=FIG[S.pw.r],art=S.pw.r==='Q'?'a':'o';const txt=S.pw.busy?(S.pw.step==='pick'?'Trocando as cartas...':'Memorize!'):S.pw.step==='look'?`Poder d${art} <b>${f}</b>: toque em ${S.pw.looks>1?'<b>2 cartas</b>, uma de cada vez,':'<b>1 carta</b>'} para olhar (sua ou de outro)`:S.pw.sel?'Agora toque numa carta de <b>outro jogador</b> para trocar':`Poder d${art} <b>${f}</b>: toque em 2 cartas de jogadores diferentes para trocar`;
       h+=`<div class="toast pwbox" style="top:${tt}"><span>${txt}</span>${S.pw.busy?'':` <button class="btn ghost" data-a="skip" style="margin-left:8px">${S.pw.step==='look'?'Não usar':'Não trocar'}</button>`}</div>`;}
-    else if(S.toast)h+=`<div class="toast" style="top:${S.phase==='cut'?`calc(${cy}% + ${cw*.7+26}px)`:tt}">${S.toast}</div>`;
-    h+=`<div class="topbar" style="${mob?'left:8px;right:8px;top:8px':'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob?'R'+ROUND:'Rodada '+ROUND}</span><span style="flex:1"></span><button class="ico" data-a="rules">Regras</button><button class="ico" data-a="cfg" aria-label="Configurações">⚙</button><button class="ico" data-a="log" aria-pressed="${S.showLog}" aria-label="Histórico">☰</button></div>`;
-    const canB=S.knocker===null&&S.turn===0&&(S.phase==='mine'||S.phase==='cut')&&canKnock();
+    else if(S.toast)h+=`<div class="toast" style="top:${S.phase==='cut'?`calc(${cy}% + ${cw*.7+(HOT?74:26)}px)`:tt}">${S.toast}</div>`;
+    h+=`<div class="topbar" style="${mob?'left:8px;right:8px;top:8px':'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob?'R'+ROUND:'Rodada '+ROUND}${LIM!==50&&!mob?' · até '+LIM:''}</span><span style="flex:1"></span><button class="ico" data-a="rules">Regras</button><button class="ico" data-a="cfg" aria-label="Configurações">⚙</button><button class="ico" data-a="log" aria-pressed="${S.showLog}" aria-label="Histórico">☰</button></div>`;
+    const canB=S.knocker===null&&HUM[S.turn]&&S.turn===V&&(S.phase==='mine'||S.phase==='cut')&&canKnock();
     h+=`<button class="bater ${canB?'on':''}" data-a="bater" style="${mob?'left:10px;bottom:12px':'right:2%;bottom:4%'}">Bater</button>`;
     h+=`<button class="reactbtn" data-a="reactmenu" aria-pressed="${!!S.reactOpen}" style="${mob?'left:10px;bottom:66px':'right:2%;bottom:calc(4% + 58px)'}">Reagir</button>`;
     if(S.reactOpen)h+=`<div class="reactpal" style="${mob?'left:10px;bottom:112px':'right:2%;bottom:calc(4% + 106px)'}">${PHRASES.map((t,i)=>`<button data-a="react" data-v="${i}">${t}</button>`).join('')}</div>`;
     if(S.phase==='reveal'&&!S.modal)h+=`<div class="toast" style="top:${tt}">Cartas na mesa! Confira as somas. <button class="btn" data-a="seeend" style="margin-left:8px">Ver pontos</button></div>`;
-    if(S.knocker!==null&&S.phase!=='reveal'&&!S.modal)h+=`<div class="lastround" style="${mob?'right:10px;bottom:16px':'left:2%;bottom:4%'}">Última volta · ${P[S.knocker]} bateu</div>`;
+    if(S.knocker!==null&&S.phase!=='reveal'&&!S.modal)h+=`<div class="lastround" style="${mob?'right:10px;bottom:16px':'left:2%;bottom:4%'}">Última volta · ${nm(S.knocker)} bateu</div>`;
     if(S.showLog)h+=`<div class="log" style="${mob?'left:10px;top:62px':'left:2%;top:calc(3% + 54px)'}">${S.log.map(t=>`<p>${t}</p>`).join('')||'<p>Nada ainda.</p>'}</div>`;
-    if(S.modal==='rules')h+=`<div class="modal"><div class="box"><h2>Regras rápidas</h2><table><tr><td>Ás</td><td>1</td></tr><tr><td>2 a 7</td><td>o valor</td></tr><tr><td>8</td><td>0</td></tr><tr><td>9 e 10</td><td>9 e 10</td></tr><tr><td>Valete · olha 1 e pode trocar 2</td><td>11</td></tr><tr><td>Dama · olha 1</td><td>12</td></tr><tr><td>Rei · olha 2 e pode trocar 2</td><td>13</td></tr></table><p><b>Corte:</b> com a janela aberta, toque numa carta (sua ou de outro) do mesmo valor do descarte. Acertou a sua: ela sai. Acertou a de outro: você entrega uma carta sua no lugar. Errou: a carta é mostrada, volta, e você leva uma de penalidade; só pode tentar de novo na próxima janela.</p><p>Termine a rodada com a menor soma. Acima de 50 pontos acumulados, você sai.</p><button class="btn" data-a="close">Fechar</button></div></div>`;
-    if(S.modal==='cfg')h+=`<div class="modal"><div class="box"><h2>Configurações</h2><p>Tempo da janela de corte</p><div class="row">${[2,3,4,5].map(v=>`<button class="ico" data-a="time" data-v="${v}" aria-pressed="${cutTime===v}">${v} s</button>`).join('')}</div><p style="margin-top:14px">Som</p><div class="row"><button class="ico" data-a="snd" data-v="on" aria-pressed="${SND.on}">Efeitos ${SND.on?'ligados':'desligados'}</button></div><p style="margin-top:12px">Música</p><div class="row">${Object.entries(BG).map(([k,t])=>`<button class="ico" data-a="bg" data-v="${k}" aria-pressed="${SND.bg===k}">${t}</button>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn ghost" data-a="tutstart">Ver tutorial</button><button class="btn ghost" data-a="restart">Recomeçar a partida</button><button class="btn" data-a="close">Fechar</button></div></div></div>`;
+    if(S.phase==='pass'&&!S.modal)h+=`<div class="passov"><div class="passbox"><div class="passlogo"><b>N</b>ovidade</div><p class="passwho">Vez de <b>${P[S.passTo]}</b></p><p>${S.passNext==='peek'?'Hora de espiar as cartas.':'Sua jogada.'} Passe o aparelho para <b>${P[S.passTo]}</b>. Os outros não olham!</p><button class="cvb main" data-a="passok">Sou ${P[S.passTo]}</button></div></div>`;
+    if(S.modal==='rules')h+=`<div class="modal"><div class="box"><h2>Regras rápidas</h2><table><tr><td>Ás</td><td>1</td></tr><tr><td>2 a 7</td><td>o valor</td></tr><tr><td>8</td><td>0</td></tr><tr><td>9 e 10</td><td>9 e 10</td></tr><tr><td>Valete · olha 1 e pode trocar 2</td><td>11</td></tr><tr><td>Dama · olha 1</td><td>12</td></tr><tr><td>Rei · olha 2 e pode trocar 2</td><td>13</td></tr></table><p><b>Corte:</b> com a janela aberta, toque numa carta (sua ou de outro) do mesmo valor do descarte. Acertou a sua: ela sai. Acertou a de outro: você entrega uma carta sua no lugar. Errou: a carta é mostrada, volta, e você leva uma de penalidade; só pode tentar de novo na próxima janela.</p><p>Termine a rodada com a menor soma. Acima de ${LIM} pontos acumulados, você sai.</p><button class="btn" data-a="close">Fechar</button></div></div>`;
+    if(S.modal==='cfg')h+=`<div class="modal"><div class="box"><h2>Configurações</h2><p>Tempo da janela de corte</p><div class="row">${[2,3,4,5].map(v=>`<button class="ico" data-a="time" data-v="${v}" aria-pressed="${cutTime===v}">${v} s</button>`).join('')}</div><p style="margin-top:14px">Som</p><div class="row"><button class="ico" data-a="snd" data-v="on" aria-pressed="${SND.on}">Efeitos ${SND.on?'ligados':'desligados'}</button></div><p style="margin-top:12px">Música</p><div class="row">${Object.entries(BG).map(([k,t])=>`<button class="ico" data-a="bg" data-v="${k}" aria-pressed="${SND.bg===k}">${t}</button>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn ghost" data-a="tutstart">Ver tutorial</button>${S.back==='start'?'':'<button class="btn ghost" data-a="menu">Menu inicial</button>'}<button class="btn" data-a="close">Fechar</button></div></div></div>`;
+    if(S.modal==='setup'){const opt=(k,v,t,sub)=>`<button class="opt ${CFG[k]==v?'on':''}" data-a="setv" data-v="${k}:${v}" aria-pressed="${CFG[k]==v}"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+      h+=`<div class="modal"><div class="box setup"><h2>Nova partida</h2>
+        <p class="lbl">Modo</p><div class="opts two">${opt('mode','cpu','Contra o computador','você e adversários automáticos')}${opt('mode','hot','Mesmo aparelho','passem o aparelho entre vocês')}</div>
+        <p class="lbl">Jogadores à mesa</p><div class="opts nums">${[2,3,4,5,6].map(n=>opt('n',n,String(n))).join('')}</div>
+        ${CFG.mode==='cpu'?`<p class="lbl">Adversários</p><div class="opts three">${opt('lvl',0,'Aprendiz','esquece cartas e arrisca pouco')}${opt('lvl',1,'Taverneiro','lembra e corta com segurança')}${opt('lvl',2,'Trapaceiro','lembra de tudo e joga contra o líder')}</div>`
+          :`<p class="lbl">Nomes</p><div class="names">${Array.from({length:CFG.n},(_,i)=>`<input data-nm="${i}" id="nm${i}" maxlength="14" value="${(CFG.names[i]||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}" aria-label="Nome do jogador ${i+1}">`).join('')}</div>`}
+        <p class="lbl">Partida</p><div class="opts two">${opt('lim',50,'Normal','até 50 pontos')}${opt('lim',30,'Rápida','até 30 pontos')}</div>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" data-a="menu">Voltar</button><button class="btn" data-a="begin" style="flex:1">Começar</button></div></div></div>`;}
     if(S.modal==='end'&&S.result){const R=S.result,over=!!R.winners||R.meOut;
-      const title=R.winners?(R.winners.length>1?'Empate! Vitória dividida':(R.winners[0]===0?'Você venceu!':`${P[R.winners[0]]} venceu`)):R.meOut?'Você foi eliminado':`Fim da rodada ${ROUND}`;
-      h+=`<div class="modal"><div class="box endbox"><h2>${title}</h2>${R.winners&&R.winners.length>1?`<p>${R.winners.map(p=>P[p]).join(' e ')} dividem a vitória.</p>`:''}<table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${R.rows.map(o=>`<tr class="${R.newOut.includes(o.p)?'out':''} ${o.p===S.knocker?'kn':''}"><td>${P[o.p]}${o.p===S.knocker?' <em class="tag knock">bateu</em>':''}${R.newOut.includes(o.p)?' <em class="tag out">eliminado</em>':''}</td><td>+${o.r}</td><td><b>${o.t}</b><span class="m"><i style="width:${Math.min(100,o.t/50*100)}%"></i></span></td></tr>`).join('')}</tbody></table><p class="small">Acima de 50 pontos acumulados, o jogador sai. Com 50 exatos, continua.</p>
-        <div class="row">${S.tut?'':over?'<button class="btn" data-a="restart">Nova partida</button>':'<button class="btn" data-a="next">Próxima rodada</button>'}</div></div></div>`;}
-    if(S.tut&&S.tut.text){h+=`<div class="tutbox" style="${mob?'left:8px;right:8px;bottom:8px':'left:2%;bottom:5%;width:min(330px,30%)'}"><div class="tuthead">Tutorial</div><div class="tuttext">${S.tut.text}</div><div class="row">${S.tut.next?'<button class="btn" data-a="tutnext">Próximo</button>':''}${S.tut.done?'<button class="btn" data-a="restart">Jogar uma partida</button>':''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;}
+      const title=R.winners?(R.winners.length>1?'Empate! Vitória dividida':(!HOT&&R.winners[0]===0?'Você venceu!':`${P[R.winners[0]]} venceu!`)):R.meOut?'Você foi eliminado':`Fim da rodada ${ROUND}`;
+      h+=`<div class="modal"><div class="box endbox"><h2>${title}</h2>${R.winners&&R.winners.length>1?`<p>${R.winners.map(p=>nm(p)).join(' e ')} dividem a vitória.</p>`:''}<table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${R.rows.map(o=>`<tr class="${R.newOut.includes(o.p)?'out':''} ${o.p===S.knocker?'kn':''}"><td>${nm(o.p)}${o.p===S.knocker?' <em class="tag knock">bateu</em>':''}${R.newOut.includes(o.p)?' <em class="tag out">eliminado</em>':''}</td><td>+${o.r}</td><td><b>${o.t}</b><span class="m"><i style="width:${Math.min(100,o.t/LIM*100)}%"></i></span></td></tr>`).join('')}</tbody></table><p class="small">Acima de ${LIM} pontos acumulados, o jogador sai. Com ${LIM} exatos, continua.</p>
+        <div class="row">${S.tut?'':over?'<button class="btn ghost" data-a="menu">Menu inicial</button><button class="btn" data-a="restart">Jogar de novo</button>':'<button class="btn" data-a="next">Próxima rodada</button>'}</div></div></div>`;}
+    if(S.tut&&S.tut.text){h+=`<div class="tutbox" style="${mob?'left:8px;right:8px;bottom:8px':'left:2%;bottom:5%;width:min(330px,30%)'}"><div class="tuthead">Tutorial</div><div class="tuttext">${S.tut.text}</div><div class="row">${S.tut.next?'<button class="btn" data-a="tutnext">Próximo</button>':''}${S.tut.done?'<button class="btn" data-a="setup">Jogar uma partida</button>':''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;}
     if(S.modal==='start'){const cw2=Math.min(W*(mob?.2:.11),H*.17),fan=[-2,-1,0,1,2];
       const emb=Array.from({length:mob?10:18},(_,k)=>`<i style="left:${(k*53)%100}%;animation-delay:${-(k*1.37)%9}s;animation-duration:${7+(k*7)%6}s;--dx:${((k*29)%40)-20}px"></i>`).join('');
       h+=`<div class="cover"><div class="cvfire"></div><div class="cvlight"></div><div class="embers">${emb}</div>
-        <button class="cvsound" data-a="snd" data-v="on" aria-label="${SND.on?'Desligar som':'Ligar som'}" aria-pressed="${SND.on}">${SND.on?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}</button>
+        <button class="cvsound" data-a="snd" data-v="on" aria-label="${SND.on?'Desligar som':'Ligar som'}" aria-pressed="${SND.on}">${SND_ICON(SND.on)}</button>
         <div class="cvlogo"><span class="cvn">N</span><span class="cvrest">ovidade</span></div>
         <div class="cvrule"><i></i><span><b>♥</b><b class="blk">♠</b><b>♦</b></span><i></i></div>
         <div class="cvfan" style="--cw:${cw2}px">${fan.map(k=>`<div class="cvcard" style="--k:${k}">${k===0?faceOf('H8',cw2)+'<span class="cvshine"></span>':card({},cw2)}</div>`).join('')}</div>
-        <div class="cvbtns"><button class="cvb main" data-a="close">Jogar</button><div class="cvrow"><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div></div>
+        <div class="cvbtns"><button class="cvb main" data-a="setup">Jogar</button><div class="cvrow"><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div></div>
         <div class="cvfoot">2 a 6 jogadores</div></div>`;}
-    if(S.view){const bw=Math.min(H*.5/1.4,W*.34,260);h+=`<div class="viewov"><div class="viewbox"><div class="viewtitle">${S.view.p===0?'Sua carta':'Carta de '+P[S.view.p]}</div>${faceOf(S.view.id,bw,'pop')}<div class="viewname">${label(S.view.id)}</div><button class="btn" data-a="viewok">Pronto</button><span class="viewbar"><i></i></span></div></div>`;}
+    if(S.view){const bw=Math.min(H*.5/1.4,W*.34,260);h+=`<div class="viewov"><div class="viewbox"><div class="viewtitle">${S.view.p===V?(HOT?'Carta de '+P[V]:'Sua carta'):'Carta de '+nm(S.view.p)}</div>${faceOf(S.view.id,bw,'pop')}<div class="viewname">${label(S.view.id)}</div><button class="btn" data-a="viewok">Pronto</button><span class="viewbar"><i></i></span></div></div>`;}
     if(S.animating)return;
+    const fv=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.nm;
     g.innerHTML=h;S.anim={};coverFx();
+    if(fv!==undefined){const e=g.querySelector(`[data-nm="${fv}"]`);if(e)e.focus();}
     if(S.tut&&S.tut.hl){const el=g.querySelector(S.tut.hl);if(el){el.classList.add('tuthl');
       if(mob){const tb=g.querySelector('.tutbox'),r=el.getBoundingClientRect(),G=g.getBoundingClientRect();if(tb&&r.top+r.height/2-G.top>H*.5){tb.style.bottom='auto';tb.style.top='56px';}}}}
   };
-  new ResizeObserver(()=>S&&render()).observe(g);
+  /* nomes digitados não se perdem quando a tela redesenha */
+  g.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.nm;if(i!==undefined){CFG.names[+i]=e.target.value;saveCfg();}});
+  new ResizeObserver(()=>S&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.nm!==undefined)&&render()).observe(g);
   newMatch();S.modal='start';render();
 }
 </script>
