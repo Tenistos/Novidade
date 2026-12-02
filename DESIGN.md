@@ -85,7 +85,7 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 4 — Mecânicas e interação
 
-_Em andamento._
+**Aprovado em 02/12/2026.**
 
 **Decidido**
 - Ações por toque: tocar no monte para comprar; tocar numa carta sua para trocar; botão Descartar para descartar a carta comprada. Funciona igual no celular e no computador.
@@ -148,7 +148,7 @@ _Em andamento._
 
 ## Fase 5 — Adversários e modos
 
-_Ainda não iniciada._
+_Em andamento._
 
 ## Fase 6 — Tecnologia
 
