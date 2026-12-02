@@ -5,6 +5,7 @@
  */
 import type { GameState } from '../engine/game';
 import type { CardId } from '../engine/cards';
+import { label } from '../engine/cards';
 import { top } from '../engine/game';
 import { BACK, cardHtml } from './cards';
 
@@ -15,11 +16,17 @@ export interface TableView {
   showFaces?: boolean;  // revelar todas as cartas (só para conferir o baralho)
   peek?: boolean;       // sua fileira de baixo aberta (espiada do começo da rodada)
   held?: CardId | null; // carta que você comprou e está segurando
+  heldArriving?: boolean; // a carta ainda está voando: botões escondidos
   deckReady?: boolean;  // monte aceso: toque para comprar
   pickMine?: boolean;   // suas cartas tocáveis (para trocar)
   turn?: number | null; // de quem é a vez (destaque); null = ninguém
   toast?: string;       // mensagem (HTML confiável, montado pelo jogo)
   anim?: { disc?: boolean; flip?: string[] }; // efeitos do próximo desenho ('p,j')
+  pickAll?: boolean;    // poderes: qualquer carta na mesa pode ser tocada
+  sel?: string | null;  // carta escolhida para a troca ('p,j')
+  marks?: string[];     // cartas recém-trocadas (sinal ⇄)
+  looked?: string[];    // cartas que alguém acabou de olhar
+  view?: { id: CardId; title: string } | null; // carta olhada, em destaque
 }
 
 const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -48,11 +55,14 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     const F = fit(s.hands[p].length, w);
     const cards = s.hands[p].map((c, j) => {
       const open = v.showFaces || (v.peek && p === v.me && j >= 2);
-      const tap = v.pickMine && p === v.me && c;
+      const tap = v.pickMine && p === v.me && c, any = v.pickAll && c && !s.out[p], k = p + ',' + j;
+      const who = p === v.me ? 'sua' : 'de ' + v.names[p];
       return cardHtml(c?.id ?? null, F.w, {
         faceUp: open,
-        cls: [c && c.knownBy.includes(v.me) && !open ? 'known' : '', v.anim?.flip?.includes(p + ',' + j) ? 'flip' : '', open && v.peek ? 'flip' : ''].join(' '),
-        attrs: `data-pos="${p},${j}"${tap ? ` data-a="swap" data-v="${j}" role="button" tabindex="0" aria-label="Trocar pela carta ${j + 1}"` : ''}`,
+        cls: [c && c.knownBy.includes(v.me) && !open ? 'known' : '', v.anim?.flip?.includes(k) ? 'flip' : '', open && v.peek ? 'flip' : '',
+          v.sel === k ? 'sel' : '', v.marks?.includes(k) ? 'marked' : '', v.looked?.includes(k) ? 'looked' : ''].join(' '),
+        attrs: `data-pos="${k}"${tap ? ` data-a="swap" data-v="${j}" role="button" tabindex="0" aria-label="Trocar pela carta ${j + 1}"` : ''}${any ? ` data-a="pick" data-v="${k}" role="button" tabindex="0" aria-label="Carta ${j + 1} ${esc(who)}"` : ''}`,
+        inner: v.marks?.includes(k) ? '<span class="sbadge" aria-hidden="true">⇄</span>' : '',
       });
     }).join('');
     return `<div class="g2" style="--w:${F.w}px;--cols:${F.cols}">${cards}</div>`;
@@ -76,7 +86,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       const sw = ow * 2.1 + 10, nearSide = (50 - Math.abs(x - 50)) / 100 * W - sw / 2 < 400;
       y = Math.max(y, (nearSide ? 86 + sh / 2 : 14 + sh / 2) / H * 100);
     }
-    h += `<div class="seat ${turn === p ? 'turn' : ''} ${s.out[p] ? 'outseat' : ''}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
+    h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll ? 'pick' : ''} ${s.out[p] ? 'outseat' : ''}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
   });
 
   const myY = mob ? H * 0.79 : H - 14 - myH / 2, t = top(s);
@@ -87,19 +97,23 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     <div class="pile"><div class="stack disc">${t ? cardHtml(t, cw, { faceUp: true, cls: v.anim?.disc ? 'slam' : '' }) : `<div class="c empty" style="--w:${cw}px"></div>`}</div>Descarte</div></div>`;
 
   const MF = fit(s.hands[v.me].length, mw), handW = MF.w * MF.cols * 1.1 + 10;
-  h += `<div class="seat me ${turn === v.me ? 'turn' : ''} ${v.pickMine ? 'pick' : ''}" style="left:50%;top:${myY}px">${hand(v.me, mw)}${name(v.me)}</div>`;
+  h += `<div class="seat me ${turn === v.me ? 'turn' : ''} ${v.pickMine || v.pickAll ? 'pick' : ''}" style="left:50%;top:${myY}px">${hand(v.me, mw)}${name(v.me)}</div>`;
 
   // Carta comprada: à direita da sua mão (computador) ou acima, à direita (celular).
   if (v.held) {
     const pos = mob ? `right:3%;top:${myY - mw * 2.2}px` : `left:calc(50% + ${handW / 2 + 34}px);top:${myY - mw * 0.95}px`;
-    h += `<div class="held" style="${pos}">${cardHtml(v.held, mob ? mw * 0.8 : mw, { faceUp: true })}<button class="btn" data-a="discard">Descartar</button>${mob ? '' : '<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;
+    h += `<div class="held ${v.heldArriving ? 'arriving' : ''}" style="${pos}">${cardHtml(v.held, mob ? mw * 0.8 : mw, { faceUp: true })}<button class="btn" data-a="discard">Descartar</button>${mob ? '' : '<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;
   }
   // Mensagens: à esquerda da sua mão (computador) ou acima do centro (celular).
   if (v.toast) {
-    const pos = mob ? `top:calc(${cy}% - ${cw * 0.7 + 58}px)` : `left:auto;right:calc(50% + ${handW / 2 + 30}px);transform:translateY(-50%);top:${myY}px;white-space:normal;max-width:${Math.max(200, W / 2 - handW / 2 - 60)}px`;
+    const pos = mob ? `left:10px;right:10px;transform:none;white-space:normal;text-align:center;top:auto;bottom:calc(${100 - cy}% + ${cw * 0.7 + 26}px)` : `left:auto;right:calc(50% + ${handW / 2 + 30}px);transform:translateY(-50%);top:${myY}px;white-space:normal;max-width:${Math.max(200, W / 2 - handW / 2 - 60)}px`;
     h += `<div class="toast" role="status" style="${pos}">${v.toast}</div>`;
   }
 
+  if (v.view) {
+    const bw = Math.min(H * 0.5 / 1.4, W * 0.34, 260);
+    h += `<div class="viewov"><div class="viewbox" role="dialog" aria-label="${esc(v.view.title)}"><div class="viewtitle">${esc(v.view.title)}</div>${cardHtml(v.view.id, bw, { faceUp: true, cls: 'pop' })}<div class="viewname">${label(v.view.id)}</div><button class="btn" data-a="viewok">Pronto</button><span class="viewbar"><i></i></span></div></div>`;
+  }
   h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" disabled>Regras</button><button class="ico" disabled aria-label="Configurações">⚙</button><button class="ico" disabled aria-label="Histórico">☰</button></div>`;
   h += `<button class="bater" disabled style="${mob ? 'left:10px;bottom:62px' : 'right:2%;bottom:4%'}">Bater</button>`;
   root.innerHTML = h;
