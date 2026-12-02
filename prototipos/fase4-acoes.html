@@ -139,15 +139,18 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
 .cvshine{position:absolute;inset:0;border-radius:7%/5%;overflow:hidden;pointer-events:none}
 .cvshine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,250,220,.6),transparent);transform:skewX(-15deg);animation:shine 4s ease-in-out 1.5s infinite}
 @keyframes shine{0%,60%{left:-70%}90%,100%{left:140%}}
-.cvbtns{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(360px,82%);margin-top:4px}
+.cvbtns{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(320px,78%);margin-top:auto}
 .cvrow{display:flex;gap:10px}.cvrow .cvb{flex:1}
 .cvb{position:relative;font:400 26px/1 "Jacquard 24",serif;letter-spacing:.02em;color:#f3e6cc;background:linear-gradient(#3a2416,#24150c);border:0;border-radius:10px;padding:12px 16px 14px;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(224,172,69,.55),inset 0 0 0 4px #1a0f08,inset 0 0 0 5px rgba(224,172,69,.18),0 6px 14px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s}
 .cvb:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px #e0ac45,inset 0 0 0 4px #1a0f08,inset 0 0 0 5px rgba(224,172,69,.3),0 10px 20px rgba(0,0,0,.5),0 0 18px rgba(240,168,48,.25)}
 .cvb:active{transform:translateY(1px)}
-.cvrow .cvb{font:700 15px/1.1 "Atkinson Hyperlegible",sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:15px 12px}
-.cvb.main{font-size:34px;color:#1a120c;background:linear-gradient(#ffd77a,#e0ac45 55%,#b98226);box-shadow:inset 0 0 0 1.5px #fff0c0,inset 0 -4px 0 rgba(120,70,10,.45),0 6px 16px rgba(0,0,0,.5),0 0 24px rgba(240,168,48,.35)}
+.cvrow .cvb{font:700 14px/1.1 "Atkinson Hyperlegible",sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:13px 10px}
+.cvb.main{font-size:31px;padding:11px 16px 13px;color:#1a120c;background:linear-gradient(#ffd77a,#e0ac45 55%,#b98226);box-shadow:inset 0 0 0 1.5px #fff0c0,inset 0 -4px 0 rgba(120,70,10,.45),0 6px 16px rgba(0,0,0,.5),0 0 24px rgba(240,168,48,.35)}
 .cvb.main:hover{box-shadow:inset 0 0 0 1.5px #fff0c0,inset 0 -4px 0 rgba(120,70,10,.45),0 10px 22px rgba(0,0,0,.55),0 0 34px rgba(240,168,48,.55)}
-.cvfoot{font:400 13px "Atkinson Hyperlegible";letter-spacing:.04em}
+.cvfoot{font:400 13px "Atkinson Hyperlegible";letter-spacing:.04em;margin-bottom:clamp(18px,6vh,64px)}
+.cover .cvlogo{margin-top:auto}
+.cover{padding-top:clamp(16px,5vh,48px)}
+.cover .cvfan{margin-bottom:clamp(10px,3vh,30px)}
 @media(prefers-reduced-motion:reduce){.embers,.cvfan,.cvlight,.cvshine::after{animation:none!important}}
 .cvtable{position:absolute;left:-10%;right:-10%;bottom:0;height:34%;transform:perspective(500px) rotateX(38deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,#5a3720 0 9%,#4a2c18 9% 9.4%,#53321c 9.4% 19%,#3f2513 19% 19.4%);box-shadow:inset 0 14px 0 #6b4428,inset 0 18px 0 #2a170b,inset 0 60px 80px rgba(0,0,0,.35)}
 .cvtable::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 6px),radial-gradient(ellipse at 50% 0%,rgba(255,170,80,.22),transparent 60%)}
