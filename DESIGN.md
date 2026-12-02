@@ -136,6 +136,15 @@ _Em andamento._
 - Ambiente: estalos da lareira em loop, baixinho.
 - Configurações (⚙): Efeitos ligados/desligados e Lareira ligada/desligada; a escolha fica salva no aparelho. O som só começa depois do primeiro toque na tela (regra dos navegadores).
 
+**Tutorial: partida guiada (implementado no protótipo)**
+- Ao abrir o jogo: tela com o logo e os botões "Aprender jogando" e "Jogar agora". O tutorial também fica em ⚙ → "Ver tutorial".
+- Uma rodada de treino com cartas combinadas, passo a passo, numa caixa "Tutorial" que destaca com contorno pulsante o que tocar: objetivo e valores, espiar, comprar, trocar, janela de corte (Bruno corta), seu corte com um 7, a Dama olhando uma carta do Caio, Valete e Rei explicados, bater com soma 3, revelação e fim da rodada.
+- Durante o tutorial só a ação pedida funciona (as outras mostram "Siga a dica do tutorial"); a janela de corte espera você; botão "Sair do tutorial" sempre visível. No fim, "Jogar uma partida".
+
+**Toques extras (implementados no protótipo)**
+- Revelação dramática: as cartas viram uma a uma, jogador por jogador (quem bateu por último), com som de cada carta; a soma de cada um sobe contando; ao final, quem tem a menor soma ganha brilho dourado pulsante e a etiqueta "menor soma".
+- Reações: botão "Reagir" abre frases curtas (Duvido!, Eita!, Boa!, Hmm..., Tô tranquilo, Pode vir) que aparecem em balão sobre o seu nome por 2,6 s. Os adversários também reagem: provocam quando alguém erra um corte, comemoram cortes, duvidam de quem bate e respondem às suas provocações.
+
 ## Fase 5 — Adversários e modos
 
 _Ainda não iniciada._
