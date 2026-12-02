@@ -124,11 +124,17 @@ _Em andamento._
 - Bater antes de comprar encerra a sua vez na hora; bater depois de jogar deixa a janela de corte terminar.
 - Quem bateu: etiqueta "bateu" no nome, cartas com moldura vermelha e travadas (ninguém olha, troca nem corta; quem bateu não corta). Aviso fixo "Última volta · X bateu".
 - Quem fica sem cartas (por corte ou ao entregar a última) bate automaticamente, mesmo na primeira volta.
-- Quando a vez voltaria para quem bateu: todas as cartas viram, cada nome mostra a soma ("Ana · 27 pts"), e após 2,6 s aparece o quadro da rodada: pontos da rodada, total acumulado com barra até 50, etiquetas "bateu" e "eliminado".
+- Quando a vez voltaria para quem bateu: todas as cartas viram, cada nome mostra a soma ("Ana · 27 pts"), com o aviso "Cartas na mesa!" e o botão "Ver pontos"; após 6 s (ou ao tocar no botão) aparece o quadro da rodada: pontos da rodada, total acumulado com barra até 50, etiquetas "bateu" e "eliminado".
 - Acima de 50 o jogador sai (assento esmaecido com "fora") e é pulado nas rodadas seguintes. Fim da partida: último que restar vence; se todos os restantes passarem de 50 na mesma rodada, vence o menor total, depois o menor ponto na rodada, e empate persistente divide a vitória. Se você for eliminado, a partida acaba para você ("Nova partida").
 - Rodadas: o primeiro a jogar roda a cada rodada; cada rodada começa com o Espiar. Topo mostra "Rodada N".
 - Adversários batem quando conhecem todas as cartas e a soma é baixa (até 7, ou até 12 com 2 cartas ou menos; mais tolerantes em rodadas longas).
 - Regra opcional "risco de bater" (+10): desligada, como decidido.
+- Qualidade dos adversários automáticos: revisar depois (pedido do Reynaldo).
+
+**Sons (implementado no protótipo)**
+- Sintetizados no próprio jogo, sem arquivos: compra (folhear), virar carta, descarte com impacto, corte certo (sino curto), corte errado (zumbido grave), poder (arpejo), troca (vento), bater (duas batidas na madeira), revelação (cartas virando em sequência), fim de rodada (fanfarra curta) e eliminação (tom descendente), aviso discreto quando chega a sua vez.
+- Ambiente: estalos da lareira em loop, baixinho.
+- Configurações (⚙): Efeitos ligados/desligados e Lareira ligada/desligada; a escolha fica salva no aparelho. O som só começa depois do primeiro toque na tela (regra dos navegadores).
 
 ## Fase 5 — Adversários e modos
 
