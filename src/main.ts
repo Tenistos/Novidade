@@ -2,7 +2,7 @@
  * Etapas 3 a 5: turno jogável contra 3 adversários provisórios.
  * Espiar a fileira de baixo, comprar do monte, trocar ou descartar, os poderes
  * da Dama, do Valete e do Rei, e a janela de corte com entrega e penalidade.
- * Ainda não há bater, pontos e fim da rodada (Etapa 6).
+ * Etapa 6: bater, revelação, pontos, eliminação, vencedor, partida normal (50) e rápida (30).
  */
 import './ui/game.css';
 import * as G from './engine/game';
@@ -26,13 +26,19 @@ const CUT_MS = 4000; // janela de corte (padrão aprovado; ajustável na Etapa 8
 const pick1 = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-let s = G.newGame({ players: PLAYERS });
+let LIMIT = 50;
+try { LIMIT = localStorage.getItem('nov_lim') === '30' ? 30 : 50; } catch { /* sem armazenamento */ }
+let s = G.newGame({ players: PLAYERS, limit: LIMIT });
 /** Estado só da tela: o que está aceso, aberto ou animando. */
 let ui: {
   step: 'peek' | 'peeking' | 'play'; toast: string; busy: boolean; arriving?: boolean; anim: TableView['anim'];
   sel: string | null; view: TableView['view']; marks: Record<string, number>; looked: Record<string, number>;
   cutUntil: number; cutOk: number; wrong: Record<string, number>;
-} = { step: 'peek', toast: '', busy: false, anim: {}, sel: null, view: null, marks: {}, looked: {}, cutUntil: 0, cutOk: 0, wrong: {} };
+  revealAt: Record<string, number> | null; sums: TableView['sums']; roundWin: number[] | null; modal: string;
+} = {
+  step: 'peek', toast: '', busy: false, anim: {}, sel: null, view: null, marks: {}, looked: {}, cutUntil: 0, cutOk: 0, wrong: {},
+  revealAt: null, sums: null, roundWin: null, modal: '',
+};
 let cutTimer = 0, botTimers: number[] = [];
 /** Poder em uso por você: resolve quando termina (usado ou recusado). */
 let pwDone: (() => void) | null = null, viewDone: (() => void) | null = null, viewTimer = 0;
@@ -40,6 +46,7 @@ const active = (m: Record<string, number>) => Object.keys(m).filter(k => m[k] > 
 let toastTimer = 0;
 
 const canCut = () => s.phase === 'cut' && ui.cutUntil > 0 && !s.blocked.includes(ME) && s.knocker !== ME && !s.out[ME];
+const canKnockMe = () => myTurn() && !ui.busy && s.knocker === null && G.canKnockNow(s) && (s.phase === 'turn' || s.phase === 'cut');
 const myTurn = () => ui.step === 'play' && s.turn === ME;
 const mob = () => app.clientWidth < 600;
 
@@ -52,13 +59,15 @@ function draw() {
     heldArriving: ui.arriving,
     deckReady: myTurn() && s.phase === 'turn' && !ui.busy,
     pickMine: holding && !ui.busy,
-    turn: ui.step === 'play' && s.phase !== 'roundEnd' ? s.turn : null,
+    turn: ui.step === 'play' && s.phase !== 'roundEnd' && s.phase !== 'matchEnd' ? s.turn : null,
     toast: ui.toast || (holding && mob() ? 'Descarte ou toque numa carta sua para trocar.' : ''),
     anim: ui.anim,
     pickAll: (!!pwDone && !ui.busy && !ui.view) || (canCut() && !ui.busy) || (s.phase === 'give' && s.give?.cutter === ME && !ui.busy),
     pickWho: s.phase === 'give' ? ME : undefined,
     sel: ui.sel, view: ui.view,
     marks: active(ui.marks), looked: active(ui.looked), reveal: active(ui.wrong),
+    revealAt: ui.revealAt, sums: ui.sums, roundWin: ui.roundWin, modal: ui.modal,
+    bater: canKnockMe(),
     cut: s.phase === 'cut' && ui.cutUntil ? {
       left: Math.max(0, ui.cutUntil - Date.now()), total: CUT_MS, ok: ui.cutOk > Date.now(),
       hint: s.blocked.includes(ME) ? 'Você errou: espere a próxima' : s.knocker === ME ? '' : 'Toque numa carta igual para cortar',
@@ -96,13 +105,26 @@ async function peek() {
 
 /* ---------- vez de cada um ---------- */
 function startTurn() {
-  if (s.phase === 'roundEnd' || s.phase === 'matchEnd') return roundOver();
+  if (s.phase === 'roundEnd' || s.phase === 'matchEnd') return reveal();
   if (s.turn === ME) say('Sua vez: toque no <b>monte</b> para comprar.');
   else { say(`Vez de <b>${NAMES[s.turn]}</b>.`); botTurn(s.turn); }
 }
 
+/** Provisório até a Etapa 7: bate quando conhece todas as cartas e a soma é baixa. */
+function botWantsKnock(p: number) {
+  const cs = s.hands[p].filter(Boolean) as NonNullable<G.Slot>[];
+  const all = cs.every(c => c.knownBy.includes(p)), sum = cs.reduce((a, c) => a + points(c.id), 0);
+  return all && (sum <= 7 || (cs.length <= 2 && sum <= 12) || (s.turnsTaken > G.alive(s).length * 5 && sum <= 14));
+}
+
 async function botTurn(p: number) {
   await wait(900);
+  if (G.canKnockNow(s) && botWantsKnock(p)) {
+    G.knock(s, p);
+    say(`<b>${NAMES[p]}</b> bateu! Última volta.`);
+    await wait(1600);
+    return startTurn();
+  }
   G.draw(s, p);
   if (s.phase !== 'holding') return startTurn(); // monte e descarte esgotados
   const held = s.held!, slot = chooseSwap(s, p);
@@ -354,7 +376,7 @@ async function botPower(p: number) {
     let t: [number, number] | null = own.length ? [p, pick1(own)] : null;
     if (!t) {
       const opts: [number, number][] = [];
-      G.alive(s).forEach(q => { if (q !== p) slots(q).forEach(j => { if (!s.hands[q][j]!.knownBy.includes(p)) opts.push([q, j]); }); });
+      G.alive(s).forEach(q => { if (q !== p && q !== s.knocker) slots(q).forEach(j => { if (!s.hands[q][j]!.knownBy.includes(p)) opts.push([q, j]); }); });
       if (opts.length) t = pick1(opts);
     }
     if (!t) { G.powerSkip(s, p); break; }
@@ -368,7 +390,7 @@ async function botPower(p: number) {
   // Trocar: manda a pior carta que conhece para outro jogador.
   if (s.phase === 'power' && s.power!.step === 'swap') {
     const known = slots(p).filter(i => s.hands[p][i]!.knownBy.includes(p)).sort((a, b) => points(s.hands[p][b]!.id) - points(s.hands[p][a]!.id));
-    const others = G.alive(s).filter(q => q !== p && slots(q).length);
+    const others = G.alive(s).filter(q => q !== p && q !== s.knocker && slots(q).length);
     if (known.length && points(s.hands[p][known[0]]!.id) >= 8 && others.length && Math.random() < 0.85) {
       const q = pick1(others), j = pick1(slots(q)), hi = known[0];
       say(`${msg} e vai trocar uma carta própria com uma ${q === ME ? '<b>sua</b>' : 'de ' + NAMES[q]}!`);
@@ -384,13 +406,111 @@ async function botPower(p: number) {
   await wait(1500);
 }
 
-function roundOver() {
-  say(`${s.knocker !== null ? `<b>${s.knocker === ME ? 'Você' : NAMES[s.knocker]}</b> ficou sem cartas e a rodada terminou.` : 'O monte acabou e a rodada terminou.'} Revelação e pontos chegam na Etapa 6. <button class="btn" data-a="again" style="margin-left:8px">Nova rodada</button>`);
+/* ---------- bater ---------- */
+async function knock() {
+  if (!canKnockMe()) {
+    const why = s.knocker !== null ? 'Alguém já bateu nesta rodada.'
+      : !myTurn() || !(s.phase === 'turn' || s.phase === 'cut') ? 'Só dá para bater na sua vez: antes de comprar ou logo depois de jogar.'
+      : !G.canKnockNow(s) ? 'Ninguém pode bater na primeira volta.' : '';
+    if (why) say(why, 2400);
+    return;
+  }
+  const before = s.phase;
+  G.knock(s, ME);
+  say('Você bateu! Os outros jogam uma última vez.', before === 'turn' ? 0 : 2400);
+  if (before === 'turn') { await wait(1400); startTurn(); } // antes de comprar: a vez passa na hora
+}
+
+/* ---------- fim da rodada: revelação e pontos ---------- */
+const nm = (p: number) => (p === ME ? 'Você' : NAMES[p]);
+let revealTimers: number[] = [];
+
+function reveal() {
+  stopCut(); ui.cutUntil = 0; ui.toast = '';
+  const R = s.lastResult!, played = R.points.map((_, p) => p).filter(p => s.hands[p].length);
+  // Quem bateu revela por último.
+  const order = [...played.filter(p => p !== R.knocker), ...played.filter(p => p === R.knocker)];
+  const t0 = Date.now() + 300, at: Record<string, number> = {}, sums: NonNullable<TableView['sums']> = {};
+  let t = 0;
+  order.forEach(p => {
+    s.hands[p].forEach((c, j) => { if (c) { at[`${p},${j}`] = t0 + t; revealTimers.push(window.setTimeout(() => flipOne(p, j), t + 300)); t += 170; } });
+    sums[p] = { to: R.points[p], at: t0 + t + 80 };
+    t += 260;
+  });
+  ui.revealAt = at; ui.sums = sums;
+  const best = Math.min(...played.map(p => R.points[p]));
+  revealTimers.push(window.setTimeout(() => {
+    ui.roundWin = played.filter(p => R.points[p] === best);
+    ui.toast = 'Cartas na mesa! Confira as somas. <button class="btn" data-a="score" style="margin-left:8px">Ver pontos</button>';
+    draw();
+  }, t + 750));
+  revealTimers.push(window.setTimeout(showScore, t + 6000));
+  draw();
+  requestAnimationFrame(countUp);
+}
+
+/** Vira uma carta no lugar, sem redesenhar a mesa (senão as outras recomeçariam a animação). */
+function flipOne(p: number, j: number) {
+  const c = s.hands[p][j], e = slotEl(p, j) as HTMLElement | null;
+  if (!c || !e) return;
+  const img = e.querySelector('img')!;
+  img.src = face(c.id); img.alt = label(c.id);
+  e.classList.remove('known');
+  e.classList.add('face', 'flipd');
+}
+
+/** As somas sobem contando ao lado de cada nome. */
+function countUp() {
+  if (!ui.sums) return;
+  const now = Date.now();
+  table.querySelectorAll<HTMLElement>('.cnt').forEach(e => {
+    const to = +e.dataset.to!, a = +e.dataset.at!;
+    e.textContent = String(Math.round(to * Math.max(0, Math.min(1, (now - a) / 700))));
+  });
+  requestAnimationFrame(countUp);
+}
+
+function showScore() {
+  if (ui.modal || !ui.sums) return;
+  revealTimers.forEach(clearTimeout); revealTimers = [];
+  const R = s.lastResult!, played = R.points.map((_, p) => p).filter(p => s.hands[p].length);
+  const W = s.winners, meOut = R.eliminated.includes(ME) && !W?.includes(ME);
+  const title = W ? (W.length > 1 ? 'Empate! Vitória dividida' : W[0] === ME ? 'Você venceu!' : `${NAMES[W[0]]} venceu!`)
+    : meOut ? 'Você foi eliminado' : `Fim da rodada ${s.round}`;
+  const rows = played.slice().sort((a, b) => R.totals[a] - R.totals[b]).map(p => {
+    const won = !!W?.includes(p), out = R.eliminated.includes(p) && !won;
+    return `<tr class="${out ? 'out' : ''}"><td>${nm(p)}${p === R.knocker ? ' <em class="tag knock">bateu</em>' : ''}${won ? ' <em class="tag win">vencedor</em>' : ''}${out ? ' <em class="tag out">eliminado</em>' : ''}</td><td>+${R.points[p]}</td><td><b>${R.totals[p]}</b><span class="m"><i style="width:${Math.min(100, R.totals[p] / s.limit * 100)}%"></i></span></td></tr>`;
+  }).join('');
+  const over = !!W || meOut;
+  ui.toast = '';
+  ui.modal = `<div class="box endbox" role="dialog" aria-label="${title}"><h2>${title}</h2>${W && W.length > 1 ? `<p>${W.map(nm).join(' e ')} dividem a vitória.</p>` : ''}
+    <table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="small">Acima de ${s.limit} pontos acumulados, o jogador sai. Com ${s.limit} exatos, continua.</p>
+    <div class="row">${over ? '<button class="btn ghost" data-a="setup">Mudar partida</button><button class="btn" data-a="again">Jogar de novo</button>' : '<button class="btn" data-a="next">Próxima rodada</button>'}</div></div>`;
+  draw();
+}
+
+function clearRound() { revealTimers.forEach(clearTimeout); revealTimers = []; ui.revealAt = null; ui.sums = null; ui.roundWin = null; ui.modal = ''; ui.marks = {}; ui.wrong = {}; }
+
+function nextRound() {
+  clearRound();
+  G.nextRound(s);
+  startRound();
 }
 
 function again() {
-  s = G.newGame({ players: PLAYERS });
+  clearRound();
+  s = G.newGame({ players: PLAYERS, limit: LIMIT });
   startRound();
+}
+
+/** Escolha da partida: normal (até 50) ou rápida (até 30). Jogadores e níveis chegam na Etapa 7. */
+function setup() {
+  const opt = (v: number, t: string, sub: string) => `<button class="opt ${LIMIT === v ? 'on' : ''}" data-a="lim" data-v="${v}" aria-pressed="${LIMIT === v}"><b>${t}</b><small>${sub}</small></button>`;
+  ui.modal = `<div class="box setup" role="dialog" aria-label="Nova partida"><h2>Nova partida</h2><p class="lbl">Partida</p>
+    <div class="opts two">${opt(50, 'Normal', 'até 50 pontos')}${opt(30, 'Rápida', 'até 30 pontos')}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" data-a="again" style="flex:1">Começar</button></div></div>`;
+  draw();
 }
 
 /* ---------- toques e teclado ---------- */
@@ -403,6 +523,11 @@ table.addEventListener('click', e => {
   else if (a === 'discard') myDiscard();
   else if (a === 'swap') mySwap(+b.dataset.v!);
   else if (a === 'again') again();
+  else if (a === 'knock') knock();
+  else if (a === 'score') showScore();
+  else if (a === 'next') nextRound();
+  else if (a === 'setup') setup();
+  else if (a === 'lim') { LIMIT = +b.dataset.v!; try { localStorage.setItem('nov_lim', String(LIMIT)); } catch { /* ok */ } setup(); }
   else if (a === 'pick') {
     const [p, j] = b.dataset.v!.split(',').map(Number);
     if (pwDone) pick(b.dataset.v!);
@@ -420,6 +545,6 @@ table.addEventListener('keydown', e => {
 const warm = () => preload([BACK, ...SUITS.flatMap(su => RANKS.map(r => face(`${su}${r}`)))]);
 ('requestIdleCallback' in window ? requestIdleCallback(() => warm()) : setTimeout(warm, 300));
 new ResizeObserver(() => { if (!ui.busy) draw(); }).observe(app);
-startRound();
+setup();
 // Só para os testes automáticos (endereço com ?teste): deixa consultar o estado.
 if (new URLSearchParams(location.search).has('teste')) (window as unknown as { __nov: unknown }).__nov = { get s() { return s; } };

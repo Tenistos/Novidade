@@ -30,6 +30,11 @@ export interface TableView {
   pickWho?: number;     // com pickAll: só as cartas deste jogador
   reveal?: string[];    // cartas mostradas por um corte errado (borda vermelha)
   cut?: { left: number; total: number; ok?: boolean; hint?: string } | null; // janela de corte aberta
+  revealAt?: Record<string, number> | null; // revelação: quando cada carta vira (relógio, ms)
+  sums?: Record<number, { to: number; at: number }> | null; // revelação: soma de cada um e quando aparece
+  roundWin?: number[] | null; // menor soma da rodada (brilho dourado)
+  bater?: boolean;      // botão Bater aceso (pode bater agora)
+  modal?: string;       // janela por cima da mesa (HTML montado pelo jogo)
 }
 
 const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -58,8 +63,9 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     const F = fit(s.hands[p].length, w);
     const cards = s.hands[p].map((c, j) => {
       const k = p + ',' + j, wrong = !!c && !!v.reveal?.includes(k);
-      const open = v.showFaces || (v.peek && p === v.me && j >= 2) || wrong;
-      const tap = v.pickMine && p === v.me && c, any = v.pickAll && c && !s.out[p] && (v.pickWho === undefined || v.pickWho === p);
+      const rt = v.revealAt?.[k], shown = rt !== undefined && now >= rt;
+      const open = v.showFaces || (v.peek && p === v.me && j >= 2) || wrong || shown;
+      const tap = v.pickMine && p === v.me && c, any = v.pickAll && c && !s.out[p] && s.knocker !== p && (v.pickWho === undefined || v.pickWho === p);
       const who = p === v.me ? 'sua' : 'de ' + v.names[p];
       return cardHtml(c?.id ?? null, F.w, {
         faceUp: open,
@@ -71,7 +77,12 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     }).join('');
     return `<div class="g2" style="--w:${F.w}px;--cols:${F.cols}">${cards}</div>`;
   };
-  const name = (p: number) => `<span class="name">${esc(p === v.me ? 'Você' : v.names[p])}${v.levels?.[p] && p !== v.me && !mob ? ` <em class="tag lvl">${esc(v.levels[p])}</em>` : ''}${s.out[p] ? ' <em class="tag out">fora</em>' : ''}</span>`;
+  const now = Date.now();
+  const name = (p: number) => {
+    const sum = v.sums?.[p], win = !!v.roundWin?.includes(p);
+    return `<span class="name ${sum ? 'sum' : ''}">${esc(p === v.me ? 'Você' : v.names[p])}${v.levels?.[p] && p !== v.me && !mob && !sum ? ` <em class="tag lvl">${esc(v.levels[p])}</em>` : ''}${s.out[p] && !sum ? ' <em class="tag out">fora</em>' : ''}${s.knocker === p && !(mob && sum) ? ' <em class="tag knock">bateu</em>' : ''}${sum ? ` <b><span class="cnt" data-to="${sum.to}" data-at="${sum.at}">${now > sum.at + 700 ? sum.to : 0}</span> pts</b>` : ''}${win && !mob ? ' <em class="tag win">menor soma</em>' : ''}</span>`;
+  };
+  const seatCls = (p: number) => `${s.knocker === p ? 'lockedseat' : ''} ${v.roundWin?.includes(p) ? 'roundwin' : ''} ${s.out[p] && !v.sums?.[p] ? 'outseat' : ''}`;
 
   const turn = v.turn === undefined ? s.turn : v.turn;
   let h = `<div class="felt"></div><div class="fire"></div>`;
@@ -90,7 +101,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       const sw = ow * 2.1 + 10, nearSide = (50 - Math.abs(x - 50)) / 100 * W - sw / 2 < 400;
       y = Math.max(y, (nearSide ? 86 + sh / 2 : 14 + sh / 2) / H * 100);
     }
-    h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll && (v.pickWho === undefined || v.pickWho === p) ? 'pick' : ''} ${s.blocked.includes(p) ? 'blocked' : ''} ${s.out[p] ? 'outseat' : ''}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
+    h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll && s.knocker !== p && (v.pickWho === undefined || v.pickWho === p) ? 'pick' : ''} ${s.blocked.includes(p) ? 'blocked' : ''} ${seatCls(p)}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
   });
 
   const myY = mob ? H * 0.79 : H - 14 - myH / 2, t = top(s);
@@ -106,7 +117,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     h += `<div class="cut ${v.cut.ok ? 'pop' : ''}" role="status" style="${pos}"><strong>${v.cut.ok ? 'Corte!' : 'Corte aberto'}</strong><span class="bar"><i style="animation-duration:${v.cut.total}ms;animation-delay:-${v.cut.total - v.cut.left}ms"></i></span>${v.cut.hint ? `<span class="cuthint">${v.cut.hint}</span>` : ''}</div>`;
   }
   const MF = fit(s.hands[v.me].length, mw), handW = MF.w * MF.cols * 1.1 + 10;
-  h += `<div class="seat me ${turn === v.me ? 'turn' : ''} ${v.pickMine || (v.pickAll && (v.pickWho === undefined || v.pickWho === v.me)) ? 'pick' : ''} ${s.blocked.includes(v.me) ? 'blocked' : ''}" style="left:50%;top:${myY}px">${hand(v.me, mw)}${name(v.me)}</div>`;
+  h += `<div class="seat me ${seatCls(v.me)} ${turn === v.me ? 'turn' : ''} ${v.pickMine || (v.pickAll && (v.pickWho === undefined || v.pickWho === v.me)) ? 'pick' : ''} ${s.blocked.includes(v.me) ? 'blocked' : ''}" style="left:50%;top:${myY}px">${hand(v.me, mw)}${name(v.me)}</div>`;
 
   // Carta comprada: à direita da sua mão (computador) ou acima, à direita (celular).
   if (v.held) {
@@ -124,6 +135,9 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     h += `<div class="viewov"><div class="viewbox" role="dialog" aria-label="${esc(v.view.title)}"><div class="viewtitle">${esc(v.view.title)}</div>${cardHtml(v.view.id, bw, { faceUp: true, cls: 'pop' })}<div class="viewname">${label(v.view.id)}</div><button class="btn" data-a="viewok">Pronto</button><span class="viewbar"><i></i></span></div></div>`;
   }
   h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" disabled>Regras</button><button class="ico" disabled aria-label="Configurações">⚙</button><button class="ico" disabled aria-label="Histórico">☰</button></div>`;
-  h += `<button class="bater" disabled style="${mob ? 'left:10px;bottom:62px' : 'right:2%;bottom:4%'}">Bater</button>`;
+  h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? 'left:10px;bottom:14px' : 'right:2%;bottom:4%'}">Bater</button>`;
+  if (s.knocker !== null && (s.phase !== 'roundEnd' && s.phase !== 'matchEnd'))
+    h += `<div class="lastround" role="status" style="${mob ? 'right:10px;bottom:18px' : 'left:2%;bottom:4%'}">Última volta · ${esc(s.knocker === v.me ? 'você' : v.names[s.knocker])} bateu</div>`;
+  if (v.modal) h += `<div class="modal">${v.modal}</div>`;
   root.innerHTML = h;
 }
