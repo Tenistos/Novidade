@@ -16,10 +16,8 @@ export interface TableView {
 
 const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-/** Mãos que crescem com penalidades viram mais colunas, com cartas menores.
- *  Em fileira (sua mão no computador), até 6 cartas lado a lado. */
-const fit = (n: number, w: number, row = false) => {
-  if (row) { const rows = n <= 6 ? 1 : 2; return { cols: Math.ceil(n / rows), w: w * (rows > 1 ? 0.6 : 1) }; }
+/** Mãos que crescem com penalidades viram mais colunas, com cartas menores. */
+const fit = (n: number, w: number) => {
   const cols = n <= 4 ? 2 : Math.min(6, Math.ceil(n / 2)), rows = Math.ceil(n / cols);
   return { cols, w: w * Math.min(1, 2 / rows, 3 / cols) };
 };
@@ -29,16 +27,17 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   const others: number[] = [];
   for (let k = 1; k < s.players; k++) others.push((v.me + k) % s.players);
   const many = others.length > 3;
-  // Computador: sua mão em fileira embaixo, o centro no meio e os adversários
-  // com o que sobra de altura (a largura raramente é o limite).
-  const mw = mob ? Math.min(70, H * 0.085) : Math.max(56, Math.min(120, W * 0.08, (H * 0.22 - 42) / 1.4));
-  const cw = mob ? Math.min(60, H * 0.075) : Math.max(64, Math.min(130, W * 0.08, H * 0.16));
-  const myH = mob ? 0 : mw * 1.4 + 42, centerH = cw * 1.4 + 22;
-  const ow = mob ? (many ? 26 : 30) : Math.max(36, Math.min(many ? 82 : 92, W * (many ? 0.048 : 0.056), (H - 28 - myH - centerH - 40 - 48) / 2.8));
+  // Computador: tudo em 2×2. Os tamanhos saem da altura da tela, dividida entre
+  // adversários em cima, centro e sua mão embaixo (sua mão um pouco maior).
+  const cw = mob ? Math.min(60, H * 0.075) : Math.max(64, Math.min(130, W * 0.08, H * 0.14));
+  const centerH = cw * 1.4 + 22, budget = Math.max(200, H - 28 - 40 - 48 - 52 - centerH) / 2.8;
+  const ow = mob ? (many ? 26 : 30) : Math.max(36, Math.min(many ? 82 : 92, W * (many ? 0.048 : 0.056), budget / 2.15));
+  const mw = mob ? Math.min(70, H * 0.085) : Math.max(50, Math.min(120, W * 0.075, budget - ow));
+  const myH = mob ? 0 : mw * 2.8 + 52;
   const sh = ow * 2.8 + 48; // altura de um lugar de adversário
 
   const hand = (p: number, w: number) => {
-    const F = fit(s.hands[p].length, w, !mob && p === v.me);
+    const F = fit(s.hands[p].length, w);
     const cards = s.hands[p].map((c, j) => cardHtml(c?.id ?? null, F.w, {
       faceUp: v.showFaces,
       cls: c && c.knownBy.includes(v.me) && !v.showFaces ? 'known' : '',
