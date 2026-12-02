@@ -148,7 +148,7 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 5 — Adversários e modos
 
-_Em andamento._ Protótipo: prototipos/fase4-acoes.html (o mesmo jogo, agora com a tela de nova partida).
+**Aprovado em 02/12/2026.** Calibragem fina dos níveis fica para os testes de jogo. Protótipo: prototipos/fase4-acoes.html (o mesmo jogo, agora com a tela de nova partida).
 
 **Decidido**
 - Três níveis de adversário, escolhidos para a mesa toda:
@@ -170,7 +170,7 @@ _Em andamento._ Protótipo: prototipos/fase4-acoes.html (o mesmo jogo, agora com
 
 ## Fase 6 — Tecnologia
 
-_Ainda não iniciada._
+_Em andamento._
 
 ## Fase 7 — Plano de construção
 
