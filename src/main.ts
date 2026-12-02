@@ -1,11 +1,12 @@
 /**
- * Etapas 3 e 4: turno jogável contra 3 adversários provisórios.
- * Espiar a fileira de baixo, comprar do monte, trocar ou descartar, e os poderes
- * da Dama, do Valete e do Rei (olhar e trocar). Ainda não há corte (Etapa 5) nem bater (Etapa 6).
+ * Etapas 3 a 5: turno jogável contra 3 adversários provisórios.
+ * Espiar a fileira de baixo, comprar do monte, trocar ou descartar, os poderes
+ * da Dama, do Valete e do Rei, e a janela de corte com entrega e penalidade.
+ * Ainda não há bater, pontos e fim da rodada (Etapa 6).
  */
 import './ui/game.css';
 import * as G from './engine/game';
-import { label, points, SUITS, RANKS } from './engine/cards';
+import { label, points, rankOf, SUITS, RANKS } from './engine/cards';
 import { renderTable, type TableView } from './ui/table';
 import { BACK, face } from './ui/cards';
 import { fly, preload, swapFly } from './ui/fly';
@@ -21,6 +22,7 @@ const NAMES = ['Você', 'Ana', 'Bruno', 'Caio', 'Duda', 'Edu'];
 const LEVELS = ['', 'Taverneiro', 'Taverneiro', 'Taverneiro', 'Taverneiro', 'Taverneiro'];
 const FIG: Record<string, string> = { Q: 'da Dama', J: 'do Valete', K: 'do Rei' };
 const FIGN: Record<string, string> = { Q: 'a Dama', J: 'o Valete', K: 'o Rei' };
+const CUT_MS = 4000; // janela de corte (padrão aprovado; ajustável na Etapa 8)
 const pick1 = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
@@ -29,12 +31,15 @@ let s = G.newGame({ players: PLAYERS });
 let ui: {
   step: 'peek' | 'peeking' | 'play'; toast: string; busy: boolean; arriving?: boolean; anim: TableView['anim'];
   sel: string | null; view: TableView['view']; marks: Record<string, number>; looked: Record<string, number>;
-} = { step: 'peek', toast: '', busy: false, anim: {}, sel: null, view: null, marks: {}, looked: {} };
+  cutUntil: number; cutOk: number; wrong: Record<string, number>;
+} = { step: 'peek', toast: '', busy: false, anim: {}, sel: null, view: null, marks: {}, looked: {}, cutUntil: 0, cutOk: 0, wrong: {} };
+let cutTimer = 0, botTimers: number[] = [];
 /** Poder em uso por você: resolve quando termina (usado ou recusado). */
 let pwDone: (() => void) | null = null, viewDone: (() => void) | null = null, viewTimer = 0;
 const active = (m: Record<string, number>) => Object.keys(m).filter(k => m[k] > Date.now());
 let toastTimer = 0;
 
+const canCut = () => s.phase === 'cut' && ui.cutUntil > 0 && !s.blocked.includes(ME) && s.knocker !== ME && !s.out[ME];
 const myTurn = () => ui.step === 'play' && s.turn === ME;
 const mob = () => app.clientWidth < 600;
 
@@ -50,9 +55,14 @@ function draw() {
     turn: ui.step === 'play' && s.phase !== 'roundEnd' ? s.turn : null,
     toast: ui.toast || (holding && mob() ? 'Descarte ou toque numa carta sua para trocar.' : ''),
     anim: ui.anim,
-    pickAll: !!pwDone && !ui.busy && !ui.view,
+    pickAll: (!!pwDone && !ui.busy && !ui.view) || (canCut() && !ui.busy) || (s.phase === 'give' && s.give?.cutter === ME && !ui.busy),
+    pickWho: s.phase === 'give' ? ME : undefined,
     sel: ui.sel, view: ui.view,
-    marks: active(ui.marks), looked: active(ui.looked),
+    marks: active(ui.marks), looked: active(ui.looked), reveal: active(ui.wrong),
+    cut: s.phase === 'cut' && ui.cutUntil ? {
+      left: Math.max(0, ui.cutUntil - Date.now()), total: CUT_MS, ok: ui.cutOk > Date.now(),
+      hint: s.blocked.includes(ME) ? 'Você errou: espere a próxima' : s.knocker === ME ? '' : 'Toque numa carta igual para cortar',
+    } : null,
   });
   ui.anim = {};
 }
@@ -146,7 +156,7 @@ async function mySwap(j: number) {
   await afterDiscard(ME);
 }
 
-/** Depois do descarte: poder da figura (se houver); a janela de corte (Etapa 5) ainda passa direto. */
+/** Depois do descarte: poder da figura (se houver) e, então, a janela de corte. */
 async function afterDiscard(p: number) {
   const t = G.top(s)!;
   if (p !== ME) say(`<b>${NAMES[p]}</b> descartou ${label(t)}.`);
@@ -155,9 +165,115 @@ async function afterDiscard(p: number) {
     if (p === ME) await myPower();
     else { await wait(700); await botPower(p); }
   }
-  await wait(p === ME ? 600 : 1000);
+  openWindow();
+}
+
+/* ---------- janela de corte ---------- */
+function stopCut() { clearTimeout(cutTimer); botTimers.forEach(clearTimeout); botTimers = []; }
+
+/** Abre (ou reabre, depois de um corte certo) com o tempo cheio. */
+function openWindow() {
+  stopCut();
+  ui.cutUntil = Date.now() + CUT_MS;
+  cutTimer = window.setTimeout(closeWindow, CUT_MS);
+  scheduleBots();
+  draw();
+}
+
+function closeWindow() {
+  if (ui.busy || s.phase === 'give') { cutTimer = window.setTimeout(closeWindow, 250); return; }
+  stopCut();
+  ui.cutUntil = 0;
   G.closeCutWindow(s);
   startTurn();
+}
+
+async function doCut(who: number, p: number, j: number) {
+  if (s.phase !== 'cut' || ui.busy || !s.hands[p][j]) return;
+  const el0 = slotEl(p, j) as HTMLElement, before = s.hands[who].length, k = `${p},${j}`;
+  const r = G.cut(s, who, p, j);
+  if (!r.ok) { if (who === ME) say(r.error, 2200); return; }
+  const card = label(r.card!), whose = p === who ? '' : ` a carta ${p === ME ? '<b>sua</b>' : 'de ' + NAMES[p]}:`;
+  if (r.hit) {
+    stopCut(); ui.busy = true;
+    el0.style.visibility = 'hidden';
+    await fly(app, { from: el0, to: discEl(), src: BACK, flipTo: face(r.card!) });
+    ui.busy = false; ui.cutOk = Date.now() + 1400;
+    if ((s.phase as G.Phase) === 'give') {
+      if (who === ME) { say(`Acertou! Escolha uma carta sua para entregar a <b>${NAMES[p]}</b>.`); return; }
+      say(`<b>${NAMES[who]}</b> cortou${whose} ${card}.`);
+      await wait(500);
+      await botGive(who);
+      say(`<b>${NAMES[who]}</b> cortou${whose} ${card} e entregou uma carta no lugar.`);
+    } else say(who === ME ? `Corte! Você descartou ${card}.` : `<b>${NAMES[who]}</b> cortou com ${card}.`);
+    return openWindow();
+  }
+  // Errou: a carta aparece para todos, volta virada, e quem errou leva uma de penalidade.
+  ui.wrong[k] = Date.now() + 1600;
+  setTimeout(() => { if (!ui.busy) draw(); }, 1650);
+  say(who === ME ? `Errou! Era ${card}. Você leva uma carta de penalidade.` : `<b>${NAMES[who]}</b> errou o corte com ${card} e levou uma de lembrança.`);
+  const pen = s.hands[who].length > before ? s.hands[who].length - 1 : -1;
+  if (pen >= 0) {
+    const pe = slotEl(who, pen) as HTMLElement;
+    ui.busy = true; pe.style.visibility = 'hidden';
+    await fly(app, { from: deckEl(), to: pe, src: BACK });
+    ui.busy = false; draw();
+  }
+}
+
+/** Entrega obrigatória depois de cortar a carta de outro jogador. */
+async function give(who: number, j: number) {
+  const g = s.give!;
+  const from = slotEl(who, j) as HTMLElement, to = slotEl(g.target, g.slot) as HTMLElement;
+  ui.busy = true; from.style.visibility = 'hidden';
+  await fly(app, { from, to, src: BACK });
+  G.giveCard(s, who, j);
+  ui.busy = false;
+}
+
+async function myGive(j: number) {
+  if (s.phase !== 'give' || s.give?.cutter !== ME || ui.busy || !s.hands[ME][j]) return;
+  const t = s.give.target;
+  await give(ME, j);
+  say(`Você entregou uma carta a <b>${NAMES[t]}</b>.`, 2200);
+  openWindow();
+}
+
+/** Adversário entrega a pior carta que conhece; se não conhece nenhuma, uma qualquer. */
+async function botGive(p: number) {
+  const known = slots(p).filter(i => s.hands[p][i]!.knownBy.includes(p)).sort((a, b) => points(s.hands[p][b]!.id) - points(s.hands[p][a]!.id));
+  const unknown = slots(p).filter(i => !s.hands[p][i]!.knownBy.includes(p));
+  const j = known.length && points(s.hands[p][known[0]]!.id) >= 6 ? known[0] : unknown.length ? pick1(unknown) : known[0];
+  draw();
+  await give(p, j);
+}
+
+/** Adversários (provisório até a Etapa 7): cortam o que lembram, às vezes chutam. */
+function scheduleBots() {
+  const t = G.top(s);
+  if (!t) return;
+  const r = rankOf(t);
+  G.alive(s).forEach(p => {
+    if (p === ME || s.blocked.includes(p) || s.knocker === p) return;
+    const mine = slots(p).filter(i => rankOf(s.hands[p][i]!.id) === r && s.hands[p][i]!.knownBy.includes(p));
+    let tgt: [number, number] | null = mine.length && Math.random() < 0.75 ? [p, mine[0]] : null;
+    if (!tgt && slots(p).length && Math.random() < 0.2) {
+      const opts: [number, number][] = [];
+      G.alive(s).forEach(q => { if (q !== p && s.knocker !== q) slots(q).forEach(j => { const c = s.hands[q][j]!; if (rankOf(c.id) === r && c.knownBy.includes(p)) opts.push([q, j]); }); });
+      if (opts.length) tgt = pick1(opts);
+    }
+    if (!tgt && Math.random() < 0.05) {
+      const unk = slots(p).filter(i => !s.hands[p][i]!.knownBy.includes(p));
+      if (unk.length) tgt = [p, pick1(unk)];
+    }
+    if (tgt) botTimers.push(window.setTimeout(() => tryBotCut(p, tgt!, r), 900 + Math.random() * CUT_MS * 0.6));
+  });
+}
+
+function tryBotCut(p: number, [q, j]: [number, number], r: string) {
+  if (s.phase !== 'cut' || !G.top(s) || rankOf(G.top(s)!) !== r || !s.hands[q][j] || s.blocked.includes(p)) return;
+  if (ui.busy) { botTimers.push(window.setTimeout(() => tryBotCut(p, [q, j], r), 300)); return; }
+  doCut(p, q, j);
 }
 
 /* ---------- poderes: os seus ---------- */
@@ -269,7 +385,7 @@ async function botPower(p: number) {
 }
 
 function roundOver() {
-  say('O monte acabou e a rodada terminou. Pontos e vencedor chegam na Etapa 6. <button class="btn" data-a="again" style="margin-left:8px">Nova rodada</button>');
+  say(`${s.knocker !== null ? `<b>${s.knocker === ME ? 'Você' : NAMES[s.knocker]}</b> ficou sem cartas e a rodada terminou.` : 'O monte acabou e a rodada terminou.'} Revelação e pontos chegam na Etapa 6. <button class="btn" data-a="again" style="margin-left:8px">Nova rodada</button>`);
 }
 
 function again() {
@@ -287,7 +403,12 @@ table.addEventListener('click', e => {
   else if (a === 'discard') myDiscard();
   else if (a === 'swap') mySwap(+b.dataset.v!);
   else if (a === 'again') again();
-  else if (a === 'pick') pick(b.dataset.v!);
+  else if (a === 'pick') {
+    const [p, j] = b.dataset.v!.split(',').map(Number);
+    if (pwDone) pick(b.dataset.v!);
+    else if (s.phase === 'give') myGive(j);
+    else if (canCut()) doCut(ME, p, j);
+  }
   else if (a === 'skip') skip();
   else if (a === 'viewok') closeView();
 });
@@ -300,3 +421,5 @@ const warm = () => preload([BACK, ...SUITS.flatMap(su => RANKS.map(r => face(`${
 ('requestIdleCallback' in window ? requestIdleCallback(() => warm()) : setTimeout(warm, 300));
 new ResizeObserver(() => { if (!ui.busy) draw(); }).observe(app);
 startRound();
+// Só para os testes automáticos (endereço com ?teste): deixa consultar o estado.
+if (new URLSearchParams(location.search).has('teste')) (window as unknown as { __nov: unknown }).__nov = { get s() { return s; } };

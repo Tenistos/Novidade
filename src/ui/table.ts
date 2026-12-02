@@ -27,6 +27,9 @@ export interface TableView {
   marks?: string[];     // cartas recém-trocadas (sinal ⇄)
   looked?: string[];    // cartas que alguém acabou de olhar
   view?: { id: CardId; title: string } | null; // carta olhada, em destaque
+  pickWho?: number;     // com pickAll: só as cartas deste jogador
+  reveal?: string[];    // cartas mostradas por um corte errado (borda vermelha)
+  cut?: { left: number; total: number; ok?: boolean; hint?: string } | null; // janela de corte aberta
 }
 
 const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -54,13 +57,14 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   const hand = (p: number, w: number) => {
     const F = fit(s.hands[p].length, w);
     const cards = s.hands[p].map((c, j) => {
-      const open = v.showFaces || (v.peek && p === v.me && j >= 2);
-      const tap = v.pickMine && p === v.me && c, any = v.pickAll && c && !s.out[p], k = p + ',' + j;
+      const k = p + ',' + j, wrong = !!c && !!v.reveal?.includes(k);
+      const open = v.showFaces || (v.peek && p === v.me && j >= 2) || wrong;
+      const tap = v.pickMine && p === v.me && c, any = v.pickAll && c && !s.out[p] && (v.pickWho === undefined || v.pickWho === p);
       const who = p === v.me ? 'sua' : 'de ' + v.names[p];
       return cardHtml(c?.id ?? null, F.w, {
         faceUp: open,
         cls: [c && c.knownBy.includes(v.me) && !open ? 'known' : '', v.anim?.flip?.includes(k) ? 'flip' : '', open && v.peek ? 'flip' : '',
-          v.sel === k ? 'sel' : '', v.marks?.includes(k) ? 'marked' : '', v.looked?.includes(k) ? 'looked' : ''].join(' '),
+          v.sel === k ? 'sel' : '', wrong ? 'wrong' : '', v.marks?.includes(k) ? 'marked' : '', v.looked?.includes(k) ? 'looked' : ''].join(' '),
         attrs: `data-pos="${k}"${tap ? ` data-a="swap" data-v="${j}" role="button" tabindex="0" aria-label="Trocar pela carta ${j + 1}"` : ''}${any ? ` data-a="pick" data-v="${k}" role="button" tabindex="0" aria-label="Carta ${j + 1} ${esc(who)}"` : ''}`,
         inner: v.marks?.includes(k) ? '<span class="sbadge" aria-hidden="true">⇄</span>' : '',
       });
@@ -86,7 +90,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       const sw = ow * 2.1 + 10, nearSide = (50 - Math.abs(x - 50)) / 100 * W - sw / 2 < 400;
       y = Math.max(y, (nearSide ? 86 + sh / 2 : 14 + sh / 2) / H * 100);
     }
-    h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll ? 'pick' : ''} ${s.out[p] ? 'outseat' : ''}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
+    h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll && (v.pickWho === undefined || v.pickWho === p) ? 'pick' : ''} ${s.blocked.includes(p) ? 'blocked' : ''} ${s.out[p] ? 'outseat' : ''}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
   });
 
   const myY = mob ? H * 0.79 : H - 14 - myH / 2, t = top(s);
@@ -96,8 +100,13 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     <div class="pile"><div class="stack deck ${v.deckReady ? 'ready' : ''}" ${v.deckReady ? 'data-a="draw" role="button" tabindex="0" aria-label="Comprar do monte"' : ''}>${deckStack}</div>Monte · ${s.deck.length}</div>
     <div class="pile"><div class="stack disc">${t ? cardHtml(t, cw, { faceUp: true, cls: v.anim?.disc ? 'slam' : '' }) : `<div class="c empty" style="--w:${cw}px"></div>`}</div>Descarte</div></div>`;
 
+  // Janela de corte: à direita do descarte (computador) ou logo abaixo do centro (celular).
+  if (v.cut) {
+    const pos = mob ? `left:50%;top:calc(${cy}% + ${cw * 0.7 + 26}px)` : `left:calc(50% + ${cw * 1.2 + 28}px);top:${cy}%;transform:translateY(-50%)`;
+    h += `<div class="cut ${v.cut.ok ? 'pop' : ''}" role="status" style="${pos}"><strong>${v.cut.ok ? 'Corte!' : 'Corte aberto'}</strong><span class="bar"><i style="animation-duration:${v.cut.total}ms;animation-delay:-${v.cut.total - v.cut.left}ms"></i></span>${v.cut.hint ? `<span class="cuthint">${v.cut.hint}</span>` : ''}</div>`;
+  }
   const MF = fit(s.hands[v.me].length, mw), handW = MF.w * MF.cols * 1.1 + 10;
-  h += `<div class="seat me ${turn === v.me ? 'turn' : ''} ${v.pickMine || v.pickAll ? 'pick' : ''}" style="left:50%;top:${myY}px">${hand(v.me, mw)}${name(v.me)}</div>`;
+  h += `<div class="seat me ${turn === v.me ? 'turn' : ''} ${v.pickMine || (v.pickAll && (v.pickWho === undefined || v.pickWho === v.me)) ? 'pick' : ''} ${s.blocked.includes(v.me) ? 'blocked' : ''}" style="left:50%;top:${myY}px">${hand(v.me, mw)}${name(v.me)}</div>`;
 
   // Carta comprada: à direita da sua mão (computador) ou acima, à direita (celular).
   if (v.held) {

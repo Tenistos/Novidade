@@ -26,7 +26,7 @@ body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,
 .turn .g2{border-radius:10px;box-shadow:0 0 0 3px var(--acc),0 0 22px rgba(240,168,48,.55);padding:5px;background:rgba(240,168,48,.12)}
 .turn .name{background:var(--acc);color:#1a120c}
 .pick .c{cursor:pointer}
-.pick .c:hover{transform:translateY(-8px);box-shadow:0 0 0 2px var(--acc),0 10px 20px rgba(0,0,0,.5)}
+.pick .c:not(.empty):hover{transform:translateY(-8px);box-shadow:0 0 0 2px var(--acc),0 10px 20px rgba(0,0,0,.5)}
 .center{position:absolute;transform:translate(-50%,-50%);display:flex;gap:calc(var(--cw)*.4);align-items:flex-end;z-index:2}
 .pile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
 .stack{position:relative}.stack .c:not(:first-child){position:absolute;left:0;top:0}

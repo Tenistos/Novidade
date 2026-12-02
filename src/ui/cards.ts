@@ -26,7 +26,7 @@ export function face(id: CardId): string {
 
 /** HTML de uma carta (virada ou não) com largura em pixels. */
 export function cardHtml(id: CardId | null, w: number, opts: { faceUp?: boolean; cls?: string; attrs?: string; inner?: string } = {}): string {
-  if (!id) return `<div class="c empty" style="--w:${w}px"></div>`;
+  if (!id) return `<div class="c empty" style="--w:${w}px" ${opts.attrs ?? ''}></div>`;
   const up = !!opts.faceUp;
   return `<div class="c ${up ? 'face' : ''} ${opts.cls ?? ''}" style="--w:${w}px" ${opts.attrs ?? ''}><img alt="${up ? label(id) : 'Carta virada'}" src="${up ? face(id) : BACK}">${opts.inner ?? ''}</div>`;
 }
