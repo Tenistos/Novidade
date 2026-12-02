@@ -122,6 +122,35 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
 @keyframes tutpulse{50%{outline-color:rgba(240,168,48,.25);outline-offset:9px}}
 .startbox{text-align:center}.startbox .row{flex-direction:column;align-items:stretch;gap:8px}.startbox .row .btn{width:100%}
 .logo.big{font-size:56px;margin:4px 0 10px}
+.swirl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.cvvig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(8,3,2,.75) 100%);pointer-events:none}
+.cvver{position:absolute;top:10px;right:14px;font:400 18px/1 "Jacquard 24";color:#f3e6cc;opacity:.8}
+.cvlogo2{position:relative;display:flex;align-items:center;justify-content:center;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;animation:cvin .9s cubic-bezier(.2,1.4,.4,1);margin-top:-6vh}
+@keyframes cvin{from{transform:scale(.6) translateY(-30px);opacity:0}}
+.lg{font-family:"Jacquard 24",serif;line-height:.8;color:transparent;background:linear-gradient(#fff3cf,#e0ac45 48%,#9a6416);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 0 #000) drop-shadow(5px 6px 0 #0b0705) drop-shadow(0 0 2px #0b0705)}
+.lgN{font-size:min(30vh,30vw,240px);margin-right:.04em}.lgR{font-size:min(19vh,15vw,150px);align-self:flex-end;margin-bottom:6%}
+.lgcard{position:relative;width:var(--cw);aspect-ratio:5/7;margin:0 calc(var(--cw)*.12) 0 calc(var(--cw)*.3);align-self:flex-end;margin-bottom:2%;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
+.lgflip{position:absolute;inset:0;transform-style:preserve-3d}
+.lgflip.go{animation:cardflip 1.4s cubic-bezier(.45,0,.25,1)}
+@keyframes cardflip{0%{transform:rotateY(0)}50%{transform:rotateY(180deg) scale(1.08)}100%{transform:rotateY(360deg)}}
+.lgface,.lgback{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lgback{transform:rotateY(180deg)}
+.lgface .c,.lgback .c{box-shadow:0 0 0 3px #e0ac45,0 0 30px rgba(240,168,48,.65),6px 8px 0 rgba(0,0,0,.5)}
+.lgshine{position:absolute;inset:0;border-radius:7%/5%;overflow:hidden;pointer-events:none}
+.lgshine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,250,220,.55),transparent);transform:skewX(-15deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}85%,100%{left:130%}}
+.cvbar{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:14px;width:max-content;max-width:94%}
+.cvmain{display:flex;gap:8px;padding:8px;background:rgba(20,10,6,.82);border-radius:12px;box-shadow:0 0 0 2px #3a2414,0 10px 24px rgba(0,0,0,.5)}
+.cvb{font:400 clamp(26px,4vh,38px)/1 "Jacquard 24";border:0;border-radius:9px;padding:12px 22px;color:#fff;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.28),0 4px 0 rgba(0,0,0,.35);transition:transform .12s}
+.cvb:hover{transform:translateY(-3px) rotate(-1deg)}.cvb:active{transform:translateY(2px)}
+.cvb.play{background:#e0ac45;color:#1a120c;padding:14px 38px;font-size:clamp(32px,5vh,46px)}
+.cvb.learn{background:#8a2a24}.cvb.rules{background:#3d5a3a}
+.cvside{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;background:rgba(20,10,6,.82);border-radius:10px;box-shadow:0 0 0 2px #3a2414;font:700 12px "Atkinson Hyperlegible";color:var(--mute)}
+.cvside button{font:700 13px "Atkinson Hyperlegible";border:0;border-radius:7px;padding:7px 10px;background:#3a2617;color:var(--ink);cursor:pointer;white-space:nowrap}
+@media(max-width:600px){.cvlogo2{flex-wrap:wrap;margin-top:-14vh}.lgN{font-size:28vw}.lgR{font-size:17vw}
+  .cvbar{flex-wrap:wrap;justify-content:center;width:92%;bottom:4%}.cvmain{order:-1;width:100%;flex-direction:column}.cvb{width:100%}.cvside{flex:1}}
+@media(prefers-reduced-motion:reduce){.lgcard,.lgshine::after{animation:none}}
 .cvtable{position:absolute;left:-10%;right:-10%;bottom:0;height:34%;transform:perspective(500px) rotateX(38deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,#5a3720 0 9%,#4a2c18 9% 9.4%,#53321c 9.4% 19%,#3f2513 19% 19.4%);box-shadow:inset 0 14px 0 #6b4428,inset 0 18px 0 #2a170b,inset 0 60px 80px rgba(0,0,0,.35)}
 .cvtable::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 6px),radial-gradient(ellipse at 50% 0%,rgba(255,170,80,.22),transparent 60%)}
 .cvcandle{position:absolute;z-index:1;width:16px;height:calc(70px*var(--h,1));background:linear-gradient(90deg,#d9c9a6,#f4ead2 40%,#c9b48a);border-radius:3px 3px 2px 2px;box-shadow:0 0 70px 40px rgba(255,170,70,.14)}
@@ -481,7 +510,9 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     log(){S.showLog=!S.showLog;render();},
     rules(){S.modal='rules';render();},
     cfg(){S.modal='cfg';render();},
-    close(){S.modal=null;render();},
+    close(){S.modal=S.back||null;S.back=null;render();},
+    cvrules(){S.back='start';S.modal='rules';render();},
+    cvmusic(){const ks=Object.keys(BG);SND.bg=ks[(ks.indexOf(SND.bg)+1)%ks.length];saveSnd();ac();ambient();render();},
     snd(v){SND[v]=!SND[v];saveSnd();ac();ambient();if(v==='on'&&SND.on)sfx('turn');render();},
     bg(v){SND.bg=v;saveSnd();ac();ambient();render();},
     seeend(){S.toEnd&&S.toEnd();},
@@ -550,6 +581,24 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     await until(()=>S.modal==='end');
     T.done=true;await tsay('Você venceu a rodada! Os pontos de cada rodada se acumulam; quem passar de <b>50</b> sai, e vence o último que restar. Agora é com você.');
   };
+
+  /* capa: fundo em redemoinho (pixelado) e carta do logo que acompanha o ponteiro e vira de tempos em tempos */
+  let fxRaf=0,fxT0=performance.now(),flipT=0;
+  const PAL=[[18,7,5],[45,12,10],[90,22,20],[140,32,28],[184,50,42],[120,70,30],[224,172,69]];
+  const coverFx=()=>{const cv=document.getElementById('swirl');cancelAnimationFrame(fxRaf);clearInterval(flipT);if(!cv)return;
+    const ctx=cv.getContext('2d'),w=cv.width,hh=cv.height,img=ctx.createImageData(w,hh),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frame=now=>{const t=(now-fxT0)/1000;const d=img.data;
+      for(let y=0;y<hh;y++)for(let x=0;x<w;x++){const u=(x-w/2)/hh,v=(y-hh/2)/hh;const r=Math.hypot(u,v),a=Math.atan2(v,u);
+        const a2=a+t*.12+1.6/(r+.35)+Math.sin(r*5-t*.6)*.4;
+        let q=Math.sin(a2*3+r*7-t*.5)*.55+Math.sin(u*5+t*.4+Math.cos(v*4-t*.3))*.3+Math.sin(v*6-t*.25)*.2;
+        q=(q+1.1)/2.2;q=Math.pow(Math.max(0,q),1.7)*(1.05+.15*Math.min(r,1));let k=Math.max(0,Math.min(PAL.length-1,Math.floor(q*(PAL.length-.7))));
+        const c=PAL[k],o=(y*w+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255;}
+      ctx.putImageData(img,0,0);if(!still)fxRaf=requestAnimationFrame(frame);};
+    fxRaf=requestAnimationFrame(frame);
+    const logo=document.getElementById('cvlogo'),cover=cv.parentNode;
+    cover.onpointermove=e=>{const r=cover.getBoundingClientRect();logo.style.setProperty('--rx',((e.clientY-r.top)/r.height-.5)*-16+'deg');logo.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*22+'deg');};
+    cover.onpointerleave=()=>{logo.style.setProperty('--rx','0deg');logo.style.setProperty('--ry','0deg');};
+    if(!still)flipT=setInterval(()=>{const f=document.getElementById('lgflip');if(!f){clearInterval(flipT);return;}f.classList.remove('go');void f.offsetWidth;f.classList.add('go');setTimeout(()=>sfx('flip'),700);},6500);};
   const g=document.getElementById('game');
   g.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
     if(S.tut&&!tutAllowed(a,v)){toast('Siga a dica do tutorial.');return;}
@@ -605,16 +654,16 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
       h+=`<div class="modal"><div class="box endbox"><h2>${title}</h2>${R.winners&&R.winners.length>1?`<p>${R.winners.map(p=>P[p]).join(' e ')} dividem a vitória.</p>`:''}<table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${R.rows.map(o=>`<tr class="${R.newOut.includes(o.p)?'out':''} ${o.p===S.knocker?'kn':''}"><td>${P[o.p]}${o.p===S.knocker?' <em class="tag knock">bateu</em>':''}${R.newOut.includes(o.p)?' <em class="tag out">eliminado</em>':''}</td><td>+${o.r}</td><td><b>${o.t}</b><span class="m"><i style="width:${Math.min(100,o.t/50*100)}%"></i></span></td></tr>`).join('')}</tbody></table><p class="small">Acima de 50 pontos acumulados, o jogador sai. Com 50 exatos, continua.</p>
         <div class="row">${S.tut?'':over?'<button class="btn" data-a="restart">Nova partida</button>':'<button class="btn" data-a="next">Próxima rodada</button>'}</div></div></div>`;}
     if(S.tut&&S.tut.text){h+=`<div class="tutbox" style="${mob?'left:8px;right:8px;bottom:8px':'left:2%;bottom:5%;width:min(330px,30%)'}"><div class="tuthead">Tutorial</div><div class="tuttext">${S.tut.text}</div><div class="row">${S.tut.next?'<button class="btn" data-a="tutnext">Próximo</button>':''}${S.tut.done?'<button class="btn" data-a="restart">Jogar uma partida</button>':''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;}
-    if(S.modal==='start'){const cw2=Math.min(W*(mob?.2:.11),H*.17),fan=[-2,-1,0,1,2];
-      h+=`<div class="cover"><div class="cvtable"></div><div class="cvfire"></div><div class="cvlight"></div>${mob?'':`<div class="cvcandle" style="left:15%;bottom:15%;--h:1"></div><div class="cvcandle" style="left:21%;bottom:12%;--h:.65"></div><div class="cvcandle" style="right:20%;bottom:14%;--h:.85"></div>`}<div class="cvmug" style="${mob?'left:6%;bottom:9%':'left:9%;bottom:8%'}"></div><div class="cvmug" style="${mob?'right:6%;bottom:6%':'right:11%;bottom:10%'};--r:-18deg"></div>${mob?'<div class="cvcandle" style="right:12%;bottom:16%;--h:.8"></div>':''}
-        <div class="cvlogo"><span class="cvn">N</span><span class="cvrest">ovidade</span></div>
-        <div class="cvrule"><i></i><span>${['h','s','d'].map(k=>`<b class="${k==='s'?'blk':''}">${{h:'♥',s:'♠',d:'♦'}[k]}</b>`).join('')}</span><i></i></div>
-        <div class="cvfan" style="--cw:${cw2}px">${fan.map(k=>`<div class="cvcard" style="--k:${k}">${k===0?faceOf('H8',cw2):card({},cw2)}</div>`).join('')}</div>
-        <div class="cvbtns"><button class="btn" data-a="tutstart">Aprender jogando</button><button class="btn ghost" data-a="close">Jogar agora</button></div>
-        <div class="cvfoot">2 a 6 jogadores</div></div>`;}
+    if(S.modal==='start'){const cw2=Math.min(W*(mob?.17:.1),H*(mob?.14:.2));const tr=BG[SND.bg]||'';
+      h+=`<div class="cover"><canvas class="swirl" id="swirl" width="${mob?72:192}" height="${mob?150:108}"></canvas><div class="cvvig"></div>
+        <div class="cvver">protótipo 0.4</div>
+        <div class="cvlogo2" id="cvlogo"><span class="lg lgN">N</span><span class="lgcard" style="--cw:${cw2}px"><span class="lgflip" id="lgflip"><span class="lgface">${faceOf('H8',cw2)}</span><span class="lgback">${card({},cw2)}</span></span><span class="lgshine"></span></span><span class="lg lgR">vidade</span></div>
+        <div class="cvbar"><div class="cvside"><span>Música</span><button data-a="cvmusic">${tr}</button></div>
+          <div class="cvmain"><button class="cvb play" data-a="close">Jogar</button><button class="cvb learn" data-a="tutstart">Aprender</button><button class="cvb rules" data-a="cvrules">Regras</button></div>
+          <div class="cvside"><span>Efeitos</span><button data-a="snd" data-v="on">${SND.on?'Ligados':'Desligados'}</button></div></div></div>`;}
     if(S.view){const bw=Math.min(H*.5/1.4,W*.34,260);h+=`<div class="viewov"><div class="viewbox"><div class="viewtitle">${S.view.p===0?'Sua carta':'Carta de '+P[S.view.p]}</div>${faceOf(S.view.id,bw,'pop')}<div class="viewname">${label(S.view.id)}</div><button class="btn" data-a="viewok">Pronto</button><span class="viewbar"><i></i></span></div></div>`;}
     if(S.animating)return;
-    g.innerHTML=h;S.anim={};
+    g.innerHTML=h;S.anim={};coverFx();
     if(S.tut&&S.tut.hl){const el=g.querySelector(S.tut.hl);if(el){el.classList.add('tuthl');
       if(mob){const tb=g.querySelector('.tutbox'),r=el.getBoundingClientRect(),G=g.getBoundingClientRect();if(tb&&r.top+r.height/2-G.top>H*.5){tb.style.bottom='auto';tb.style.top='56px';}}}}
   };
