@@ -122,35 +122,33 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
 @keyframes tutpulse{50%{outline-color:rgba(240,168,48,.25);outline-offset:9px}}
 .startbox{text-align:center}.startbox .row{flex-direction:column;align-items:stretch;gap:8px}.startbox .row .btn{width:100%}
 .logo.big{font-size:56px;margin:4px 0 10px}
-.swirl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-.cvvig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(8,3,2,.75) 100%);pointer-events:none}
-.cvver{position:absolute;top:10px;right:14px;font:400 18px/1 "Jacquard 24";color:#f3e6cc;opacity:.8}
-.cvlogo2{position:relative;display:flex;align-items:center;justify-content:center;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;animation:cvin .9s cubic-bezier(.2,1.4,.4,1);margin-top:-6vh}
-@keyframes cvin{from{transform:scale(.6) translateY(-30px);opacity:0}}
-.lg{font-family:"Jacquard 24",serif;line-height:.8;color:transparent;background:linear-gradient(#fff3cf,#e0ac45 48%,#9a6416);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 0 #000) drop-shadow(5px 6px 0 #0b0705) drop-shadow(0 0 2px #0b0705)}
-.lgN{font-size:min(30vh,30vw,240px);margin-right:.04em}.lgR{font-size:min(19vh,15vw,150px);align-self:flex-end;margin-bottom:6%}
-.lgcard{position:relative;width:var(--cw);aspect-ratio:5/7;margin:0 calc(var(--cw)*.12) 0 calc(var(--cw)*.3);align-self:flex-end;margin-bottom:2%;animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
-.lgflip{position:absolute;inset:0;transform-style:preserve-3d}
-.lgflip.go{animation:cardflip 1.4s cubic-bezier(.45,0,.25,1)}
-@keyframes cardflip{0%{transform:rotateY(0)}50%{transform:rotateY(180deg) scale(1.08)}100%{transform:rotateY(360deg)}}
-.lgface,.lgback{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.lgback{transform:rotateY(180deg)}
-.lgface .c,.lgback .c{box-shadow:0 0 0 3px #e0ac45,0 0 30px rgba(240,168,48,.65),6px 8px 0 rgba(0,0,0,.5)}
-.lgshine{position:absolute;inset:0;border-radius:7%/5%;overflow:hidden;pointer-events:none}
-.lgshine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,250,220,.55),transparent);transform:skewX(-15deg);animation:shine 3.2s ease-in-out infinite}
-@keyframes shine{0%,55%{left:-60%}85%,100%{left:130%}}
-.cvbar{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:14px;width:max-content;max-width:94%}
-.cvmain{display:flex;gap:8px;padding:8px;background:rgba(20,10,6,.82);border-radius:12px;box-shadow:0 0 0 2px #3a2414,0 10px 24px rgba(0,0,0,.5)}
-.cvb{font:400 clamp(26px,4vh,38px)/1 "Jacquard 24";border:0;border-radius:9px;padding:12px 22px;color:#fff;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.28),0 4px 0 rgba(0,0,0,.35);transition:transform .12s}
-.cvb:hover{transform:translateY(-3px) rotate(-1deg)}.cvb:active{transform:translateY(2px)}
-.cvb.play{background:#e0ac45;color:#1a120c;padding:14px 38px;font-size:clamp(32px,5vh,46px)}
-.cvb.learn{background:#8a2a24}.cvb.rules{background:#3d5a3a}
-.cvside{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;background:rgba(20,10,6,.82);border-radius:10px;box-shadow:0 0 0 2px #3a2414;font:700 12px "Atkinson Hyperlegible";color:var(--mute)}
-.cvside button{font:700 13px "Atkinson Hyperlegible";border:0;border-radius:7px;padding:7px 10px;background:#3a2617;color:var(--ink);cursor:pointer;white-space:nowrap}
-@media(max-width:600px){.cvlogo2{flex-wrap:wrap;margin-top:-14vh}.lgN{font-size:28vw}.lgR{font-size:17vw}
-  .cvbar{flex-wrap:wrap;justify-content:center;width:92%;bottom:4%}.cvmain{order:-1;width:100%;flex-direction:column}.cvb{width:100%}.cvside{flex:1}}
-@media(prefers-reduced-motion:reduce){.lgcard,.lgshine::after{animation:none}}
+.embers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.embers i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#ffb347;box-shadow:0 0 6px 2px rgba(255,150,50,.7);opacity:0;animation:ember linear infinite}
+@keyframes ember{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}70%{opacity:.5}100%{transform:translate(var(--dx),-85vh);opacity:0}}
+.cvlight{animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.6}}
+.cvsound{position:absolute;top:12px;right:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#e0ac45;background:rgba(20,10,6,.6);box-shadow:0 0 0 1.5px rgba(224,172,69,.5)}
+.cvsound svg{width:22px;height:22px}.cvsound[aria-pressed=false]{color:var(--mute);opacity:.75}
+.cvsound:hover{background:rgba(224,172,69,.18)}
+.cvlogo{animation:pop .7s cubic-bezier(.2,1.4,.4,1),glow 4s ease-in-out .7s infinite}
+@keyframes glow{50%{filter:drop-shadow(4px 5px 0 #0b0705) drop-shadow(0 0 30px rgba(240,168,48,.6))}}
+.cvfan{animation:sway 6s ease-in-out infinite;transform-origin:50% 120%}
+@keyframes sway{50%{transform:rotate(1.5deg) translateY(-4px)}}
+.cvcard:nth-child(3){animation:fanin .8s cubic-bezier(.2,1.3,.4,1) backwards,lift 3s ease-in-out .9s infinite}
+@keyframes lift{0%,100%{transform:translateX(-50%) rotate(0) translateY(0)}50%{transform:translateX(-50%) rotate(0) translateY(-10px)}}
+.cvshine{position:absolute;inset:0;border-radius:7%/5%;overflow:hidden;pointer-events:none}
+.cvshine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,250,220,.6),transparent);transform:skewX(-15deg);animation:shine 4s ease-in-out 1.5s infinite}
+@keyframes shine{0%,60%{left:-70%}90%,100%{left:140%}}
+.cvbtns{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(360px,82%);margin-top:4px}
+.cvrow{display:flex;gap:10px}.cvrow .cvb{flex:1}
+.cvb{position:relative;font:400 26px/1 "Jacquard 24",serif;letter-spacing:.02em;color:#f3e6cc;background:linear-gradient(#3a2416,#24150c);border:0;border-radius:10px;padding:12px 16px 14px;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(224,172,69,.55),inset 0 0 0 4px #1a0f08,inset 0 0 0 5px rgba(224,172,69,.18),0 6px 14px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s}
+.cvb:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px #e0ac45,inset 0 0 0 4px #1a0f08,inset 0 0 0 5px rgba(224,172,69,.3),0 10px 20px rgba(0,0,0,.5),0 0 18px rgba(240,168,48,.25)}
+.cvb:active{transform:translateY(1px)}
+.cvrow .cvb{font:700 15px/1.1 "Atkinson Hyperlegible",sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:15px 12px}
+.cvb.main{font-size:34px;color:#1a120c;background:linear-gradient(#ffd77a,#e0ac45 55%,#b98226);box-shadow:inset 0 0 0 1.5px #fff0c0,inset 0 -4px 0 rgba(120,70,10,.45),0 6px 16px rgba(0,0,0,.5),0 0 24px rgba(240,168,48,.35)}
+.cvb.main:hover{box-shadow:inset 0 0 0 1.5px #fff0c0,inset 0 -4px 0 rgba(120,70,10,.45),0 10px 22px rgba(0,0,0,.55),0 0 34px rgba(240,168,48,.55)}
+.cvfoot{font:400 13px "Atkinson Hyperlegible";letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){.embers,.cvfan,.cvlight,.cvshine::after{animation:none!important}}
 .cvtable{position:absolute;left:-10%;right:-10%;bottom:0;height:34%;transform:perspective(500px) rotateX(38deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,#5a3720 0 9%,#4a2c18 9% 9.4%,#53321c 9.4% 19%,#3f2513 19% 19.4%);box-shadow:inset 0 14px 0 #6b4428,inset 0 18px 0 #2a170b,inset 0 60px 80px rgba(0,0,0,.35)}
 .cvtable::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 6px),radial-gradient(ellipse at 50% 0%,rgba(255,170,80,.22),transparent 60%)}
 .cvcandle{position:absolute;z-index:1;width:16px;height:calc(70px*var(--h,1));background:linear-gradient(90deg,#d9c9a6,#f4ead2 40%,#c9b48a);border-radius:3px 3px 2px 2px;box-shadow:0 0 70px 40px rgba(255,170,70,.14)}
@@ -512,6 +510,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     cfg(){S.modal='cfg';render();},
     close(){S.modal=S.back||null;S.back=null;render();},
     cvrules(){S.back='start';S.modal='rules';render();},
+    cvopts(){S.back='start';S.modal='cfg';render();},
     cvmusic(){const ks=Object.keys(BG);SND.bg=ks[(ks.indexOf(SND.bg)+1)%ks.length];saveSnd();ac();ambient();render();},
     snd(v){SND[v]=!SND[v];saveSnd();ac();ambient();if(v==='on'&&SND.on)sfx('turn');render();},
     bg(v){SND.bg=v;saveSnd();ac();ambient();render();},
@@ -654,13 +653,15 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
       h+=`<div class="modal"><div class="box endbox"><h2>${title}</h2>${R.winners&&R.winners.length>1?`<p>${R.winners.map(p=>P[p]).join(' e ')} dividem a vitória.</p>`:''}<table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${R.rows.map(o=>`<tr class="${R.newOut.includes(o.p)?'out':''} ${o.p===S.knocker?'kn':''}"><td>${P[o.p]}${o.p===S.knocker?' <em class="tag knock">bateu</em>':''}${R.newOut.includes(o.p)?' <em class="tag out">eliminado</em>':''}</td><td>+${o.r}</td><td><b>${o.t}</b><span class="m"><i style="width:${Math.min(100,o.t/50*100)}%"></i></span></td></tr>`).join('')}</tbody></table><p class="small">Acima de 50 pontos acumulados, o jogador sai. Com 50 exatos, continua.</p>
         <div class="row">${S.tut?'':over?'<button class="btn" data-a="restart">Nova partida</button>':'<button class="btn" data-a="next">Próxima rodada</button>'}</div></div></div>`;}
     if(S.tut&&S.tut.text){h+=`<div class="tutbox" style="${mob?'left:8px;right:8px;bottom:8px':'left:2%;bottom:5%;width:min(330px,30%)'}"><div class="tuthead">Tutorial</div><div class="tuttext">${S.tut.text}</div><div class="row">${S.tut.next?'<button class="btn" data-a="tutnext">Próximo</button>':''}${S.tut.done?'<button class="btn" data-a="restart">Jogar uma partida</button>':''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;}
-    if(S.modal==='start'){const cw2=Math.min(W*(mob?.17:.1),H*(mob?.14:.2));const tr=BG[SND.bg]||'';
-      h+=`<div class="cover"><canvas class="swirl" id="swirl" width="${mob?72:192}" height="${mob?150:108}"></canvas><div class="cvvig"></div>
-        <div class="cvver">protótipo 0.4</div>
-        <div class="cvlogo2" id="cvlogo"><span class="lg lgN">N</span><span class="lgcard" style="--cw:${cw2}px"><span class="lgflip" id="lgflip"><span class="lgface">${faceOf('H8',cw2)}</span><span class="lgback">${card({},cw2)}</span></span><span class="lgshine"></span></span><span class="lg lgR">vidade</span></div>
-        <div class="cvbar"><div class="cvside"><span>Música</span><button data-a="cvmusic">${tr}</button></div>
-          <div class="cvmain"><button class="cvb play" data-a="close">Jogar</button><button class="cvb learn" data-a="tutstart">Aprender</button><button class="cvb rules" data-a="cvrules">Regras</button></div>
-          <div class="cvside"><span>Efeitos</span><button data-a="snd" data-v="on">${SND.on?'Ligados':'Desligados'}</button></div></div></div>`;}
+    if(S.modal==='start'){const cw2=Math.min(W*(mob?.2:.11),H*.17),fan=[-2,-1,0,1,2];
+      const emb=Array.from({length:mob?10:18},(_,k)=>`<i style="left:${(k*53)%100}%;animation-delay:${-(k*1.37)%9}s;animation-duration:${7+(k*7)%6}s;--dx:${((k*29)%40)-20}px"></i>`).join('');
+      h+=`<div class="cover"><div class="cvfire"></div><div class="cvlight"></div><div class="embers">${emb}</div>
+        <button class="cvsound" data-a="snd" data-v="on" aria-label="${SND.on?'Desligar som':'Ligar som'}" aria-pressed="${SND.on}">${SND.on?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}</button>
+        <div class="cvlogo"><span class="cvn">N</span><span class="cvrest">ovidade</span></div>
+        <div class="cvrule"><i></i><span><b>♥</b><b class="blk">♠</b><b>♦</b></span><i></i></div>
+        <div class="cvfan" style="--cw:${cw2}px">${fan.map(k=>`<div class="cvcard" style="--k:${k}">${k===0?faceOf('H8',cw2)+'<span class="cvshine"></span>':card({},cw2)}</div>`).join('')}</div>
+        <div class="cvbtns"><button class="cvb main" data-a="close">Jogar</button><div class="cvrow"><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div></div>
+        <div class="cvfoot">2 a 6 jogadores</div></div>`;}
     if(S.view){const bw=Math.min(H*.5/1.4,W*.34,260);h+=`<div class="viewov"><div class="viewbox"><div class="viewtitle">${S.view.p===0?'Sua carta':'Carta de '+P[S.view.p]}</div>${faceOf(S.view.id,bw,'pop')}<div class="viewname">${label(S.view.id)}</div><button class="btn" data-a="viewok">Pronto</button><span class="viewbar"><i></i></span></div></div>`;}
     if(S.animating)return;
     g.innerHTML=h;S.anim={};coverFx();
