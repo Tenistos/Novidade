@@ -190,9 +190,9 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 8. Acabamento: capa, músicas, sons, tutorial, configurações, instalação no celular.
 9. Publicação final.
 
-**Etapa 1 — feita (aguardando o GitHub para publicar)**
+**Etapa 1 — feita.** Código em github.com/Tenistos/Novidade; testes e montagem passam no GitHub; publicação aguardando ligar o GitHub Pages.
 - Projeto em TypeScript + Vite; motor de regras em src/engine/ (cards.ts, game.ts), separado do visual; cada ação valida as regras e devolve o erro em português.
 - 30 testes automáticos cobrindo REGRAS.md §1 a §7 (src/engine/game.test.ts), todos passando.
 - Página da etapa: resultado dos testes por seção e simulador de 300 partidas aleatórias no navegador (0 erros).
 - Publicação automática no GitHub Pages a cada versão (.github/workflows/publicar.yml), rodando os testes antes.
-- Caso-limite novo, não previsto no REGRAS.md: se o monte e o descarte se esgotarem (só acontece com muitas penalidades), a rodada termina e todos revelam; se não houver carta para a penalidade, não há penalidade. Aguardando confirmação do Reynaldo.
+- Caso-limite novo, não previsto no REGRAS.md: se o monte e o descarte se esgotarem (só acontece com muitas penalidades), a rodada termina e todos revelam; se não houver carta para a penalidade, não há penalidade. Confirmado pelo Reynaldo em 02/12/2026.
