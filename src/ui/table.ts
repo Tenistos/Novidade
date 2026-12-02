@@ -35,6 +35,9 @@ export interface TableView {
   roundWin?: number[] | null; // menor soma da rodada (brilho dourado)
   bater?: boolean;      // botão Bater aceso (pode bater agora)
   modal?: string;       // janela por cima da mesa (HTML montado pelo jogo)
+  bubbles?: Record<number, string>; // reações em balão sobre o nome
+  reactOpen?: boolean;  // paleta de reações aberta
+  phrases?: string[];   // frases da paleta
 }
 
 const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -80,8 +83,9 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   const now = Date.now();
   const name = (p: number) => {
     const sum = v.sums?.[p], win = !!v.roundWin?.includes(p);
-    return `<span class="name ${sum ? 'sum' : ''}">${esc(p === v.me ? 'Você' : v.names[p])}${v.levels?.[p] && p !== v.me && !mob && !sum ? ` <em class="tag lvl">${esc(v.levels[p])}</em>` : ''}${s.out[p] && !sum ? ' <em class="tag out">fora</em>' : ''}${s.knocker === p && !(mob && sum) ? ' <em class="tag knock">bateu</em>' : ''}${sum ? ` <b><span class="cnt" data-to="${sum.to}" data-at="${sum.at}">${now > sum.at + 700 ? sum.to : 0}</span> pts</b>` : ''}${win && !mob ? ' <em class="tag win">menor soma</em>' : ''}</span>`;
+    return `<span class="name ${sum ? 'sum' : ''}">${esc(p === v.me ? 'Você' : v.names[p])}${v.levels?.[p] && p !== v.me && !mob && !sum ? ` <em class="tag lvl">${esc(v.levels[p])}</em>` : ''}${s.out[p] && !sum ? ' <em class="tag out">fora</em>' : ''}${s.knocker === p && !(mob && sum) ? ' <em class="tag knock">bateu</em>' : ''}${sum ? ` <b><span class="cnt" data-to="${sum.to}" data-at="${sum.at}">${now > sum.at + 700 ? sum.to : 0}</span> pts</b>` : ''}${win && !mob ? ' <em class="tag win">menor soma</em>' : ''}</span>${v.bubbles?.[p] ? `<span class="bubble ${below.has(p) ? 'below' : ''}">${esc(v.bubbles[p])}</span>` : ''}`;
   };
+  const below = new Set<number>(); // lugares colados no topo: balão abaixo do nome
   const seatCls = (p: number) => `${s.knocker === p ? 'lockedseat' : ''} ${v.roundWin?.includes(p) ? 'roundwin' : ''} ${s.out[p] && !v.sums?.[p] ? 'outseat' : ''}`;
 
   const turn = v.turn === undefined ? s.turn : v.turn;
@@ -101,6 +105,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       const sw = ow * 2.1 + 10, nearSide = (50 - Math.abs(x - 50)) / 100 * W - sw / 2 < 400;
       y = Math.max(y, (nearSide ? 86 + sh / 2 : 14 + sh / 2) / H * 100);
     }
+    if (mob ? y < 25 : y / 100 * H - sh / 2 < 70) below.add(p);
     h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll && s.knocker !== p && (v.pickWho === undefined || v.pickWho === p) ? 'pick' : ''} ${s.blocked.includes(p) ? 'blocked' : ''} ${seatCls(p)}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
   });
 
@@ -136,6 +141,10 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   }
   h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" disabled>Regras</button><button class="ico" disabled aria-label="Configurações">⚙</button><button class="ico" disabled aria-label="Histórico">☰</button></div>`;
   h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? 'left:10px;bottom:14px' : 'right:2%;bottom:4%'}">Bater</button>`;
+  if (v.phrases) {
+    h += `<button class="reactbtn" data-a="reactmenu" aria-pressed="${!!v.reactOpen}" aria-expanded="${!!v.reactOpen}" style="${mob ? 'left:10px;bottom:66px' : 'right:2%;bottom:calc(4% + 58px)'}">Reagir</button>`;
+    if (v.reactOpen) h += `<div class="reactpal" style="${mob ? 'left:10px;bottom:112px' : 'right:2%;bottom:calc(4% + 106px)'}">${v.phrases.map((t, i) => `<button data-a="react" data-v="${i}">${esc(t)}</button>`).join('')}</div>`;
+  }
   if (s.knocker !== null && (s.phase !== 'roundEnd' && s.phase !== 'matchEnd'))
     h += `<div class="lastround" role="status" style="${mob ? 'right:10px;bottom:18px' : 'left:2%;bottom:4%'}">Última volta · ${esc(s.knocker === v.me ? 'você' : v.names[s.knocker])} bateu</div>`;
   if (v.modal) h += `<div class="modal">${v.modal}</div>`;

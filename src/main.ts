@@ -3,6 +3,7 @@
  * Espiar a fileira de baixo, comprar do monte, trocar ou descartar, os poderes
  * da Dama, do Valete e do Rei, e a janela de corte com entrega e penalidade.
  * Etapa 6: bater, revelação, pontos, eliminação, vencedor, partida normal (50) e rápida (30).
+ * Etapa 7: adversários em três níveis (Aprendiz, Taverneiro, Trapaceiro), de 1 a 5, e reações.
  */
 import './ui/game.css';
 import * as G from './engine/game';
@@ -10,24 +11,31 @@ import { label, points, rankOf, SUITS, RANKS } from './engine/cards';
 import { renderTable, type TableView } from './ui/table';
 import { BACK, face } from './ui/cards';
 import { fly, preload, swapFly } from './ui/fly';
-import { chooseSwap } from './ai/simple';
+import { LEVEL_NAMES, type Level, chooseSwap, wantsKnock, chooseLook, choosePowerSwap, chooseCut, chooseGive, forgetAfterSwap } from './ai/bots';
 
 const app = document.getElementById('app')!;
 app.className = 'game';
 app.innerHTML = '<div id="table" style="position:absolute;inset:0"></div>';
 const table = document.getElementById('table')!;
 
-const ME = 0, PLAYERS = 4;
+const ME = 0;
 const NAMES = ['Você', 'Ana', 'Bruno', 'Caio', 'Duda', 'Edu'];
-const LEVELS = ['', 'Taverneiro', 'Taverneiro', 'Taverneiro', 'Taverneiro', 'Taverneiro'];
+const PHRASES = ['Duvido!', 'Eita!', 'Boa!', 'Hmm...', 'Tô tranquilo', 'Pode vir'];
 const FIG: Record<string, string> = { Q: 'da Dama', J: 'do Valete', K: 'do Rei' };
 const FIGN: Record<string, string> = { Q: 'a Dama', J: 'o Valete', K: 'o Rei' };
 const CUT_MS = 4000; // janela de corte (padrão aprovado; ajustável na Etapa 8)
 const pick1 = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-let LIMIT = 50;
-try { LIMIT = localStorage.getItem('nov_lim') === '30' ? 30 : 50; } catch { /* sem armazenamento */ }
+/** Escolhas da nova partida, guardadas no aparelho. */
+let LIMIT = 50, PLAYERS = 4, LV: Level = 1;
+try {
+  LIMIT = localStorage.getItem('nov_lim') === '30' ? 30 : 50;
+  PLAYERS = Math.max(2, Math.min(6, +(localStorage.getItem('nov_n') || 4)));
+  LV = Math.max(0, Math.min(2, +(localStorage.getItem('nov_lvl') ?? 1))) as Level;
+} catch { /* sem armazenamento */ }
+const store = (k: string, v: number) => { try { localStorage.setItem(k, String(v)); } catch { /* ok */ } };
+const levelOf = (p: number): Level | null => (p === ME ? null : LV);
 let s = G.newGame({ players: PLAYERS, limit: LIMIT });
 /** Estado só da tela: o que está aceso, aberto ou animando. */
 let ui: {
@@ -39,6 +47,8 @@ let ui: {
   step: 'peek', toast: '', busy: false, anim: {}, sel: null, view: null, marks: {}, looked: {}, cutUntil: 0, cutOk: 0, wrong: {},
   revealAt: null, sums: null, roundWin: null, modal: '',
 };
+/** Balões de reação sobre os nomes. */
+let bubbles: Record<number, { t: string; until: number }> = {}, reactOpen = false;
 let cutTimer = 0, botTimers: number[] = [];
 /** Poder em uso por você: resolve quando termina (usado ou recusado). */
 let pwDone: (() => void) | null = null, viewDone: (() => void) | null = null, viewTimer = 0;
@@ -53,7 +63,9 @@ const mob = () => app.clientWidth < 600;
 function draw() {
   const holding = myTurn() && s.phase === 'holding';
   renderTable(table, s, {
-    names: NAMES, levels: LEVELS, me: ME,
+    names: NAMES, levels: NAMES.map((_, p) => (p === ME ? '' : LEVEL_NAMES[LV])), me: ME,
+    bubbles: Object.fromEntries(Object.entries(bubbles).filter(([, b]) => b.until > Date.now()).map(([p, b]) => [p, b.t])),
+    reactOpen, phrases: PHRASES,
     peek: ui.step === 'peeking',
     held: holding ? s.held : null,
     heldArriving: ui.arriving,
@@ -110,24 +122,18 @@ function startTurn() {
   else { say(`Vez de <b>${NAMES[s.turn]}</b>.`); botTurn(s.turn); }
 }
 
-/** Provisório até a Etapa 7: bate quando conhece todas as cartas e a soma é baixa. */
-function botWantsKnock(p: number) {
-  const cs = s.hands[p].filter(Boolean) as NonNullable<G.Slot>[];
-  const all = cs.every(c => c.knownBy.includes(p)), sum = cs.reduce((a, c) => a + points(c.id), 0);
-  return all && (sum <= 7 || (cs.length <= 2 && sum <= 12) || (s.turnsTaken > G.alive(s).length * 5 && sum <= 14));
-}
-
 async function botTurn(p: number) {
   await wait(900);
-  if (G.canKnockNow(s) && botWantsKnock(p)) {
+  if (G.canKnockNow(s) && wantsKnock(s, p, LV)) {
     G.knock(s, p);
     say(`<b>${NAMES[p]}</b> bateu! Última volta.`);
+    setTimeout(() => botSay(otherBot(p), pick1(['Duvido!', 'Será?', 'Tá blefando...'])), 900);
     await wait(1600);
     return startTurn();
   }
   G.draw(s, p);
   if (s.phase !== 'holding') return startTurn(); // monte e descarte esgotados
-  const held = s.held!, slot = chooseSwap(s, p);
+  const held = s.held!, slot = chooseSwap(s, p, LV);
   ui.busy = true;
   if (slot !== null) {
     const old = s.hands[p][slot]!.id;
@@ -226,14 +232,19 @@ async function doCut(who: number, p: number, j: number) {
       say(`<b>${NAMES[who]}</b> cortou${whose} ${card}.`);
       await wait(500);
       await botGive(who);
+      botSay(who, 'Toma!');
       say(`<b>${NAMES[who]}</b> cortou${whose} ${card} e entregou uma carta no lugar.`);
-    } else say(who === ME ? `Corte! Você descartou ${card}.` : `<b>${NAMES[who]}</b> cortou com ${card}.`);
+    } else {
+      say(who === ME ? `Corte! Você descartou ${card}.` : `<b>${NAMES[who]}</b> cortou com ${card}.`);
+      if (who !== ME && Math.random() < 0.5) botSay(who, pick1(['Boa!', 'Essa eu sabia.', 'Corte!']));
+    }
     return openWindow();
   }
   // Errou: a carta aparece para todos, volta virada, e quem errou leva uma de penalidade.
   ui.wrong[k] = Date.now() + 1600;
   setTimeout(() => { if (!ui.busy) draw(); }, 1650);
   say(who === ME ? `Errou! Era ${card}. Você leva uma carta de penalidade.` : `<b>${NAMES[who]}</b> errou o corte com ${card} e levou uma de lembrança.`);
+  setTimeout(() => botSay(otherBot(who), pick1(['Eita!', 'Errou feio!', 'Hahaha', 'Que pena...'])), 500);
   const pen = s.hands[who].length > before ? s.hands[who].length - 1 : -1;
   if (pen >= 0) {
     const pe = slotEl(who, pen) as HTMLElement;
@@ -261,34 +272,21 @@ async function myGive(j: number) {
   openWindow();
 }
 
-/** Adversário entrega a pior carta que conhece; se não conhece nenhuma, uma qualquer. */
+/** Adversário entrega a pior carta que conhece (desconhecida conta como média). */
 async function botGive(p: number) {
-  const known = slots(p).filter(i => s.hands[p][i]!.knownBy.includes(p)).sort((a, b) => points(s.hands[p][b]!.id) - points(s.hands[p][a]!.id));
-  const unknown = slots(p).filter(i => !s.hands[p][i]!.knownBy.includes(p));
-  const j = known.length && points(s.hands[p][known[0]]!.id) >= 6 ? known[0] : unknown.length ? pick1(unknown) : known[0];
   draw();
-  await give(p, j);
+  await give(p, chooseGive(s, p));
 }
 
-/** Adversários (provisório até a Etapa 7): cortam o que lembram, às vezes chutam. */
+/** Cada adversário decide, conforme o nível, se e quando corta nesta janela. */
 function scheduleBots() {
   const t = G.top(s);
   if (!t) return;
   const r = rankOf(t);
   G.alive(s).forEach(p => {
-    if (p === ME || s.blocked.includes(p) || s.knocker === p) return;
-    const mine = slots(p).filter(i => rankOf(s.hands[p][i]!.id) === r && s.hands[p][i]!.knownBy.includes(p));
-    let tgt: [number, number] | null = mine.length && Math.random() < 0.75 ? [p, mine[0]] : null;
-    if (!tgt && slots(p).length && Math.random() < 0.2) {
-      const opts: [number, number][] = [];
-      G.alive(s).forEach(q => { if (q !== p && s.knocker !== q) slots(q).forEach(j => { const c = s.hands[q][j]!; if (rankOf(c.id) === r && c.knownBy.includes(p)) opts.push([q, j]); }); });
-      if (opts.length) tgt = pick1(opts);
-    }
-    if (!tgt && Math.random() < 0.05) {
-      const unk = slots(p).filter(i => !s.hands[p][i]!.knownBy.includes(p));
-      if (unk.length) tgt = [p, pick1(unk)];
-    }
-    if (tgt) botTimers.push(window.setTimeout(() => tryBotCut(p, tgt!, r), 900 + Math.random() * CUT_MS * 0.6));
+    if (p === ME) return;
+    const tgt = chooseCut(s, p, LV);
+    if (tgt) botTimers.push(window.setTimeout(() => tryBotCut(p, tgt, r), 900 + Math.random() * CUT_MS * 0.6));
   });
 }
 
@@ -353,6 +351,7 @@ async function pick(k: string) {
   ui.sel = null; ui.busy = true; say('Trocando as cartas...');
   await swapFly(app, slotEl(a, i) as HTMLElement, slotEl(p, j) as HTMLElement);
   G.powerSwap(s, ME, [a, i], [p, j]);
+  forgetAfterSwap(s, [[a, i], [p, j]], levelOf);
   markSwap(`${a},${i}`, k);
   ui.busy = false;
   endMyPower();
@@ -370,15 +369,8 @@ const slots = (p: number) => s.hands[p].map((c, i) => (c ? i : -1)).filter(i => 
 async function botPower(p: number) {
   const fig = FIGN[s.power!.power], seen: [number, number][] = [];
   say(`<b>${NAMES[p]}</b> usa ${fig}...`);
-  // Olhar: primeiro as próprias cartas que não conhece; depois, as dos outros.
   while (s.phase === 'power' && s.power!.step === 'look') {
-    const own = slots(p).filter(i => !s.hands[p][i]!.knownBy.includes(p));
-    let t: [number, number] | null = own.length ? [p, pick1(own)] : null;
-    if (!t) {
-      const opts: [number, number][] = [];
-      G.alive(s).forEach(q => { if (q !== p && q !== s.knocker) slots(q).forEach(j => { if (!s.hands[q][j]!.knownBy.includes(p)) opts.push([q, j]); }); });
-      if (opts.length) t = pick1(opts);
-    }
+    const t = chooseLook(s, p, LV);
     if (!t) { G.powerSkip(s, p); break; }
     G.powerLook(s, p, t[0], t[1]);
     seen.push(t);
@@ -387,23 +379,39 @@ async function botPower(p: number) {
   }
   const n = seen.length, ownOnly = seen.every(([q]) => q === p);
   let msg = `<b>${NAMES[p]}</b> usou ${fig}: ${n ? `olhou ${n > 1 ? 'duas cartas' : 'uma carta'}${ownOnly ? (n > 1 ? ' próprias' : ' própria') : ''}` : 'não olhou nada'}`;
-  // Trocar: manda a pior carta que conhece para outro jogador.
   if (s.phase === 'power' && s.power!.step === 'swap') {
-    const known = slots(p).filter(i => s.hands[p][i]!.knownBy.includes(p)).sort((a, b) => points(s.hands[p][b]!.id) - points(s.hands[p][a]!.id));
-    const others = G.alive(s).filter(q => q !== p && q !== s.knocker && slots(q).length);
-    if (known.length && points(s.hands[p][known[0]]!.id) >= 8 && others.length && Math.random() < 0.85) {
-      const q = pick1(others), j = pick1(slots(q)), hi = known[0];
-      say(`${msg} e vai trocar uma carta própria com uma ${q === ME ? '<b>sua</b>' : 'de ' + NAMES[q]}!`);
+    const sw = choosePowerSwap(s, p, LV);
+    if (sw) {
+      const { a: [, hi], b: [q, j] } = sw, other = q === ME ? '<b>sua</b>' : 'de ' + NAMES[q];
+      say(`${msg} e vai trocar uma carta própria com uma ${other}!`);
       ui.busy = true;
       await swapFly(app, slotEl(p, hi) as HTMLElement, slotEl(q, j) as HTMLElement);
       G.powerSwap(s, p, [p, hi], [q, j]);
+      forgetAfterSwap(s, [[p, hi], [q, j]], levelOf);
       markSwap(`${p},${hi}`, `${q},${j}`);
       ui.busy = false;
-      msg += ` e trocou uma carta própria com uma ${q === ME ? '<b>sua</b>' : 'de ' + NAMES[q]}`;
+      msg += ` e trocou uma carta própria com uma ${other}`;
+      if (q === ME) setTimeout(() => botSay(p, 'Hehe'), 400);
     } else G.powerSkip(s, p);
   }
   say(msg + '.');
   await wait(1500);
+}
+
+/* ---------- reações ---------- */
+function bubble(p: number, t: string) {
+  bubbles[p] = { t, until: Date.now() + 2600 };
+  if (!ui.busy) draw();
+  setTimeout(() => { if (!ui.busy) draw(); }, 2700);
+}
+const botSay = (p: number | null, t: string) => { if (p !== null && p !== ME && !s.out[p]) bubble(p, t); };
+const otherBot = (x: number) => { const o = G.alive(s).filter(p => p !== ME && p !== x); return o.length ? pick1(o) : null; };
+
+function react(i: number) {
+  reactOpen = false;
+  const t = PHRASES[i];
+  bubble(ME, t);
+  if (t === 'Duvido!' || Math.random() < 0.35) setTimeout(() => botSay(otherBot(-1), pick1(['Pode duvidar!', 'Vai ver só.', 'Hmm...', 'Calma lá'])), 1300);
 }
 
 /* ---------- bater ---------- */
@@ -504,13 +512,23 @@ function again() {
   startRound();
 }
 
-/** Escolha da partida: normal (até 50) ou rápida (até 30). Jogadores e níveis chegam na Etapa 7. */
+/** Nova partida: jogadores à mesa, nível dos adversários e Normal ou Rápida. */
 function setup() {
-  const opt = (v: number, t: string, sub: string) => `<button class="opt ${LIMIT === v ? 'on' : ''}" data-a="lim" data-v="${v}" aria-pressed="${LIMIT === v}"><b>${t}</b><small>${sub}</small></button>`;
-  ui.modal = `<div class="box setup" role="dialog" aria-label="Nova partida"><h2>Nova partida</h2><p class="lbl">Partida</p>
-    <div class="opts two">${opt(50, 'Normal', 'até 50 pontos')}${opt(30, 'Rápida', 'até 30 pontos')}</div>
+  const opt = (k: string, v: number, cur: number, t: string, sub = '') => `<button class="opt ${cur === v ? 'on' : ''}" data-a="set" data-v="${k}:${v}" aria-pressed="${cur === v}"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
+  ui.modal = `<div class="box setup" role="dialog" aria-label="Nova partida"><h2>Nova partida</h2>
+    <p class="lbl">Jogadores à mesa (você + adversários)</p><div class="opts nums">${[2, 3, 4, 5, 6].map(n => opt('n', n, PLAYERS, String(n))).join('')}</div>
+    <p class="lbl">Adversários</p><div class="opts three">${opt('lvl', 0, LV, 'Aprendiz', 'esquece cartas e arrisca pouco')}${opt('lvl', 1, LV, 'Taverneiro', 'lembra e corta com segurança')}${opt('lvl', 2, LV, 'Trapaceiro', 'lembra de tudo e joga contra o líder')}</div>
+    <p class="lbl">Partida</p><div class="opts two">${opt('lim', 50, LIMIT, 'Normal', 'até 50 pontos')}${opt('lim', 30, LIMIT, 'Rápida', 'até 30 pontos')}</div>
     <div class="row" style="margin-top:14px"><button class="btn" data-a="again" style="flex:1">Começar</button></div></div>`;
   draw();
+}
+
+function setOpt(v: string) {
+  const [k, x] = v.split(':'), n = +x;
+  if (k === 'n') { PLAYERS = n; store('nov_n', n); }
+  else if (k === 'lvl') { LV = n as Level; store('nov_lvl', n); }
+  else if (k === 'lim') { LIMIT = n; store('nov_lim', n); }
+  setup();
 }
 
 /* ---------- toques e teclado ---------- */
@@ -527,7 +545,9 @@ table.addEventListener('click', e => {
   else if (a === 'score') showScore();
   else if (a === 'next') nextRound();
   else if (a === 'setup') setup();
-  else if (a === 'lim') { LIMIT = +b.dataset.v!; try { localStorage.setItem('nov_lim', String(LIMIT)); } catch { /* ok */ } setup(); }
+  else if (a === 'set') setOpt(b.dataset.v!);
+  else if (a === 'reactmenu') { reactOpen = !reactOpen; draw(); }
+  else if (a === 'react') react(+b.dataset.v!);
   else if (a === 'pick') {
     const [p, j] = b.dataset.v!.split(',').map(Number);
     if (pwDone) pick(b.dataset.v!);
