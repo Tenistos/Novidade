@@ -69,6 +69,22 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
 .c.looked{animation:lookfx .9s ease}
 @keyframes lookfx{0%,60%{box-shadow:0 0 0 3px var(--info),0 0 18px rgba(143,196,216,.8);transform:translateY(-6px)}100%{transform:none}}
 .pwbox{white-space:normal;max-width:min(92%,460px);text-align:center}
+.ghost{position:absolute;z-index:7;border-radius:7%/5%;overflow:hidden;box-shadow:0 0 0 2px var(--gold),0 14px 30px rgba(0,0,0,.6),0 0 26px rgba(224,172,69,.7);pointer-events:none}
+.ghost img{display:block;width:100%;height:100%}
+.swapline{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;overflow:visible;transition:opacity .6s}
+.swapline line{stroke:var(--gold);stroke-width:3;stroke-dasharray:8 7;animation:dash .6s linear infinite}
+.swapline circle{fill:none;stroke:var(--gold);stroke-width:3}
+.swapline.fade{opacity:0}
+@keyframes dash{to{stroke-dashoffset:-15}}
+.c.marked{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(224,172,69,.6)!important}
+.sbadge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(70%,34px);aspect-ratio:1;border-radius:50%;background:var(--gold);color:#1a120c;font:700 17px/1 "Atkinson Hyperlegible";display:grid;place-items:center;box-shadow:0 0 0 2px #1a120c,0 3px 8px rgba(0,0,0,.5);animation:pop .35s}
+.c.viewing{box-shadow:0 0 0 3px var(--info),0 0 22px rgba(143,196,216,.9)!important;transform:translateY(-6px)}
+.viewov{position:absolute;inset:0;z-index:7;background:rgba(10,6,3,.55);display:grid;place-items:center;animation:pop .25s}
+.viewbox{display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(36,24,15,.94);box-shadow:0 0 0 2px var(--info),0 20px 40px rgba(0,0,0,.6);border-radius:16px;padding:14px 18px 16px}
+.viewtitle{font:400 26px/1 "Jacquard 24";color:var(--info)}
+.viewname{font-weight:700;font-size:15px}
+.viewbar{width:100%;height:4px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.viewbar i{display:block;height:100%;background:var(--info);animation:shrink 4s linear forwards}
 .btn{font:700 14px "Atkinson Hyperlegible";border:0;border-radius:10px;padding:9px 14px;min-height:42px;cursor:pointer;background:var(--acc);color:#1a120c}
 .btn.ghost{background:#3a2617;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .btn:active{transform:translateY(1px)}
@@ -107,7 +123,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
 
 <section class="pad notes"><div class="wrap"><ul>
   <li><b>Poderes</b>Ao descartar Dama, Valete ou Rei na sua vez (comprada ou saída da troca), o poder começa antes do corte. Toque nas cartas para olhar; com Valete e Rei, toque depois em 2 cartas de jogadores diferentes para trocar. Pode recusar.</li>
-  <li><b>Memória</b>Toda carta que você já viu, sua ou dos outros, fica com borda azul, e a borda acompanha a carta quando ela troca de lugar. Trocas feitas por qualquer jogador brilham em dourado.</li>
+  <li><b>Olhar e trocar</b>A carta olhada aparece grande no centro por 4 segundos (ou até tocar em Pronto), e a posição dela brilha em azul. Na troca, as duas cartas voam uma para o lugar da outra, com uma linha dourada ligando as posições; depois as duas ficam marcadas com ⇄ por alguns segundos.</li>
   <li><b>Corte</b>Depois do poder, a janela abre (4 s). Toque numa carta igual ao descarte, sua ou de outro. Um corte certo reabre a janela com o tempo cheio.</li>
 </ul></div></section>
 
@@ -155,13 +171,32 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
       if(r!=='Q'){const hi=slots.filter(i=>h[i].mem&&VAL(rank(h[i].id))>=9).sort((a,b)=>VAL(rank(h[b].id))-VAL(rank(h[a].id)))[0];
         const others=[0,1,2,3].filter(q=>q!==who&&S.hands[q].some(Boolean));
         if(hi!==undefined&&others.length&&Math.random()<.85){const q=others[Math.floor(Math.random()*others.length)];const qs=S.hands[q].map((c,i)=>c?i:-1).filter(i=>i>=0);const j=qs[Math.floor(Math.random()*qs.length)];
-          swapCards(who,hi,q,j);msg+=` e trocou uma carta dele${who===1?'a':''} com uma ${q===0?'<b>sua</b>':'de '+P[q]}`;
-          if(q===0)toast(`${P[who]} trocou uma carta com você!`,2200);}}
+          msg+=` e trocou uma carta dele${who===1?'a':''} com uma ${q===0?'<b>sua</b>':'de '+P[q]}`;log(msg+'.');render();
+          animateSwap(who,hi,q,j,()=>{if(q===0)toast(`${P[who]} trocou uma carta com você!`,2200);setTimeout(openWindow,1200);});return;}}
       log(msg+'.');setTimeout(openWindow,900);render();},800);};
   const swapCards=(a,i,b,j)=>{const A=S.hands[a][i],B=S.hands[b][j];
     const move=c=>({id:c.id,known:c.known,mem:false});
     S.hands[a][i]=move(B,a);S.hands[b][j]=move(A,b);
-    S.anim.swapped=[[a,i],[b,j]];};
+    S.swapN=(S.swapN||0)%9+1;const until=Date.now()+5000;S.marks=S.marks||{};S.marks[a+','+i]={n:S.swapN,until};S.marks[b+','+j]={n:S.swapN,until};
+    S.anim.swapped=[[a,i],[b,j]];setTimeout(()=>S&&render(),5100);};
+  /* troca animada: as duas cartas voam uma para o lugar da outra, com uma linha dourada ligando os lugares */
+  const animateSwap=(a,i,b,j,done)=>{
+    const ea=g.querySelector(`[data-pos="${a},${i}"]`),eb=g.querySelector(`[data-pos="${b},${j}"]`);
+    if(!ea||!eb||matchMedia('(prefers-reduced-motion: reduce)').matches){swapCards(a,i,b,j);render();done&&done();return;}
+    const G=g.getBoundingClientRect(),ra=ea.getBoundingClientRect(),rb=eb.getBoundingClientRect();
+    const mk=(r)=>{const d=document.createElement('div');d.className='ghost';d.style.cssText=`left:${r.left-G.left}px;top:${r.top-G.top}px;width:${r.width}px;height:${r.height}px`;d.innerHTML=`<img alt="" src="${BACKURI}">`;g.appendChild(d);return d;};
+    const ca=[ra.left-G.left+ra.width/2,ra.top-G.top+ra.height/2],cb=[rb.left-G.left+rb.width/2,rb.top-G.top+rb.height/2];
+    const line=document.createElementNS('http://www.w3.org/2000/svg','svg');line.setAttribute('class','swapline');line.innerHTML=`<line x1="${ca[0]}" y1="${ca[1]}" x2="${cb[0]}" y2="${cb[1]}"/><circle cx="${ca[0]}" cy="${ca[1]}" r="8"/><circle cx="${cb[0]}" cy="${cb[1]}" r="8"/>`;g.appendChild(line);
+    ea.style.visibility='hidden';eb.style.visibility='hidden';
+    const ga=mk(ra),gb=mk(rb);
+    const dx=cb[0]-ca[0],dy=cb[1]-ca[1],lift=-Math.min(120,Math.hypot(dx,dy)*.25);
+    const sa=rb.width/ra.width,sb=ra.width/rb.width;
+    const opt={duration:1100,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'};
+    ga.animate([{transform:'none'},{transform:`translate(${dx/2}px,${dy/2+lift}px) scale(${(1+sa)/2*1.35}) rotate(-10deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${sa})`}],opt);
+    const an=gb.animate([{transform:'none'},{transform:`translate(${-dx/2}px,${-dy/2-lift}px) scale(${(1+sb)/2*1.35}) rotate(10deg)`,offset:.5},{transform:`translate(${-dx}px,${-dy}px) scale(${sb})`}],opt);
+    S.animating=true;
+    an.onfinish=()=>{ga.remove();gb.remove();line.classList.add('fade');setTimeout(()=>line.remove(),700);S.animating=false;swapCards(a,i,b,j);render();done&&done();};
+  };
 
   const scheduleBots=()=>{const r=rank(top());
     [1,2,3].forEach(p=>{if(S.blocked.has(p))return;const h=S.hands[p];
@@ -199,16 +234,18 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     drop(){if(S.phase!=='holding')return;const c=S.held;S.held=null;log(`<b>Você</b> descartou ${label(c)}.`);discard(c,0);},
 
     look(v){if(S.phase!=='power'||S.pw.step!=='look'||S.pw.busy)return;const [p,i]=v.split(',').map(Number);const c=S.hands[p][i];if(!c)return;
-      c.show=true;c.known=true;S.pw.busy=true;S.anim.lookme=[p,i];render();
-      setTimeout(()=>{c.show=false;S.pw.busy=false;S.pw.looks--;log(`<b>Você</b> olhou uma carta ${p===0?'sua':'de '+P[p]}.`);
+      c.known=true;S.pw.busy=true;S.view={id:c.id,p,i};render();
+      const fin=()=>{if(!S.view)return;clearTimeout(S.viewT);S.view=null;S.pw.busy=false;S.pw.looks--;log(`<b>Você</b> olhou uma carta ${p===0?'sua':'de '+P[p]}.`);
         if(S.pw.looks>0){render();return;}
-        if(S.pw.swap){S.pw.step='pick';render();}else{S.pw=null;openWindow();}},2200);},
+        if(S.pw.swap){S.pw.step='pick';render();}else{S.pw=null;openWindow();}};
+      S.viewFin=fin;S.viewT=setTimeout(fin,4000);},
+    viewok(){S.viewFin&&S.viewFin();},
     pick(v){if(S.phase!=='power'||S.pw.step!=='pick')return;const [p,i]=v.split(',').map(Number);if(!S.hands[p][i])return;
       const sel=S.pw.sel;if(!sel){S.pw.sel=[p,i];render();return;}
       if(sel[0]===p&&sel[1]===i){S.pw.sel=null;render();return;}
       if(sel[0]===p){toast('A troca é entre cartas de jogadores diferentes.');return;}
-      swapCards(sel[0],sel[1],p,i);log(`<b>Você</b> trocou uma carta ${sel[0]===0?'sua':'de '+P[sel[0]]} com uma ${p===0?'sua':'de '+P[p]}.`);
-      [1,2,3].forEach(q=>{});S.pw=null;openWindow();},
+      log(`<b>Você</b> trocou uma carta ${sel[0]===0?'sua':'de '+P[sel[0]]} com uma ${p===0?'sua':'de '+P[p]}.`);
+      S.pw.sel=null;S.pw.busy=true;render();animateSwap(sel[0],sel[1],p,i,()=>{S.pw=null;setTimeout(openWindow,700);});},
     skip(){if(S.phase!=='power'||S.pw.busy)return;log(`<b>Você</b> ${S.pw.step==='look'?'recusou o poder':'não trocou'}.`);S.pw=null;openWindow();},
     cutme(i){cut(0,0,+i);},
     cutop(v){const [p,i]=v.split(',').map(Number);cut(0,p,i);},
@@ -223,7 +260,9 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
   };
   const g=document.getElementById('game');
   g.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;act[t.dataset.a](t.dataset.v);});
-  const card=(c,w,cls='',attrs='')=>{if(!c)return `<div class="c empty" style="--w:${w}px"></div>`;const f=c.show||c.reveal;return `<div class="c ${f?'face':''} ${cls}" style="--w:${w}px" ${attrs}><img alt="${f?label(c.id):''}" src="${f?faceUri(c.id):BACKURI}"></div>`;};
+  const card=(c,w,cls='',attrs='',pos='')=>{if(!c)return `<div class="c empty" style="--w:${w}px"></div>`;const f=c.show||c.reveal;
+    const m=pos&&S.marks&&S.marks[pos]&&S.marks[pos].until>Date.now()?S.marks[pos]:null;const viewing=S.view&&pos===S.view.p+','+S.view.i;
+    return `<div class="c ${f?'face':''} ${cls} ${m?'marked':''} ${viewing?'viewing':''}" style="--w:${w}px" ${attrs} ${pos?`data-pos="${pos}"`:''}><img alt="${f?label(c.id):''}" src="${f?faceUri(c.id):BACKURI}">${m?`<span class="sbadge">⇄</span>`:''}</div>`;};
   const faceOf=(id,w,cls='')=>`<div class="c face ${cls}" style="--w:${w}px"><img alt="${label(id)}" src="${faceUri(id)}"></div>`;
   const fit=(n,w)=>{const cols=n<=4?2:Math.min(6,Math.ceil(n/2)),rows=Math.ceil(n/cols);return {cols,w:w*Math.min(1,2/rows,3/cols)};};
   const render=()=>{
@@ -234,7 +273,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     let h=`<div class="felt"></div><div class="fire"></div>${mob?'':'<div class="mug" style="left:8%;top:66%"></div><div class="mug" style="left:88%;top:24%"></div>'}`;
     [1,2,3].forEach((p,i)=>{let x,y;if(mob){x=(i+1)/4*100;y=15;}else{const a=(160+220*(i+1)/4)*Math.PI/180;x=50+Math.cos(a)*38;y=44+Math.sin(a)*30;}
       const turn=S.turn===p&&S.phase==='bot',hand=S.hands[p],F=fit(hand.length,ow);
-      const cards=hand.map((c,j)=>{const cls=[S.anim.bot&&S.anim.bot[0]===p&&S.anim.bot[1]===j?'flip':'',S.anim.pen&&S.anim.pen[0]===p&&S.anim.pen[1]===j?'pop':'',c&&c.reveal?'wrong':'',c&&c.known?'known':'',mark(p,j)].join(' ');const a=cutting?'cutop':pw;return card(c,F.w,cls,a&&c?`data-a="${a}" data-v="${p},${j}" role="button" aria-label="Carta de ${P[p]}"`:'');}).join('');
+      const cards=hand.map((c,j)=>{const cls=[S.anim.bot&&S.anim.bot[0]===p&&S.anim.bot[1]===j?'flip':'',S.anim.pen&&S.anim.pen[0]===p&&S.anim.pen[1]===j?'pop':'',c&&c.reveal?'wrong':'',c&&c.known?'known':'',mark(p,j)].join(' ');const a=cutting?'cutop':pw;return card(c,F.w,cls,a&&c?`data-a="${a}" data-v="${p},${j}" role="button" aria-label="Carta de ${P[p]}"`:'',p+','+j);}).join('');
       h+=`<div class="seat ${turn?'turn':''} ${cutting||pw?'pick':''} ${S.blocked.has(p)?'blocked':''}" style="left:${x}%;top:${y}%"><div class="g2" style="--w:${F.w}px;--cols:${F.cols}">${cards}</div><span class="name">${P[p]}</span></div>`;});
     const cy=mob?42:46,t=top();
     const deckReady=S.phase==='mine';
@@ -244,14 +283,14 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     const me=S.hands[0],my=mob?79:80,MF=fit(me.length,mw);
     const pick=S.phase==='holding'||cutting||giving||!!pw;
     const mine=me.map((c,i)=>{const cls=[c&&c.known?'known':'',S.anim.mine===i?'flip':'',S.anim.pen&&S.anim.pen[0]===0&&S.anim.pen[1]===i?'pop':'',c&&c.reveal?'wrong':'',mark(0,i)].join(' ');
-      const a=S.phase==='holding'?'swap':cutting?'cutme':giving?'give':pw;return card(c,MF.w,cls,a&&c?`data-a="${a}" data-v="${pw?'0,'+i:i}" role="button"`:'');}).join('');
+      const a=S.phase==='holding'?'swap':cutting?'cutme':giving?'give':pw;return card(c,MF.w,cls,a&&c?`data-a="${a}" data-v="${pw?'0,'+i:i}" role="button"`:'','0,'+i);}).join('');
     h+=`<div class="seat ${S.turn===0&&['mine','holding'].includes(S.phase)?'turn':''} ${pick?'pick':''} ${S.blocked.has(0)?'blocked':''}" style="left:50%;top:${my}%"><div class="g2" style="--w:${MF.w}px;--cols:${MF.cols}">${mine}</div><span class="name">Você</span></div>`;
     if(S.held){const pos=mob?`right:3%;top:calc(${my}% - ${mw*1.3}px)`:`left:calc(50% + ${MF.w*MF.cols*.55+40}px);top:calc(${my}% - ${mw*.9}px)`;
       h+=`<div class="held" style="${pos}">${faceOf(S.held,mob?mw*.8:mw,S.anim.held?'pop':'')}<button class="btn" data-a="drop">Descartar</button>${mob?'':'<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;}
     if(S.phase==='peek')h+=`<div class="toast" style="top:${tt}">Espie a sua fileira de baixo <button class="btn" data-a="peek" style="margin-left:8px">Espiar</button></div>`;
     if(S.phase==='peeking')h+=`<div class="toast" style="top:${tt}">Memorize! As cartas viram em 3 segundos.</div>`;
     if(giving)h+=`<div class="toast" style="top:${tt}">Acertou! Escolha uma carta sua para entregar a <b>${P[S.give.target]}</b>.</div>`;
-    else if(S.phase==='power'&&S.pw){const f=FIG[S.pw.r],art=S.pw.r==='Q'?'a':'o';const txt=S.pw.busy?'Memorize!':S.pw.step==='look'?`Poder d${art} <b>${f}</b>: toque em ${S.pw.looks>1?'<b>2 cartas</b>, uma de cada vez,':'<b>1 carta</b>'} para olhar (sua ou de outro)`:S.pw.sel?'Agora toque numa carta de <b>outro jogador</b> para trocar':`Poder d${art} <b>${f}</b>: toque em 2 cartas de jogadores diferentes para trocar`;
+    else if(S.phase==='power'&&S.pw){const f=FIG[S.pw.r],art=S.pw.r==='Q'?'a':'o';const txt=S.pw.busy?(S.pw.step==='pick'?'Trocando as cartas...':'Memorize!'):S.pw.step==='look'?`Poder d${art} <b>${f}</b>: toque em ${S.pw.looks>1?'<b>2 cartas</b>, uma de cada vez,':'<b>1 carta</b>'} para olhar (sua ou de outro)`:S.pw.sel?'Agora toque numa carta de <b>outro jogador</b> para trocar':`Poder d${art} <b>${f}</b>: toque em 2 cartas de jogadores diferentes para trocar`;
       h+=`<div class="toast pwbox" style="top:${tt}">${txt}${S.pw.busy?'':` <button class="btn ghost" data-a="skip" style="margin-left:8px">${S.pw.step==='look'?'Não usar':'Não trocar'}</button>`}</div>`;}
     else if(S.toast)h+=`<div class="toast" style="top:${S.phase==='cut'?`calc(${cy}% + ${cw*.7+26}px)`:tt}">${S.toast}</div>`;
     h+=`<div class="topbar" style="${mob?'left:8px;right:8px;top:8px':'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span style="flex:1"></span><button class="ico" data-a="rules">Regras</button><button class="ico" data-a="cfg" aria-label="Configurações">⚙</button><button class="ico" data-a="log" aria-pressed="${S.showLog}" aria-label="Histórico">☰</button></div>`;
@@ -259,6 +298,8 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     if(S.showLog)h+=`<div class="log" style="${mob?'left:10px;top:62px':'left:2%;top:calc(3% + 54px)'}">${S.log.map(t=>`<p>${t}</p>`).join('')||'<p>Nada ainda.</p>'}</div>`;
     if(S.modal==='rules')h+=`<div class="modal"><div class="box"><h2>Regras rápidas</h2><table><tr><td>Ás</td><td>1</td></tr><tr><td>2 a 7</td><td>o valor</td></tr><tr><td>8</td><td>0</td></tr><tr><td>9 e 10</td><td>9 e 10</td></tr><tr><td>Valete · olha 1 e pode trocar 2</td><td>11</td></tr><tr><td>Dama · olha 1</td><td>12</td></tr><tr><td>Rei · olha 2 e pode trocar 2</td><td>13</td></tr></table><p><b>Corte:</b> com a janela aberta, toque numa carta (sua ou de outro) do mesmo valor do descarte. Acertou a sua: ela sai. Acertou a de outro: você entrega uma carta sua no lugar. Errou: a carta é mostrada, volta, e você leva uma de penalidade; só pode tentar de novo na próxima janela.</p><p>Termine a rodada com a menor soma. Acima de 50 pontos acumulados, você sai.</p><button class="btn" data-a="close">Fechar</button></div></div>`;
     if(S.modal==='cfg')h+=`<div class="modal"><div class="box"><h2>Configurações</h2><p>Tempo da janela de corte</p><div class="row">${[2,3,4,5].map(v=>`<button class="ico" data-a="time" data-v="${v}" aria-pressed="${cutTime===v}">${v} s</button>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn ghost" data-a="restart">Recomeçar a rodada</button><button class="btn" data-a="close">Fechar</button></div></div></div>`;
+    if(S.view){const bw=Math.min(H*.5/1.4,W*.34,260);h+=`<div class="viewov"><div class="viewbox"><div class="viewtitle">${S.view.p===0?'Sua carta':'Carta de '+P[S.view.p]}</div>${faceOf(S.view.id,bw,'pop')}<div class="viewname">${label(S.view.id)}</div><button class="btn" data-a="viewok">Pronto</button><span class="viewbar"><i></i></span></div></div>`;}
+    if(S.animating)return;
     g.innerHTML=h;S.anim={};
   };
   new ResizeObserver(()=>S&&render()).observe(g);

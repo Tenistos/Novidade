@@ -113,9 +113,10 @@ _Em andamento._
 **Poderes (implementado no protótipo)**
 - Disparam ao descartar Dama, Valete ou Rei na própria vez (comprada e descartada, ou saída da mão numa troca), antes da janela de corte. Corte não dá poder.
 - Dama: toque em 1 carta (sua ou de outro) para olhar. Valete: olha 1 e depois pode trocar 2. Rei: olha 2 (uma de cada vez) e depois pode trocar 2.
-- Olhar: a carta vira só para você por 2,2 s, com o aviso "Memorize!"; depois fica com borda azul.
+- Olhar: a carta olhada aparece grande no centro da mesa, com o nome dela e de quem é ("Carta de Ana"), por 4 s ou até tocar em Pronto; a posição de origem brilha em azul. Depois fica com borda azul (memória).
 - Trocar: toque numa carta (fica destacada em âmbar) e depois numa carta de outro jogador; trocar duas do mesmo jogador é bloqueado com aviso. Botões "Não usar" e "Não trocar" para recusar.
-- Borda azul de memória vale para cartas de qualquer jogador e acompanha a carta quando ela troca de lugar. Cartas trocadas por qualquer jogador brilham em dourado, para todos verem que posições mudaram.
+- Borda azul de memória vale para cartas de qualquer jogador e acompanha a carta quando ela troca de lugar.
+- Troca (sua ou de adversário): as duas cartas voam, viradas, uma para o lugar da outra, crescendo no meio do caminho, com uma linha dourada tracejada ligando as duas posições. Depois, as duas posições ficam com moldura dourada e um selo ⇄ por 5 s.
 - Adversários usam os poderes: olham cartas próprias desconhecidas e, com Valete ou Rei, trocam uma carta alta que conhecem com uma carta de outro jogador (inclusive a sua, com aviso na tela).
 - Ainda não: bater, pontuação, batida automática de quem fica sem cartas.
 
