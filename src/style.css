@@ -1,0 +1,25 @@
+:root{color-scheme:dark;--bg:#1a120c;--panel:#2e1f14;--line:#4d3522;--ink:#f3e6cc;--mute:#cdb895;--acc:#f0a830;--ok:#7fc47a;--bad:#e0605a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:radial-gradient(ellipse at 50% 0%,#4a2414 0,#1a120c 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+#app{max-width:860px;margin:0 auto;padding:32px max(16px,5vw) 56px}
+.logo{font:400 clamp(56px,12vw,96px)/.9 "Jacquard 24",serif;color:var(--acc);text-shadow:4px 5px 0 #0b0705;margin:0}
+.logo b{font-weight:400;font-size:1.35em}
+.sub{color:var(--mute);margin:6px 0 26px}
+.stage{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#1a120c;background:var(--acc);padding:5px 12px;border-radius:99px}
+h2{font:400 34px/1.1 "Jacquard 24",serif;color:var(--acc);margin:28px 0 8px}
+.summary{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 18px}
+.pill{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:12px;padding:12px 16px}
+.pill b{display:block;font-size:28px;line-height:1}
+.pill.ok b{color:var(--ok)}.pill.bad b{color:var(--bad)}
+.group{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+.group h3{margin:0 0 6px;font-size:15px;color:var(--acc)}
+.group ul{margin:0;padding:0;list-style:none}
+.group li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;padding:4px 0;border-top:1px solid rgba(77,53,34,.6);font-size:15px}
+.group li:first-child{border-top:0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+button{font:700 15px "Atkinson Hyperlegible";border:0;border-radius:10px;padding:11px 16px;background:var(--acc);color:#1a120c;cursor:pointer;min-height:44px}
+.sim{margin-top:10px;color:var(--mute)}
+.sim table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.sim td{padding:6px 4px;border-top:1px solid rgba(77,53,34,.6)}
+.sim td:last-child{text-align:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:14px;margin-top:26px}

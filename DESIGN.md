@@ -179,4 +179,20 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 ## Fase 7 — Plano de construção
 
-_Em andamento: plano proposto, aguardando aprovação._
+**Plano aprovado em 02/12/2026.** Nove etapas, cada uma testável no link e aprovada antes da próxima:
+1. Base do projeto e motor de regras com testes automáticos.
+2. Mesa e cartas (Lareira, linho com pergaminho, treliça), computador e celular.
+3. Turno básico (espiar, comprar, trocar, descartar) com animações.
+4. Poderes (Dama, Valete, Rei).
+5. Corte e penalidades.
+6. Bater, revelação, pontos, eliminação, vencedor, partida normal e rápida.
+7. Adversários (Aprendiz, Taverneiro, Trapaceiro) e reações.
+8. Acabamento: capa, músicas, sons, tutorial, configurações, instalação no celular.
+9. Publicação final.
+
+**Etapa 1 — feita (aguardando o GitHub para publicar)**
+- Projeto em TypeScript + Vite; motor de regras em src/engine/ (cards.ts, game.ts), separado do visual; cada ação valida as regras e devolve o erro em português.
+- 30 testes automáticos cobrindo REGRAS.md §1 a §7 (src/engine/game.test.ts), todos passando.
+- Página da etapa: resultado dos testes por seção e simulador de 300 partidas aleatórias no navegador (0 erros).
+- Publicação automática no GitHub Pages a cada versão (.github/workflows/publicar.yml), rodando os testes antes.
+- Caso-limite novo, não previsto no REGRAS.md: se o monte e o descarte se esgotarem (só acontece com muitas penalidades), a rodada termina e todos revelam; se não houver carta para a penalidade, não há penalidade. Aguardando confirmação do Reynaldo.
