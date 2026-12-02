@@ -265,6 +265,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
   const LVN=['Aprendiz','Taverneiro','Trapaceiro'];
   let CFG={mode:'cpu',n:4,lvl:1,lim:50,names:['Jogador 1','Jogador 2','Jogador 3','Jogador 4','Jogador 5','Jogador 6']};
   try{const v=JSON.parse(localStorage.getItem('nov_cfg')||'null');if(v)Object.assign(CFG,v);}catch(e){}
+  CFG.mode='cpu'; /* modo mesmo aparelho desativado por enquanto */
   const saveCfg=()=>{try{localStorage.setItem('nov_cfg',JSON.stringify(CFG))}catch(e){}};
   let P=[],HUM=[],LV=[],N=4,LIM=50,HOT=false,V=0;
   const applyCfg=()=>{N=Math.max(2,Math.min(6,CFG.n));LIM=CFG.lim;HOT=CFG.mode==='hot';
@@ -739,8 +740,7 @@ header p{margin:6px 0 0;color:var(--mute);max-width:78ch;font-size:15px}
     if(S.modal==='cfg')h+=`<div class="modal"><div class="box"><h2>Configurações</h2><p>Tempo da janela de corte</p><div class="row">${[2,3,4,5].map(v=>`<button class="ico" data-a="time" data-v="${v}" aria-pressed="${cutTime===v}">${v} s</button>`).join('')}</div><p style="margin-top:14px">Som</p><div class="row"><button class="ico" data-a="snd" data-v="on" aria-pressed="${SND.on}">Efeitos ${SND.on?'ligados':'desligados'}</button></div><p style="margin-top:12px">Música</p><div class="row">${Object.entries(BG).map(([k,t])=>`<button class="ico" data-a="bg" data-v="${k}" aria-pressed="${SND.bg===k}">${t}</button>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn ghost" data-a="tutstart">Ver tutorial</button>${S.back==='start'?'':'<button class="btn ghost" data-a="menu">Menu inicial</button>'}<button class="btn" data-a="close">Fechar</button></div></div></div>`;
     if(S.modal==='setup'){const opt=(k,v,t,sub)=>`<button class="opt ${CFG[k]==v?'on':''}" data-a="setv" data-v="${k}:${v}" aria-pressed="${CFG[k]==v}"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</button>`;
       h+=`<div class="modal"><div class="box setup"><h2>Nova partida</h2>
-        <p class="lbl">Modo</p><div class="opts two">${opt('mode','cpu','Contra o computador','você e adversários automáticos')}${opt('mode','hot','Mesmo aparelho','passem o aparelho entre vocês')}</div>
-        <p class="lbl">Jogadores à mesa</p><div class="opts nums">${[2,3,4,5,6].map(n=>opt('n',n,String(n))).join('')}</div>
+                <p class="lbl">Jogadores à mesa (você + adversários)</p><div class="opts nums">${[2,3,4,5,6].map(n=>opt('n',n,String(n))).join('')}</div>
         ${CFG.mode==='cpu'?`<p class="lbl">Adversários</p><div class="opts three">${opt('lvl',0,'Aprendiz','esquece cartas e arrisca pouco')}${opt('lvl',1,'Taverneiro','lembra e corta com segurança')}${opt('lvl',2,'Trapaceiro','lembra de tudo e joga contra o líder')}</div>`
           :`<p class="lbl">Nomes</p><div class="names">${Array.from({length:CFG.n},(_,i)=>`<input data-nm="${i}" id="nm${i}" maxlength="14" value="${(CFG.names[i]||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}" aria-label="Nome do jogador ${i+1}">`).join('')}</div>`}
         <p class="lbl">Partida</p><div class="opts two">${opt('lim',50,'Normal','até 50 pontos')}${opt('lim',30,'Rápida','até 30 pontos')}</div>

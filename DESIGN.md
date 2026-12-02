@@ -155,14 +155,15 @@ _Em andamento._ Protótipo: prototipos/fase4-acoes.html (o mesmo jogo, agora com
   - Aprendiz: lembra só cerca de metade do que viu, corta pouco, às vezes chuta; com Valete/Rei troca quase ao acaso; bate só com soma bem baixa e todas as cartas conhecidas.
   - Taverneiro: lembra da maioria, corta quando tem certeza, às vezes corta carta de outro que conhece; troca suas cartas altas conhecidas; bate com soma até cerca de 7.
   - Trapaceiro: lembra de tudo, acompanha cartas que trocam de lugar, corta cartas dos outros que conhece, usa Dama/Valete/Rei para espiar os outros e empurrar suas cartas altas para quem lidera (ou pegar uma carta baixa conhecida), bate cedo e pode arriscar com cartas desconhecidas.
-- Modos na primeira versão: contra o computador (2 a 6 jogadores à mesa, você + 1 a 5 adversários: Ana, Bruno, Caio, Duda, Edu) e mesmo aparelho (2 a 6 pessoas, com nomes).
+- Modo na primeira versão: só contra o computador (2 a 6 jogadores à mesa, você + 1 a 5 adversários: Ana, Bruno, Caio, Duda, Edu).
+- Mesmo aparelho: retirado por enquanto (decisão de 02/12/2026). O código continua no protótipo, desativado, para voltar no futuro.
 - Online: fica para uma versão futura.
 - Partida normal (até 50) e partida rápida (até 30).
 
 **Implementado no protótipo**
-- Capa → Jogar abre "Nova partida": modo, número de jogadores, nível (no modo computador) ou nomes (no mesmo aparelho), Normal ou Rápida, e Começar. As escolhas ficam salvas no aparelho.
+- Capa → Jogar abre "Nova partida": número de jogadores, nível dos adversários, Normal ou Rápida, e Começar. As escolhas ficam salvas no aparelho.
 - Memória por jogador: cada carta guarda quem já a viu; a borda azul mostra só o que o jogador da vez conhece. Trocas fazem os adversários esquecerem conforme o nível.
-- Mesmo aparelho: tela "Vez de [nome] — passe o aparelho" esconde a mesa entre um jogador e outro, inclusive na hora de espiar; a mesa gira para quem joga ficar embaixo. Na janela de corte aparece "Quem corta?" com o nome de cada pessoa, para quem quiser cortar tocar no próprio nome antes da carta.
+- (Desativado) Mesmo aparelho: tela "Vez de [nome] — passe o aparelho" esconde a mesa entre um jogador e outro, inclusive na hora de espiar; a mesa gira para quem joga ficar embaixo. Na janela de corte aparece "Quem corta?" com o nome de cada pessoa, para quem quiser cortar tocar no próprio nome antes da carta.
 - Adversários mostram o nível ao lado do nome (escondido no celular com 5 ou 6 jogadores).
 - Mesa com 5 e 6 jogadores: arco mais aberto no computador, duas fileiras no celular.
 - Fim da partida: "Jogar de novo" ou "Menu inicial"; topo mostra "até 30" na partida rápida.
