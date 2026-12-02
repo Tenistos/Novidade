@@ -133,7 +133,7 @@ _Em andamento._
 
 **Sons (implementado no protótipo)**
 - Sintetizados no próprio jogo, sem arquivos: compra (folhear), virar carta, descarte com impacto, corte certo (sino curto), corte errado (zumbido grave), poder (arpejo), troca (vento), bater (duas batidas na madeira), revelação (cartas virando em sequência), fim de rodada (fanfarra curta) e eliminação (tom descendente), aviso discreto quando chega a sua vez.
-- Som de fundo: música de alaúde (escolha do Reynaldo), gerada no jogo, em três versões selecionáveis em ⚙: calma (lenta, aberta, notas longas), meio-termo (padrão; melodia modal com bordão) e agitada (dança em compasso ternário, mais rápida, com tambor e chocalho). Também disponíveis: Lareira suave, Chuva na janela, Taverna ao fundo, Silêncio. Entrada e saída suaves; escolha salva no aparelho.
+- Música de fundo: alaúde, com som próximo de um instrumento real (cada nota simula uma corda dedilhada, com ressonância de caixa de madeira, um eco leve de sala, segunda corda levemente desafinada como nos cursos duplos do alaúde e pequenas variações humanas de tempo e força). Três peças em ⚙ → Música: Noite serena (arpejos lentos de acordes), Ao pé do lume (padrão; melodia modal com baixo) e Festa na taverna (dança ternária com pandeiro). Opção Silêncio. Removidos: Lareira, Chuva, Taverna e o bordão sintético.
 - Configurações (⚙): Efeitos ligados/desligados e escolha do som de fundo; a escolha fica salva no aparelho. O som só começa depois do primeiro toque na tela (regra dos navegadores).
 
 **Tutorial: partida guiada (implementado no protótipo)**
