@@ -12,6 +12,7 @@ export interface TableView {
   levels?: string[];    // nível dos adversários (opcional)
   me: number;           // quem está embaixo
   showFaces?: boolean;  // revelar todas as cartas (só para conferir o baralho)
+  bottom?: number;      // espaço livre embaixo (px), por exemplo para uma barra
 }
 
 const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -27,9 +28,9 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   const others: number[] = [];
   for (let k = 1; k < s.players; k++) others.push((v.me + k) % s.players);
   const many = others.length > 3;
-  const ow = mob ? (many ? 26 : 30) : Math.max(30, Math.min(many ? 44 : 52, W * (many ? 0.036 : 0.043), H * 0.075));
-  const mw = mob ? Math.min(70, H * 0.085) : Math.max(58, Math.min(84, W * 0.068, H * 0.11));
-  const cw = mob ? Math.min(60, H * 0.075) : Math.max(62, Math.min(90, W * 0.072, H * 0.115));
+  const ow = mob ? (many ? 26 : 30) : Math.max(36, Math.min(many ? 64 : 74, W * (many ? 0.042 : 0.05), H * (many ? 0.085 : 0.1)));
+  let mw = mob ? Math.min(70, H * 0.085) : Math.max(58, Math.min(84, W * 0.068, H * 0.11));
+  const cw = mob ? Math.min(60, H * 0.075) : Math.max(70, Math.min(116, W * 0.08, H * 0.13));
 
   const hand = (p: number, w: number) => {
     const F = fit(s.hands[p].length, w);
@@ -58,14 +59,16 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     h += `<div class="seat ${s.turn === p ? 'turn' : ''} ${s.out[p] ? 'outseat' : ''}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
   });
 
-  const cy = mob ? (many ? 50 : 42) : (many ? 49 : 46), t = top(s);
+  // O centro fica fixo; em telas baixas sua mão diminui para caber embaixo sem cortar.
+  const cy = mob ? (many ? 50 : 42) : (many ? 49 : 46), floor = H - 14 - (v.bottom ?? 0);
+  if (!mob) mw = Math.max(50, Math.min(mw, (floor - (cy / 100 * H + cw * 0.75 + 34) - 52) / 2.8));
+  const myH = 2 * mw * 1.4 + 52, myY = mob ? H * 0.79 : Math.min(H * 0.8, floor - myH / 2), t = top(s);
   const deckStack = [0, -3, -6].map(o => `<div class="c" style="--w:${cw}px;transform:translate(${o}px,${o}px)"><img alt="" src="${BACK}"></div>`).join('');
   h += `<div class="center" style="--cw:${cw}px;top:${cy}%;left:50%">
     <div class="pile"><div class="stack deck">${deckStack}</div>Monte · ${s.deck.length}</div>
     <div class="pile"><div class="stack">${t ? cardHtml(t, cw, { faceUp: true }) : `<div class="c empty" style="--w:${cw}px"></div>`}</div>Descarte</div></div>`;
 
-  const my = mob ? 79 : 80;
-  h += `<div class="seat ${s.turn === v.me ? 'turn' : ''}" style="left:50%;top:${my}%">${hand(v.me, mw)}${name(v.me)}</div>`;
+  h += `<div class="seat ${s.turn === v.me ? 'turn' : ''}" style="left:50%;top:${myY}px">${hand(v.me, mw)}${name(v.me)}</div>`;
 
   h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" disabled>Regras</button><button class="ico" disabled aria-label="Configurações">⚙</button><button class="ico" disabled aria-label="Histórico">☰</button></div>`;
   h += `<button class="bater" disabled style="${mob ? 'left:10px;bottom:62px' : 'right:2%;bottom:4%'}">Bater</button>`;

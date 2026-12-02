@@ -24,7 +24,7 @@ function deal() {
 }
 
 function draw() {
-  renderTable(table, state, { names: NAMES, levels: LEVELS, me: 0, showFaces: faces });
+  renderTable(table, state, { names: NAMES, levels: LEVELS, me: 0, showFaces: faces, bottom: app.clientWidth < 600 ? 0 : 52 });
   dev.innerHTML = `<b>Etapa 2</b><span class="lg">Jogadores:</span> ${[2, 3, 4, 5, 6].map(n => `<button data-n="${n}" aria-pressed="${n === players}">${n}</button>`).join('')}
     <button data-f aria-pressed="${faces}">${faces ? 'Esconder' : 'Mostrar'}<span class="lg"> cartas</span></button><button data-new>Dar<span class="lg"> de novo</span></button>`;
 }
