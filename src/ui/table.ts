@@ -92,7 +92,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   // Carta comprada: à direita da sua mão (computador) ou acima, à direita (celular).
   if (v.held) {
     const pos = mob ? `right:3%;top:${myY - mw * 2.2}px` : `left:calc(50% + ${handW / 2 + 34}px);top:${myY - mw * 0.95}px`;
-    h += `<div class="held" style="${pos}">${cardHtml(v.held, mob ? mw * 0.8 : mw, { faceUp: true, cls: 'pop' })}<button class="btn" data-a="discard">Descartar</button>${mob ? '' : '<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;
+    h += `<div class="held" style="${pos}">${cardHtml(v.held, mob ? mw * 0.8 : mw, { faceUp: true })}<button class="btn" data-a="discard">Descartar</button>${mob ? '' : '<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;
   }
   // Mensagens: à esquerda da sua mão (computador) ou acima do centro (celular).
   if (v.toast) {

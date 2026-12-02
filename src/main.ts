@@ -5,10 +5,10 @@
  */
 import './ui/game.css';
 import * as G from './engine/game';
-import { label, powerOf } from './engine/cards';
+import { label, powerOf, SUITS, RANKS } from './engine/cards';
 import { renderTable, type TableView } from './ui/table';
 import { BACK, face } from './ui/cards';
-import { fly } from './ui/fly';
+import { fly, preload } from './ui/fly';
 import { chooseSwap } from './ai/simple';
 
 const app = document.getElementById('app')!;
@@ -91,11 +91,9 @@ async function botTurn(p: number) {
     await fly(app, { from: deckEl(), to: slotEl(p, slot), src: BACK });
     await fly(app, { from: slotEl(p, slot), to: discEl(), src: BACK, flipTo: face(old) });
     G.swapHeld(s, p, slot);
-    ui.anim = { disc: true, flip: [p + ',' + slot] };
   } else {
     await fly(app, { from: deckEl(), to: discEl(), src: BACK, flipTo: face(held) });
     G.discardHeld(s, p);
-    ui.anim = { disc: true };
   }
   ui.busy = false;
   await afterDiscard(p);
@@ -108,7 +106,7 @@ async function myDraw() {
   ui.busy = true; ui.toast = '';
   draw();
   const h = el('.held .c') as HTMLElement | null;
-  if (h) { h.style.visibility = 'hidden'; await fly(app, { from: deckEl(), to: h, src: BACK, flipTo: face(s.held!) }); }
+  if (h) { h.style.visibility = 'hidden'; await fly(app, { from: deckEl(), to: h, src: BACK, flipTo: face(s.held!), rotEnd: -6 }); }
   ui.busy = false;
   draw();
 }
@@ -119,20 +117,20 @@ async function myDiscard() {
   ui.busy = true; h.style.visibility = 'hidden';
   await fly(app, { from: h, to: discEl(), src: face(s.held!) });
   G.discardHeld(s, ME);
-  ui.busy = false; ui.anim = { disc: true };
+  ui.busy = false;
   await afterDiscard(ME);
 }
 
 async function mySwap(j: number) {
   if (!myTurn() || s.phase !== 'holding' || ui.busy || !s.hands[ME][j]) return;
   const h = el('.held .c') as HTMLElement, slot = slotEl(ME, j) as HTMLElement, old = s.hands[ME][j]!.id;
-  ui.busy = true; h.style.visibility = 'hidden';
+  ui.busy = true; h.style.visibility = 'hidden'; slot.style.visibility = 'hidden';
   await Promise.all([
     fly(app, { from: h, to: slot, src: face(s.held!), flipTo: BACK }),
     fly(app, { from: slot, to: discEl(), src: BACK, flipTo: face(old) }),
   ]);
   G.swapHeld(s, ME, j);
-  ui.busy = false; ui.anim = { disc: true, flip: [ME + ',' + j] };
+  ui.busy = false;
   await afterDiscard(ME);
 }
 
@@ -172,5 +170,8 @@ table.addEventListener('keydown', e => {
   const t = e.target as HTMLElement;
   if ((e.key === 'Enter' || e.key === ' ') && t.dataset.a && t.tagName !== 'BUTTON') { e.preventDefault(); t.click(); }
 });
+// Deixa todas as faces prontas logo no começo, para nenhum voo esperar imagem.
+const warm = () => preload([BACK, ...SUITS.flatMap(su => RANKS.map(r => face(`${su}${r}`)))]);
+('requestIdleCallback' in window ? requestIdleCallback(() => warm()) : setTimeout(warm, 300));
 new ResizeObserver(() => { if (!ui.busy) draw(); }).observe(app);
 startRound();
