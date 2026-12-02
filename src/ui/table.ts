@@ -1,9 +1,10 @@
 /**
- * Desenho da mesa (Etapa 2): cenário Lareira, adversários em arco (computador)
+ * Desenho da mesa: cenário Lareira, adversários em arco (computador)
  * ou em fileiras (celular), monte e descarte no centro, sua mão embaixo.
  * Só desenha: não altera o estado do jogo.
  */
 import type { GameState } from '../engine/game';
+import type { CardId } from '../engine/cards';
 import { top } from '../engine/game';
 import { BACK, cardHtml } from './cards';
 
@@ -12,6 +13,13 @@ export interface TableView {
   levels?: string[];    // nível dos adversários (opcional)
   me: number;           // quem está embaixo
   showFaces?: boolean;  // revelar todas as cartas (só para conferir o baralho)
+  peek?: boolean;       // sua fileira de baixo aberta (espiada do começo da rodada)
+  held?: CardId | null; // carta que você comprou e está segurando
+  deckReady?: boolean;  // monte aceso: toque para comprar
+  pickMine?: boolean;   // suas cartas tocáveis (para trocar)
+  turn?: number | null; // de quem é a vez (destaque); null = ninguém
+  toast?: string;       // mensagem (HTML confiável, montado pelo jogo)
+  anim?: { disc?: boolean; flip?: string[] }; // efeitos do próximo desenho ('p,j')
 }
 
 const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -38,15 +46,20 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
 
   const hand = (p: number, w: number) => {
     const F = fit(s.hands[p].length, w);
-    const cards = s.hands[p].map((c, j) => cardHtml(c?.id ?? null, F.w, {
-      faceUp: v.showFaces,
-      cls: c && c.knownBy.includes(v.me) && !v.showFaces ? 'known' : '',
-      attrs: `data-pos="${p},${j}"`,
-    })).join('');
+    const cards = s.hands[p].map((c, j) => {
+      const open = v.showFaces || (v.peek && p === v.me && j >= 2);
+      const tap = v.pickMine && p === v.me && c;
+      return cardHtml(c?.id ?? null, F.w, {
+        faceUp: open,
+        cls: [c && c.knownBy.includes(v.me) && !open ? 'known' : '', v.anim?.flip?.includes(p + ',' + j) ? 'flip' : '', open && v.peek ? 'flip' : ''].join(' '),
+        attrs: `data-pos="${p},${j}"${tap ? ` data-a="swap" data-v="${j}" role="button" tabindex="0" aria-label="Trocar pela carta ${j + 1}"` : ''}`,
+      });
+    }).join('');
     return `<div class="g2" style="--w:${F.w}px;--cols:${F.cols}">${cards}</div>`;
   };
   const name = (p: number) => `<span class="name">${esc(p === v.me ? 'Você' : v.names[p])}${v.levels?.[p] && p !== v.me && !mob ? ` <em class="tag lvl">${esc(v.levels[p])}</em>` : ''}${s.out[p] ? ' <em class="tag out">fora</em>' : ''}</span>`;
 
+  const turn = v.turn === undefined ? s.turn : v.turn;
   let h = `<div class="felt"></div><div class="fire"></div>`;
   if (!mob) h += `<div class="mug" style="left:7%;top:58%"></div>` + (s.players > 4 ? '' : `<div class="mug" style="left:88%;top:24%"></div>`);
 
@@ -63,17 +76,29 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       const sw = ow * 2.1 + 10, nearSide = (50 - Math.abs(x - 50)) / 100 * W - sw / 2 < 400;
       y = Math.max(y, (nearSide ? 86 + sh / 2 : 14 + sh / 2) / H * 100);
     }
-    h += `<div class="seat ${s.turn === p ? 'turn' : ''} ${s.out[p] ? 'outseat' : ''}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
+    h += `<div class="seat ${turn === p ? 'turn' : ''} ${s.out[p] ? 'outseat' : ''}" style="left:${x}%;top:${y}%">${hand(p, ow)}${name(p)}</div>`;
   });
 
   const myY = mob ? H * 0.79 : H - 14 - myH / 2, t = top(s);
   const cy = mob ? (many ? 50 : 42) : ((14 + sh) + (H - 14 - myH)) / 2 / H * 100;
   const deckStack = [0, -3, -6].map(o => `<div class="c" style="--w:${cw}px;transform:translate(${o}px,${o}px)"><img alt="" src="${BACK}"></div>`).join('');
   h += `<div class="center" style="--cw:${cw}px;top:${cy}%;left:50%">
-    <div class="pile"><div class="stack deck">${deckStack}</div>Monte · ${s.deck.length}</div>
-    <div class="pile"><div class="stack">${t ? cardHtml(t, cw, { faceUp: true }) : `<div class="c empty" style="--w:${cw}px"></div>`}</div>Descarte</div></div>`;
+    <div class="pile"><div class="stack deck ${v.deckReady ? 'ready' : ''}" ${v.deckReady ? 'data-a="draw" role="button" tabindex="0" aria-label="Comprar do monte"' : ''}>${deckStack}</div>Monte · ${s.deck.length}</div>
+    <div class="pile"><div class="stack disc">${t ? cardHtml(t, cw, { faceUp: true, cls: v.anim?.disc ? 'slam' : '' }) : `<div class="c empty" style="--w:${cw}px"></div>`}</div>Descarte</div></div>`;
 
-  h += `<div class="seat ${s.turn === v.me ? 'turn' : ''}" style="left:50%;top:${myY}px">${hand(v.me, mw)}${name(v.me)}</div>`;
+  const MF = fit(s.hands[v.me].length, mw), handW = MF.w * MF.cols * 1.1 + 10;
+  h += `<div class="seat me ${turn === v.me ? 'turn' : ''} ${v.pickMine ? 'pick' : ''}" style="left:50%;top:${myY}px">${hand(v.me, mw)}${name(v.me)}</div>`;
+
+  // Carta comprada: à direita da sua mão (computador) ou acima, à direita (celular).
+  if (v.held) {
+    const pos = mob ? `right:3%;top:${myY - mw * 2.2}px` : `left:calc(50% + ${handW / 2 + 34}px);top:${myY - mw * 0.95}px`;
+    h += `<div class="held" style="${pos}">${cardHtml(v.held, mob ? mw * 0.8 : mw, { faceUp: true, cls: 'pop' })}<button class="btn" data-a="discard">Descartar</button>${mob ? '' : '<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;
+  }
+  // Mensagens: à esquerda da sua mão (computador) ou acima do centro (celular).
+  if (v.toast) {
+    const pos = mob ? `top:calc(${cy}% - ${cw * 0.7 + 58}px)` : `left:auto;right:calc(50% + ${handW / 2 + 30}px);transform:translateY(-50%);top:${myY}px;white-space:normal;max-width:${Math.max(200, W / 2 - handW / 2 - 60)}px`;
+    h += `<div class="toast" role="status" style="${pos}">${v.toast}</div>`;
+  }
 
   h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" disabled>Regras</button><button class="ico" disabled aria-label="Configurações">⚙</button><button class="ico" disabled aria-label="Histórico">☰</button></div>`;
   h += `<button class="bater" disabled style="${mob ? 'left:10px;bottom:62px' : 'right:2%;bottom:4%'}">Bater</button>`;
