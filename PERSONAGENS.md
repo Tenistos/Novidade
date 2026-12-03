@@ -134,3 +134,21 @@ Os personagens são **janelas de vitral**: vidro colorido com chumbo, arco de ja
 
 ### Para depois
 Expressão pela cor da luz, movimento leve no fundo e nível do adversário pela moldura ficam para mais tarde.
+
+## 9. Peças e encaixes (protótipo: prototipos/fase9-montador.html, 03/12/2026)
+
+Cada personagem é montado só com peças; os 15 prontos (5 adversários e 10 da Oficina) saem do mesmo conjunto.
+
+- **Rosto (10 formatos):** oval, coração, quadrado, triângulo, redondo, comprido, pera, losango, largo, anguloso. Cada formato guarda suas medidas: altura e distância dos olhos, tamanho dos olhos, boca, queixo, largura da testa e posição das orelhas.
+- **Pele (6):** clara, pêssego, areia, mel, canela, café.
+- **Olhos (6), sobrancelhas (5), nariz (5), boca (5):** posicionados pelas medidas de cada rosto.
+- **Cabelo (8):** careca, curto, cachos do lado, tranças, longo, coque, cacheado, espetado; 8 cores. A franja é cortada no contorno do rosto e a parte de trás acompanha a largura da cabeça.
+- **Barba (5) e bigode (4):** a barba é cortada no contorno do rosto e, quando cheia ou longa, continua abaixo do queixo; o bigodão sobe para deixar a boca à mostra.
+- **Na cabeça (10):** nada, lenço, lenço de moedas, chapéu com pena, chapéu de feltro, chapéu de bruxa, capuz, elmo, coroa, tiara. Lenços, capuz e elmo são feitos a partir do contorno do rosto (sempre justos); coroa, tiara e copas dos chapéus acompanham a largura da testa. Capuz e elmo escondem cabelo e orelhas; debaixo de chapéu, coque e cabelo espetado ficam presos.
+- **No rosto (vários ao mesmo tempo):** bochechas, sardas, cicatriz, tapa-olho, óculos, lenço no rosto. **Brincos (4):** nenhum, argolas, luas, pérolas.
+- **Roupa (12) e cor da roupa; objeto (10):** caneca, cachimbo (segue a boca), alaúde, bola de cristal, martelo, falcão, frasco, adaga, corvo.
+- **Janela:** fundo (losangos, raios, céu da noite) e cor; moldura (ouro, prata, ferro, ouro real); arco (gótico, pleno, trilobado); chumbo (preto, prata, ouro).
+- **Cores de vidro:** 10 comuns e 4 raras (rubi, cobalto, ouro, verde-garrafa).
+- **Expressões automáticas:** neutro, feliz, surpreso, confiante (olhos, sobrancelhas e boca).
+- Cada peça mostra de onde vem (★ nome do personagem ou "conquista").
+- **Conferência de encaixes:** combinações sorteadas com os 10 rostos para conferir que toda peça encaixa em todo rosto.
