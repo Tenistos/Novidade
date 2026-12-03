@@ -241,3 +241,21 @@ html,body{height:100%;overflow:hidden}
 .dsq{font-size:26px;letter-spacing:4px;margin:4px 0 10px!important}
 /* Capa no celular deitado: sem o leque, para o logo e os botões caberem. */
 @media (max-height:520px) and (min-width:600px){.cover .cvfan{display:none}.cover{gap:12px;padding-top:8px}.cover .cvlogo{margin-top:auto}}
+
+/* ---------- Botões: placa entalhada com linha fina (escolhida em 03/12/2026) ----------
+   Cantos chanfrados e moldura de ouro de 1px. Duas camadas: ::before = moldura, ::after = miolo. */
+.cvb,.btn,.ico,.bater,.reactbtn,.reactpal button,.opt{--c:9px;--edge:linear-gradient(#ffd77a,#9a6416);--fill:linear-gradient(#3e2617,#22140b);isolation:isolate;background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.cvb,.btn,.ico,.reactpal button,.opt{position:relative}
+.ico,.reactpal button,.btn.sm{--c:7px}
+:is(.cvb,.btn,.ico,.bater,.reactbtn,.reactpal button,.opt)::before,:is(.cvb,.btn,.ico,.bater,.reactbtn,.reactpal button,.opt)::after{content:"";position:absolute;pointer-events:none}
+:is(.cvb,.btn,.ico,.bater,.reactbtn,.reactpal button,.opt)::before{inset:0;z-index:-2;background:var(--edge);clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+:is(.cvb,.btn,.ico,.bater,.reactbtn,.reactpal button,.opt)::after{--k:calc(var(--c) - .42px);inset:1px;z-index:-1;background:var(--fill);clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k))}
+/* dourados: Jogar, Descartar e botões principais, escolhas ligadas */
+.cvb.main,.btn:not(.ghost),.ico[aria-pressed=true],.opt.on,.reactbtn[aria-pressed=true],.reactpal button:hover{--edge:#6b420f;--fill:linear-gradient(#ffd77a,#e0ac45 55%,#b98226);color:#1a120c}
+.opt.on b{color:#1a120c}.opt.on small{color:#4a3018}
+/* Bater: vinho; quando pode bater, pulsa com brilho vermelho */
+.bater{--fill:linear-gradient(#86271f,#5a1713);--edge:linear-gradient(#f0b49a,#8a2a24)}
+.bater.on{animation:baterglow 1.6s ease-in-out infinite}
+@keyframes baterglow{50%{filter:drop-shadow(0 0 10px rgba(200,50,42,.85)) drop-shadow(0 3px 5px rgba(0,0,0,.45))}}
+.cvb:hover,.btn:hover,.ico:hover,.reactbtn:hover,.opt:hover{filter:drop-shadow(0 5px 9px rgba(0,0,0,.5)) brightness(1.1)}
+.cvb.daily{--fill:rgba(26,15,8,.85)}
