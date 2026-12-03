@@ -1,6 +1,6 @@
 # Personagens do Novidade
 
-> Lista aprovada em 03/12/2026 (personagens e preços "por enquanto"). Nome da moeda provisório: moedas de ouro. Decidido: loja com **moedas ganhas jogando** (dinheiro de verdade fica para quando houver servidor e login), **personagens antes da publicação**, e **primeiro a lista** de peças e personagens, **depois a arte**.
+> Lista aprovada em 03/12/2026 (personagens e preços "por enquanto"). Moeda: **cacos** (decidido em 03/12/2026). Decidido: loja com **moedas ganhas jogando** (dinheiro de verdade fica para quando houver servidor e login), **personagens antes da publicação**, e **primeiro a lista** de peças e personagens, **depois a arte**.
 
 ## 1. Onde os personagens aparecem
 
@@ -50,7 +50,7 @@ Eles são os rostos de Ana, Bruno, Caio, Duda e Edu na mesa. As peças deles já
 | **Duda** | Cabelo cacheado, brincos de argola, xale colorido |
 | **Edu** | Bigode, chapéu de feltro, avental de taverneiro |
 
-### À venda na loja (com moedas de ouro)
+### À venda na Oficina do Vidraceiro (com cacos)
 
 A loja vende **só personagens prontos** (decidido em 03/12/2026). Peças avulsas não são vendidas; peças extras vêm apenas das conquistas.
 
@@ -69,7 +69,7 @@ A loja vende **só personagens prontos** (decidido em 03/12/2026). Peças avulsa
 
 Os preços são um ponto de partida e podem ser calibrados nos testes.
 
-## 4. Moedas de ouro: como ganhar
+## 4. Cacos (a moeda): como ganhar
 
 Calibradas para **cerca de 20 partidas por personagem** (decisão de 03/12/2026).
 
@@ -106,3 +106,31 @@ No próprio aparelho, como as estatísticas. **Aviso:** sem login, trocar de cel
 ## 7. Próximo passo
 
 Aprovada a lista, montar o **protótipo de estilos dos retratos**: o mesmo personagem desenhado em 3 ou 4 estilos, para escolher a arte antes de desenhar todas as peças.
+
+
+## 8. Estilo: vitral (decidido em 03/12/2026)
+
+Os personagens são **janelas de vitral**: vidro colorido com chumbo, arco de janela e placa de vidro com o nome. Traço a definir: de frente, simples, mais cartunesco ou de HQ, com formatos de rosto diferentes para cada personagem (não todos redondos) e linhas mais marcadas.
+
+### Efeitos na mesa (todos bem de leve)
+- **Acende na sua vez:** a janela de quem joga se ilumina, como luz passando por trás; as outras ficam mais apagadas. Substitui o contorno amarelo de hoje.
+- **Brilho no corte certo:** um reflexo de luz corre pelo vidro, com um "tim" de cristal.
+- **Rachadura no erro de corte:** cada erro acrescenta uma rachadura fina, até no máximo dez; só some na próxima partida.
+- **Vitória:** a janela do vencedor brilha dourada, com raios de sol atravessando.
+- **Eliminação:** o vitral se quebra, os cacos caem e o lugar fica com a janela vazia e escura.
+
+### Personalização
+- **Colorir cada vidro:** no montador, escolher a cor de cada pedaço (chapéu, roupa, capa, fundo). Paletas de vidro comuns (grátis) e raras (rubi, cobalto, âmbar, verde-garrafa), que vêm com personagens e conquistas.
+- **Molduras colecionáveis:** arco gótico, arco pleno, arco trilobado, janela dupla e rosácea (prêmio especial).
+- **Fundos colecionáveis:** losangos, céu da noite, raios com auréola, folhagem, brasão da casa, ondas do mar.
+- **Chumbo de metal precioso:** preto (normal), prata e ouro (prêmios de conquista).
+
+### O mundo do jogo em vitral
+- **Oficina do Vidraceiro** no lugar de "loja": compram-se "janelas" (personagens prontos) e recebem-se os vidros delas.
+- **Cacos** como moeda ("custa 600 cacos").
+- **Conquistas como medalhões de vidro** no perfil.
+- **Perfil:** o seu vitral grande, como a janela principal de uma capela, com os medalhões em volta.
+- **Capa:** o leque de cartas diante de uma grande janela de vitral com o 8 de copas em vidro, a luz atravessando devagar.
+
+### Para depois
+Expressão pela cor da luz, movimento leve no fundo e nível do adversário pela moldura ficam para mais tarde.
