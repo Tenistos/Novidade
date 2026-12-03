@@ -242,3 +242,4 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
   Novidade · Desafio #1 / 🥇 3 pontos · 1º de 4 / 🟨🟩⬛🟩 · ✅ bati certo · ✂️ 1 / link do jogo.
 - Depois de jogado, o botão da capa mostra ✓ e abre o resultado do dia. O desafio não entra nas estatísticas da partida normal.
 - Capa com o celular deitado: o leque de cartas some para o logo e os botões caberem.
+- **Desligado por enquanto (03/12/2026):** o botão do desafio do dia saiu da capa. O código continua no jogo, desligado (`DAILY_ON` em src/main.ts), para voltar no futuro.

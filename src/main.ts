@@ -66,6 +66,8 @@ const levelOf = (p: number): Level | null => (p === ME ? null : LV);
 const savedLV = (): Level => { try { return Math.max(0, Math.min(2, +(localStorage.getItem('nov_lvl') ?? 1))) as Level; } catch { return 1; } };
 
 /* ---------- desafio do dia: mesmas cartas para todos, uma rodada, uma tentativa ---------- */
+/** Desligado por enquanto (decisão de 03/12/2026): o código fica pronto para voltar. */
+const DAILY_ON = false;
 /** Sorteio repetível a partir de um número (mesmo dia = mesmos sorteios). */
 function seeded(seed: number) {
   let a = seed >>> 0;
@@ -718,7 +720,7 @@ function coverHtml() {
     <div class="cvrule" aria-hidden="true"><i></i><span><b>♥</b><b class="blk">♠</b><b>♦</b></span><i></i></div>
     <div class="cvfan" style="--cw:${cw}px" aria-hidden="true">${[-2, -1, 0, 1, 2].map(k => `<div class="cvcard" style="--k:${k}">${card(k)}</div>`).join('')}</div>
     <div class="cvbtns">${loadSave() ? '<button class="cvb main" data-a="resume">Continuar</button><div class="cvrow"><button class="cvb" data-a="setup">Nova partida</button><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div>' : '<button class="cvb main" data-a="setup">Jogar</button><div class="cvrow"><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div>'}</div>
-    ${(() => { const r = loadDaily(), n = dayNumber(today()); return `<button class="cvb daily" data-a="daily">${r?.done ? `Desafio do dia #${n} ✓` : `Desafio do dia #${n}`}</button>`; })()}
+    ${DAILY_ON ? (() => { const r = loadDaily(), n = dayNumber(today()); return `<button class="cvb daily" data-a="daily">${r?.done ? `Desafio do dia #${n} ✓` : `Desafio do dia #${n}`}</button>`; })() : ''}
     <div class="cvfoot">2 a 6 jogadores</div></div>`;
 }
 
@@ -953,7 +955,7 @@ function act(a: string, v: string | undefined, b: HTMLElement) {
   else if (a === 'pace') { FAST = v === '1'; store('nov_fast', FAST ? 1 : 0); openModal('cfg'); }
   else if (a === 'vib') { VIB = !VIB; store('nov_vib', VIB ? 1 : 0); buzz(40); openModal('cfg'); }
   else if (a === 'resume') resume();
-  else if (a === 'daily') startDaily();
+  else if (a === 'daily' && DAILY_ON) startDaily();
   else if (a === 'share') shareDaily();
   else if (a === 'tutnext') { /* o passo do tutorial segue sozinho */ }
   else if (a === 'tutskip') menu();
