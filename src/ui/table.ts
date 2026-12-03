@@ -35,11 +35,16 @@ export interface TableView {
   roundWin?: number[] | null; // menor soma da rodada (brilho dourado)
   bater?: boolean;      // botão Bater aceso (pode bater agora)
   modal?: string;       // janela por cima da mesa (HTML montado pelo jogo)
+  raw?: string;         // tela inteira por cima de tudo (a capa)
   bubbles?: Record<number, string>; // reações em balão sobre o nome
   reactOpen?: boolean;  // paleta de reações aberta
   phrases?: string[];   // frases da paleta
+  log?: string[] | null; // histórico aberto (mais recente primeiro)
+  tut?: { text: string; next?: boolean; done?: boolean } | null; // caixa do tutorial
 }
 
+/** Mensagem e caixa do tutorial só "saltam" quando o texto muda, não a cada redesenho. */
+let lastToast = '', lastTut = '';
 const esc = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /** Mãos que crescem com penalidades viram mais colunas, com cartas menores. */
@@ -132,14 +137,15 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   // Mensagens: à esquerda da sua mão (computador) ou acima do centro (celular).
   if (v.toast) {
     const pos = mob ? `left:10px;right:10px;transform:none;white-space:normal;text-align:center;top:auto;bottom:calc(${100 - cy}% + ${cw * 0.7 + 26}px)` : `left:auto;right:calc(50% + ${handW / 2 + 30}px);transform:translateY(-50%);top:${myY}px;white-space:normal;max-width:${Math.max(200, W / 2 - handW / 2 - 60)}px`;
-    h += `<div class="toast" role="status" style="${pos}">${v.toast}</div>`;
+    h += `<div class="toast ${v.toast !== lastToast ? 'fresh' : ''}" role="status" style="${pos}">${v.toast}</div>`;
   }
 
   if (v.view) {
     const bw = Math.min(H * 0.5 / 1.4, W * 0.34, 260);
     h += `<div class="viewov"><div class="viewbox" role="dialog" aria-label="${esc(v.view.title)}"><div class="viewtitle">${esc(v.view.title)}</div>${cardHtml(v.view.id, bw, { faceUp: true, cls: 'pop' })}<div class="viewname">${label(v.view.id)}</div><button class="btn" data-a="viewok">Pronto</button><span class="viewbar"><i></i></span></div></div>`;
   }
-  h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" disabled>Regras</button><button class="ico" disabled aria-label="Configurações">⚙</button><button class="ico" disabled aria-label="Histórico">☰</button></div>`;
+  h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" data-a="rules">Regras</button><button class="ico" data-a="cfg" aria-label="Configurações">⚙</button><button class="ico" data-a="log" aria-pressed="${!!v.log}" aria-label="Histórico">☰</button></div>`;
+  if (v.log) h += `<div class="log" role="log" style="${mob ? 'left:10px;right:10px;top:62px' : 'left:2%;top:calc(3% + 54px)'}">${v.log.map(t => `<p>${t}</p>`).join('') || '<p>Nada ainda.</p>'}</div>`;
   h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? 'left:10px;bottom:14px' : 'right:2%;bottom:4%'}">Bater</button>`;
   if (v.phrases) {
     h += `<button class="reactbtn" data-a="reactmenu" aria-pressed="${!!v.reactOpen}" aria-expanded="${!!v.reactOpen}" style="${mob ? 'left:10px;bottom:66px' : 'right:2%;bottom:calc(4% + 58px)'}">Reagir</button>`;
@@ -147,6 +153,9 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   }
   if (s.knocker !== null && (s.phase !== 'roundEnd' && s.phase !== 'matchEnd'))
     h += `<div class="lastround" role="status" style="${mob ? 'right:10px;bottom:18px' : 'left:2%;bottom:4%'}">Última volta · ${esc(s.knocker === v.me ? 'você' : v.names[s.knocker])} bateu</div>`;
+  if (v.tut) h += `<div class="tutbox ${v.tut.text !== lastTut ? 'fresh' : ''}" role="status" style="${mob ? 'left:8px;right:8px;bottom:8px' : 'right:2%;bottom:calc(4% + 116px);width:min(340px,27%)'}"><div class="tuthead">Tutorial</div><div class="tuttext">${v.tut.text}</div><div class="row">${v.tut.next ? '<button class="btn" data-a="tutnext">Próximo</button>' : ''}${v.tut.done ? '<button class="btn" data-a="setup">Jogar uma partida</button>' : ''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;
   if (v.modal) h += `<div class="modal">${v.modal}</div>`;
+  if (v.raw) h += v.raw;
+  lastToast = v.toast ?? ''; lastTut = v.tut?.text ?? '';
   root.innerHTML = h;
 }

@@ -107,7 +107,8 @@ body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,
 .reactpal{position:absolute;z-index:6;display:flex;flex-direction:column;gap:6px;background:rgba(20,12,6,.94);padding:8px;border-radius:12px;box-shadow:0 0 0 1px var(--line),0 10px 24px rgba(0,0,0,.5)}
 .reactpal button{font:700 13px "Atkinson Hyperlegible";border:0;border-radius:8px;padding:8px 12px;background:#3a2617;color:var(--ink);cursor:pointer;text-align:left}
 .reactpal button:hover{background:var(--acc);color:#1a120c}
-.tutbox{position:absolute;z-index:7;background:rgba(36,24,15,.96);box-shadow:0 0 0 2px var(--acc),0 18px 40px rgba(0,0,0,.6);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.45;animation:pop .3s}
+.tutbox{position:absolute;z-index:10;background:rgba(36,24,15,.96);box-shadow:0 0 0 2px var(--acc),0 18px 40px rgba(0,0,0,.6);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.45}
+.tutbox.fresh,.toast.fresh{animation:pop .3s}
 .tuthead{font:400 22px/1 "Jacquard 24";color:var(--acc);margin-bottom:6px}
 .tuttext b{color:var(--acc)}
 .tutbox .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -143,6 +144,7 @@ body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,
 .cvb.main:hover{box-shadow:inset 0 0 0 1.5px #fff0c0,inset 0 -4px 0 rgba(120,70,10,.45),0 10px 22px rgba(0,0,0,.55),0 0 34px rgba(240,168,48,.55)}
 .cvfoot{font:400 13px "Atkinson Hyperlegible";letter-spacing:.04em;margin-bottom:clamp(18px,6vh,64px)}
 .cover .cvlogo{margin-top:auto}
+h1.cvlogo{margin-bottom:0;font-weight:400;font-size:inherit}
 .cover{padding-top:clamp(16px,5vh,48px)}
 .cover .cvfan{margin-bottom:clamp(10px,3vh,30px)}
 @media(prefers-reduced-motion:reduce){.embers,.cvfan,.cvlight,.cvshine::after{animation:none!important}}
@@ -205,7 +207,7 @@ body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,
 .ico{min-width:38px;height:38px;border:0;border-radius:8px;background:#3a2617;color:var(--ink);font:700 14px "Atkinson Hyperlegible";cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);padding:0 10px}
 .ico[aria-pressed=true]{background:var(--acc);color:#1a120c}
 .bater{position:absolute;z-index:5;font:400 22px/1 "Jacquard 24";border:0;border-radius:10px;padding:10px 16px;background:var(--back);color:var(--ink);box-shadow:inset 0 0 0 2px #8a2a24,3px 3px 0 rgba(0,0,0,.4);opacity:.55;cursor:not-allowed}
-.toast{position:absolute;left:50%;transform:translateX(-50%);z-index:6;background:rgba(20,12,6,.92);box-shadow:0 0 0 1px var(--gold);border-radius:10px;padding:8px 14px;font-size:14px;white-space:nowrap;animation:pop .3s}
+.toast{position:absolute;left:50%;transform:translateX(-50%);z-index:6;background:rgba(20,12,6,.92);box-shadow:0 0 0 1px var(--gold);border-radius:10px;padding:8px 14px;font-size:14px;white-space:nowrap}
 .toast b{color:var(--acc)}
 .log{position:absolute;z-index:6;font-size:12.5px;color:var(--mute);background:rgba(20,12,6,.92);border-radius:10px;padding:8px 12px;box-shadow:0 0 0 1px var(--line);width:min(280px,calc(100% - 20px));max-height:45%;overflow:auto}
 .log p{margin:0 0 4px}.log b{color:var(--ink)}

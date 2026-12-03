@@ -1,9 +1,11 @@
 /**
- * Etapas 3 a 5: turno jogável contra 3 adversários provisórios.
+ * O jogo: liga o motor de regras (engine), os adversários (ai) e o desenho da mesa (ui).
+ * Etapas 3 a 5: turno, poderes, corte e penalidades.
  * Espiar a fileira de baixo, comprar do monte, trocar ou descartar, os poderes
  * da Dama, do Valete e do Rei, e a janela de corte com entrega e penalidade.
  * Etapa 6: bater, revelação, pontos, eliminação, vencedor, partida normal (50) e rápida (30).
  * Etapa 7: adversários em três níveis (Aprendiz, Taverneiro, Trapaceiro), de 1 a 5, e reações.
+ * Etapa 8: capa, sons e música, tutorial, Regras, configurações e histórico.
  */
 import './ui/game.css';
 import * as G from './engine/game';
@@ -11,6 +13,7 @@ import { label, points, rankOf, SUITS, RANKS } from './engine/cards';
 import { renderTable, type TableView } from './ui/table';
 import { BACK, face } from './ui/cards';
 import { fly, preload, swapFly } from './ui/fly';
+import { sfx, SND, saveSnd, ambient, unlockOnFirstTouch, SONG_NAMES, type Song } from './ui/sound';
 import { LEVEL_NAMES, type Level, chooseSwap, wantsKnock, chooseLook, choosePowerSwap, chooseCut, chooseGive, forgetAfterSwap } from './ai/bots';
 
 const app = document.getElementById('app')!;
@@ -23,13 +26,20 @@ const NAMES = ['Você', 'Ana', 'Bruno', 'Caio', 'Duda', 'Edu'];
 const PHRASES = ['Duvido!', 'Eita!', 'Boa!', 'Hmm...', 'Tô tranquilo', 'Pode vir'];
 const FIG: Record<string, string> = { Q: 'da Dama', J: 'do Valete', K: 'do Rei' };
 const FIGN: Record<string, string> = { Q: 'a Dama', J: 'o Valete', K: 'o Rei' };
-const CUT_MS = 4000; // janela de corte (padrão aprovado; ajustável na Etapa 8)
 const pick1 = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+/** Trocar de partida (menu, tutorial, jogar de novo) encerra tudo o que estava em andamento:
+ *  esperas e animações da partida anterior viram "partida encerrada" e param ali. */
+const STALE = Symbol('partida encerrada');
+let gen = 0;
+const guard = <T,>(p: Promise<T>): Promise<T> => { const g = gen; return p.then(v => { if (g !== gen) throw STALE; return v; }); };
+const wait = (ms: number) => guard(new Promise<void>(r => setTimeout(r, ms)));
+window.addEventListener('unhandledrejection', e => { if (e.reason === STALE) e.preventDefault(); });
 
 /** Escolhas da nova partida, guardadas no aparelho. */
-let LIMIT = 50, PLAYERS = 4, LV: Level = 1;
+let LIMIT = 50, PLAYERS = 4, LV: Level = 1, CUT_MS = 4000;
 try {
+  CUT_MS = [2, 3, 4, 5].includes(+(localStorage.getItem('nov_cut') || 4)) ? +(localStorage.getItem('nov_cut') || 4) * 1000 : 4000;
   LIMIT = localStorage.getItem('nov_lim') === '30' ? 30 : 50;
   PLAYERS = Math.max(2, Math.min(6, +(localStorage.getItem('nov_n') || 4)));
   LV = Math.max(0, Math.min(2, +(localStorage.getItem('nov_lvl') ?? 1))) as Level;
@@ -38,15 +48,18 @@ const store = (k: string, v: number) => { try { localStorage.setItem(k, String(v
 const levelOf = (p: number): Level | null => (p === ME ? null : LV);
 let s = G.newGame({ players: PLAYERS, limit: LIMIT });
 /** Estado só da tela: o que está aceso, aberto ou animando. */
-let ui: {
-  step: 'peek' | 'peeking' | 'play'; toast: string; busy: boolean; arriving?: boolean; anim: TableView['anim'];
-  sel: string | null; view: TableView['view']; marks: Record<string, number>; looked: Record<string, number>;
-  cutUntil: number; cutOk: number; wrong: Record<string, number>;
-  revealAt: Record<string, number> | null; sums: TableView['sums']; roundWin: number[] | null; modal: string;
-} = {
-  step: 'peek', toast: '', busy: false, anim: {}, sel: null, view: null, marks: {}, looked: {}, cutUntil: 0, cutOk: 0, wrong: {},
-  revealAt: null, sums: null, roundWin: null, modal: '',
-};
+const freshUi = () => ({
+  step: 'peek' as 'peek' | 'peeking' | 'play', toast: '', busy: false, arriving: false, anim: {} as TableView['anim'],
+  sel: null as string | null, view: null as TableView['view'], marks: {} as Record<string, number>, looked: {} as Record<string, number>,
+  cutUntil: 0, cutOk: 0, wrong: {} as Record<string, number>,
+  revealAt: null as Record<string, number> | null, sums: null as TableView['sums'], roundWin: null as number[] | null,
+  modal: '', back: '' as string, cover: false,
+});
+let ui = freshUi();
+/** Histórico (☰): o que aconteceu, mais recente primeiro. */
+let LOG: string[] = [], logOpen = false;
+/** Tutorial em andamento: texto, o que destacar e qual ação ele espera. */
+let tut: null | { text: string; hl: string; expect: ((a: string, v?: string) => boolean) | null; next: boolean; done?: boolean; auto: boolean; waiter?: (() => void) | null } = null;
 /** Balões de reação sobre os nomes. */
 let bubbles: Record<number, { t: string; until: number }> = {}, reactOpen = false;
 let cutTimer = 0, botTimers: number[] = [];
@@ -78,7 +91,8 @@ function draw() {
     pickWho: s.phase === 'give' ? ME : undefined,
     sel: ui.sel, view: ui.view,
     marks: active(ui.marks), looked: active(ui.looked), reveal: active(ui.wrong),
-    revealAt: ui.revealAt, sums: ui.sums, roundWin: ui.roundWin, modal: ui.modal,
+    revealAt: ui.revealAt, sums: ui.sums, roundWin: ui.roundWin, modal: ui.modal, raw: ui.cover ? coverHtml() : '',
+    log: logOpen ? LOG : null, tut: tut ? { text: tut.text, next: tut.next, done: tut.done } : null,
     bater: canKnockMe(),
     cut: s.phase === 'cut' && ui.cutUntil ? {
       left: Math.max(0, ui.cutUntil - Date.now()), total: CUT_MS, ok: ui.cutOk > Date.now(),
@@ -86,9 +100,21 @@ function draw() {
     } : null,
   });
   ui.anim = {};
+  if (tut?.hl) {
+    const e = table.querySelector(tut.hl), box = table.querySelector<HTMLElement>('.tutbox');
+    if (e) {
+      e.classList.add('tuthl');
+      // No celular a caixa do tutorial sobe quando o que tocar está na metade de baixo.
+      const r = e.getBoundingClientRect();
+      if (box && mob() && r.top + r.height / 2 > app.clientHeight * 0.5) { box.style.bottom = 'auto'; box.style.top = '56px'; }
+    }
+  }
 }
 
+/** Mensagens que entram no histórico: acontecimentos, não pedidos nem avisos. */
+const NOT_LOG = /^(Vez de|Sua vez|Memorize|Espie|Poder |Se quiser|Agora toque|Trocando|Cartas na mesa|Siga a dica|Só dá|Ninguém pode|Alguém já|Descarte ou|A troca é)|<button|\.\.\.$/;
 function say(t: string, ms = 0) {
+  if (!NOT_LOG.test(t) && LOG[0] !== t) { LOG.unshift(t); if (LOG.length > 40) LOG.pop(); }
   clearTimeout(toastTimer);
   ui.toast = t; draw();
   if (ms) toastTimer = window.setTimeout(() => { if (ui.toast === t) { ui.toast = ''; if (!ui.busy) draw(); } }, ms);
@@ -102,12 +128,14 @@ const slotEl = (p: number, j: number) => el(`[data-pos="${p},${j}"]`)!;
 /* ---------- começo da rodada: espiar ---------- */
 function startRound() {
   ui.step = 'peek';
+  if (LOG[0] !== `— Rodada ${s.round} —`) LOG.unshift(`— Rodada ${s.round} —`);
   say('Espie a sua fileira de baixo. <button class="btn" data-a="peek" style="margin-left:8px">Espiar</button>');
 }
 
 async function peek() {
   if (ui.step !== 'peek') return;
   ui.step = 'peeking';
+  sfx('flip');
   say('Memorize! As cartas viram em 3 segundos.');
   await wait(3000);
   ui.step = 'play';
@@ -118,14 +146,14 @@ async function peek() {
 /* ---------- vez de cada um ---------- */
 function startTurn() {
   if (s.phase === 'roundEnd' || s.phase === 'matchEnd') return reveal();
-  if (s.turn === ME) say('Sua vez: toque no <b>monte</b> para comprar.');
+  if (s.turn === ME) { sfx('turn'); say('Sua vez: toque no <b>monte</b> para comprar.'); }
   else { say(`Vez de <b>${NAMES[s.turn]}</b>.`); botTurn(s.turn); }
 }
 
 async function botTurn(p: number) {
   await wait(900);
-  if (G.canKnockNow(s) && wantsKnock(s, p, LV)) {
-    G.knock(s, p);
+  if (!tut && G.canKnockNow(s) && wantsKnock(s, p, LV)) {
+    G.knock(s, p); sfx('knock');
     say(`<b>${NAMES[p]}</b> bateu! Última volta.`);
     setTimeout(() => botSay(otherBot(p), pick1(['Duvido!', 'Será?', 'Tá blefando...'])), 900);
     await wait(1600);
@@ -133,16 +161,19 @@ async function botTurn(p: number) {
   }
   G.draw(s, p);
   if (s.phase !== 'holding') return startTurn(); // monte e descarte esgotados
-  const held = s.held!, slot = chooseSwap(s, p, LV);
+  sfx('draw');
+  const held = s.held!, slot = tut ? null : chooseSwap(s, p, LV);
   ui.busy = true;
   if (slot !== null) {
     const old = s.hands[p][slot]!.id;
-    await fly(app, { from: deckEl(), to: slotEl(p, slot), src: BACK });
-    await fly(app, { from: slotEl(p, slot), to: discEl(), src: BACK, flipTo: face(old) });
+    await guard(fly(app, { from: deckEl(), to: slotEl(p, slot), src: BACK }));
+    await guard(fly(app, { from: slotEl(p, slot), to: discEl(), src: BACK, flipTo: face(old) }));
     G.swapHeld(s, p, slot);
+    sfx('slam');
   } else {
-    await fly(app, { from: deckEl(), to: discEl(), src: BACK, flipTo: face(held) });
+    await guard(fly(app, { from: deckEl(), to: discEl(), src: BACK, flipTo: face(held) }));
     G.discardHeld(s, p);
+    sfx('slam');
   }
   ui.busy = false;
   await afterDiscard(p);
@@ -152,10 +183,10 @@ async function myDraw() {
   if (!myTurn() || s.phase !== 'turn' || ui.busy) return;
   G.draw(s, ME);
   if ((s.phase as G.Phase) !== 'holding') return startTurn();
-  ui.busy = true; ui.toast = ''; ui.arriving = true;
+  ui.busy = true; ui.toast = ''; ui.arriving = true; sfx('draw');
   draw();
   const h = el('.held .c') as HTMLElement | null;
-  if (h) { h.style.visibility = 'hidden'; await fly(app, { from: deckEl(), to: h, src: BACK, flipTo: face(s.held!), rotEnd: -6, reveal: true, ms: 720 }); }
+  if (h) { h.style.visibility = 'hidden'; await guard(fly(app, { from: deckEl(), to: h, src: BACK, flipTo: face(s.held!), rotEnd: -6, reveal: true, ms: 720 })); }
   ui.arriving = false;
   ui.busy = false;
   draw();
@@ -165,8 +196,9 @@ async function myDiscard() {
   if (!myTurn() || s.phase !== 'holding' || ui.busy) return;
   const h = el('.held .c') as HTMLElement;
   ui.busy = true; h.style.visibility = 'hidden';
-  await fly(app, { from: h, to: discEl(), src: face(s.held!) });
+  await guard(fly(app, { from: h, to: discEl(), src: face(s.held!) }));
   G.discardHeld(s, ME);
+  sfx('slam');
   ui.busy = false;
   await afterDiscard(ME);
 }
@@ -175,11 +207,12 @@ async function mySwap(j: number) {
   if (!myTurn() || s.phase !== 'holding' || ui.busy || !s.hands[ME][j]) return;
   const h = el('.held .c') as HTMLElement, slot = slotEl(ME, j) as HTMLElement, old = s.hands[ME][j]!.id;
   ui.busy = true; h.style.visibility = 'hidden'; slot.style.visibility = 'hidden';
-  await Promise.all([
+  await guard(Promise.all([
     fly(app, { from: h, to: slot, src: face(s.held!), flipTo: BACK }),
     fly(app, { from: slot, to: discEl(), src: BACK, flipTo: face(old) }),
-  ]);
+  ]));
   G.swapHeld(s, ME, j);
+  sfx('slam');
   ui.busy = false;
   await afterDiscard(ME);
 }
@@ -190,6 +223,7 @@ async function afterDiscard(p: number) {
   if (p !== ME) say(`<b>${NAMES[p]}</b> descartou ${label(t)}.`);
   else { ui.toast = ''; draw(); }
   if (s.phase === 'power') {
+    setTimeout(() => sfx('power'), 250);
     if (p === ME) await myPower();
     else { await wait(700); await botPower(p); }
   }
@@ -203,8 +237,9 @@ function stopCut() { clearTimeout(cutTimer); botTimers.forEach(clearTimeout); bo
 function openWindow() {
   stopCut();
   ui.cutUntil = Date.now() + CUT_MS;
-  cutTimer = window.setTimeout(closeWindow, CUT_MS);
-  scheduleBots();
+  // No tutorial a janela espera você (ou fecha sozinha depressa quando não há nada a ensinar).
+  if (tut) { if (tut.auto) cutTimer = window.setTimeout(closeWindow, 1500); }
+  else { cutTimer = window.setTimeout(closeWindow, CUT_MS); scheduleBots(); }
   draw();
 }
 
@@ -225,8 +260,8 @@ async function doCut(who: number, p: number, j: number) {
   if (r.hit) {
     stopCut(); ui.busy = true;
     el0.style.visibility = 'hidden';
-    await fly(app, { from: el0, to: discEl(), src: BACK, flipTo: face(r.card!) });
-    ui.busy = false; ui.cutOk = Date.now() + 1400;
+    await guard(fly(app, { from: el0, to: discEl(), src: BACK, flipTo: face(r.card!) }));
+    ui.busy = false; ui.cutOk = Date.now() + 1400; sfx('cut');
     if ((s.phase as G.Phase) === 'give') {
       if (who === ME) { say(`Acertou! Escolha uma carta sua para entregar a <b>${NAMES[p]}</b>.`); return; }
       say(`<b>${NAMES[who]}</b> cortou${whose} ${card}.`);
@@ -241,7 +276,7 @@ async function doCut(who: number, p: number, j: number) {
     return openWindow();
   }
   // Errou: a carta aparece para todos, volta virada, e quem errou leva uma de penalidade.
-  ui.wrong[k] = Date.now() + 1600;
+  ui.wrong[k] = Date.now() + 1600; sfx('wrong');
   setTimeout(() => { if (!ui.busy) draw(); }, 1650);
   say(who === ME ? `Errou! Era ${card}. Você leva uma carta de penalidade.` : `<b>${NAMES[who]}</b> errou o corte com ${card} e levou uma de lembrança.`);
   setTimeout(() => botSay(otherBot(who), pick1(['Eita!', 'Errou feio!', 'Hahaha', 'Que pena...'])), 500);
@@ -249,7 +284,7 @@ async function doCut(who: number, p: number, j: number) {
   if (pen >= 0) {
     const pe = slotEl(who, pen) as HTMLElement;
     ui.busy = true; pe.style.visibility = 'hidden';
-    await fly(app, { from: deckEl(), to: pe, src: BACK });
+    await guard(fly(app, { from: deckEl(), to: pe, src: BACK }));
     ui.busy = false; draw();
   }
 }
@@ -259,7 +294,7 @@ async function give(who: number, j: number) {
   const g = s.give!;
   const from = slotEl(who, j) as HTMLElement, to = slotEl(g.target, g.slot) as HTMLElement;
   ui.busy = true; from.style.visibility = 'hidden';
-  await fly(app, { from, to, src: BACK });
+  await guard(fly(app, { from, to, src: BACK }));
   G.giveCard(s, who, j);
   ui.busy = false;
 }
@@ -337,9 +372,9 @@ async function pick(k: string) {
   if (s.power.step === 'look') {
     const r = G.powerLook(s, ME, p, j);
     if (!r.ok) return say(powerPrompt(r.error + ' '));
-    ui.view = { id: r.card!, title: p === ME ? 'Sua carta' : `Carta de ${NAMES[p]}` };
+    ui.view = { id: r.card!, title: p === ME ? 'Sua carta' : `Carta de ${NAMES[p]}` }; sfx('flip');
     ui.toast = ''; draw();
-    await new Promise<void>(res => { viewDone = res; viewTimer = window.setTimeout(closeView, 4000); });
+    await guard(new Promise<void>(res => { viewDone = res; viewTimer = window.setTimeout(closeView, 4000); }));
     if (s.phase !== 'power') return endMyPower(); // Dama: só olhar
     return say(powerPrompt());
   }
@@ -349,7 +384,7 @@ async function pick(k: string) {
   const [a, i] = ui.sel.split(',').map(Number);
   if (a === p) return say(powerPrompt('A troca é entre cartas de jogadores diferentes. '));
   ui.sel = null; ui.busy = true; say('Trocando as cartas...');
-  await swapFly(app, slotEl(a, i) as HTMLElement, slotEl(p, j) as HTMLElement);
+  await guard(swapFly(app, slotEl(a, i) as HTMLElement, slotEl(p, j) as HTMLElement));
   G.powerSwap(s, ME, [a, i], [p, j]);
   forgetAfterSwap(s, [[a, i], [p, j]], levelOf);
   markSwap(`${a},${i}`, k);
@@ -385,7 +420,7 @@ async function botPower(p: number) {
       const { a: [, hi], b: [q, j] } = sw, other = q === ME ? '<b>sua</b>' : 'de ' + NAMES[q];
       say(`${msg} e vai trocar uma carta própria com uma ${other}!`);
       ui.busy = true;
-      await swapFly(app, slotEl(p, hi) as HTMLElement, slotEl(q, j) as HTMLElement);
+      await guard(swapFly(app, slotEl(p, hi) as HTMLElement, slotEl(q, j) as HTMLElement));
       G.powerSwap(s, p, [p, hi], [q, j]);
       forgetAfterSwap(s, [[p, hi], [q, j]], levelOf);
       markSwap(`${p},${hi}`, `${q},${j}`);
@@ -408,7 +443,7 @@ const botSay = (p: number | null, t: string) => { if (p !== null && p !== ME && 
 const otherBot = (x: number) => { const o = G.alive(s).filter(p => p !== ME && p !== x); return o.length ? pick1(o) : null; };
 
 function react(i: number) {
-  reactOpen = false;
+  reactOpen = false; sfx('tick');
   const t = PHRASES[i];
   bubble(ME, t);
   if (t === 'Duvido!' || Math.random() < 0.35) setTimeout(() => botSay(otherBot(-1), pick1(['Pode duvidar!', 'Vai ver só.', 'Hmm...', 'Calma lá'])), 1300);
@@ -424,7 +459,7 @@ async function knock() {
     return;
   }
   const before = s.phase;
-  G.knock(s, ME);
+  G.knock(s, ME); sfx('knock');
   say('Você bateu! Os outros jogam uma última vez.', before === 'turn' ? 0 : 2400);
   if (before === 'turn') { await wait(1400); startTurn(); } // antes de comprar: a vez passa na hora
 }
@@ -445,7 +480,7 @@ function reveal() {
     sums[p] = { to: R.points[p], at: t0 + t + 80 };
     t += 260;
   });
-  ui.revealAt = at; ui.sums = sums;
+  ui.revealAt = at; ui.sums = sums; sfx('reveal');
   const best = Math.min(...played.map(p => R.points[p]));
   revealTimers.push(window.setTimeout(() => {
     ui.roundWin = played.filter(p => R.points[p] === best);
@@ -465,6 +500,7 @@ function flipOne(p: number, j: number) {
   img.src = face(c.id); img.alt = label(c.id);
   e.classList.remove('known');
   e.classList.add('face', 'flipd');
+  sfx('flip');
 }
 
 /** As somas sobem contando ao lado de cada nome. */
@@ -490,11 +526,12 @@ function showScore() {
     return `<tr class="${out ? 'out' : ''}"><td>${nm(p)}${p === R.knocker ? ' <em class="tag knock">bateu</em>' : ''}${won ? ' <em class="tag win">vencedor</em>' : ''}${out ? ' <em class="tag out">eliminado</em>' : ''}</td><td>+${R.points[p]}</td><td><b>${R.totals[p]}</b><span class="m"><i style="width:${Math.min(100, R.totals[p] / s.limit * 100)}%"></i></span></td></tr>`;
   }).join('');
   const over = !!W || meOut;
+  sfx(W ? (W.includes(ME) ? 'fanfare' : 'out') : meOut || R.eliminated.length ? 'out' : 'fanfare');
   ui.toast = '';
   ui.modal = `<div class="box endbox" role="dialog" aria-label="${title}"><h2>${title}</h2>${W && W.length > 1 ? `<p>${W.map(nm).join(' e ')} dividem a vitória.</p>` : ''}
     <table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="small">Acima de ${s.limit} pontos acumulados, o jogador sai. Com ${s.limit} exatos, continua.</p>
-    <div class="row">${over ? '<button class="btn ghost" data-a="setup">Mudar partida</button><button class="btn" data-a="again">Jogar de novo</button>' : '<button class="btn" data-a="next">Próxima rodada</button>'}</div></div>`;
+    <div class="row">${tut ? '' : over ? '<button class="btn ghost" data-a="menu">Menu inicial</button><button class="btn ghost" data-a="setup">Mudar partida</button><button class="btn" data-a="again">Jogar de novo</button>' : '<button class="btn" data-a="next">Próxima rodada</button>'}</div></div>`;
   draw();
 }
 
@@ -506,20 +543,32 @@ function nextRound() {
   startRound();
 }
 
+/** Encerra tudo o que estava em andamento e limpa a tela. */
+function reset() {
+  gen++;
+  stopCut(); clearTimeout(toastTimer); clearTimeout(viewTimer);
+  revealTimers.forEach(clearTimeout); revealTimers = [];
+  pwDone = null; viewDone = null; bubbles = {}; reactOpen = false; logOpen = false;
+  ui = freshUi();
+}
+
 function again() {
-  clearRound();
+  const keepTut = false;
+  reset(); tut = keepTut ? tut : null; LOG = [];
   s = G.newGame({ players: PLAYERS, limit: LIMIT });
   startRound();
 }
 
 /** Nova partida: jogadores à mesa, nível dos adversários e Normal ou Rápida. */
 function setup() {
+  ui.cover = false;
+  if (tut) { reset(); tut = null; }
   const opt = (k: string, v: number, cur: number, t: string, sub = '') => `<button class="opt ${cur === v ? 'on' : ''}" data-a="set" data-v="${k}:${v}" aria-pressed="${cur === v}"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
   ui.modal = `<div class="box setup" role="dialog" aria-label="Nova partida"><h2>Nova partida</h2>
     <p class="lbl">Jogadores à mesa (você + adversários)</p><div class="opts nums">${[2, 3, 4, 5, 6].map(n => opt('n', n, PLAYERS, String(n))).join('')}</div>
     <p class="lbl">Adversários</p><div class="opts three">${opt('lvl', 0, LV, 'Aprendiz', 'esquece cartas e arrisca pouco')}${opt('lvl', 1, LV, 'Taverneiro', 'lembra e corta com segurança')}${opt('lvl', 2, LV, 'Trapaceiro', 'lembra de tudo e joga contra o líder')}</div>
     <p class="lbl">Partida</p><div class="opts two">${opt('lim', 50, LIMIT, 'Normal', 'até 50 pontos')}${opt('lim', 30, LIMIT, 'Rápida', 'até 30 pontos')}</div>
-    <div class="row" style="margin-top:14px"><button class="btn" data-a="again" style="flex:1">Começar</button></div></div>`;
+    <div class="row" style="margin-top:14px"><button class="btn ghost" data-a="menu">Voltar</button><button class="btn" data-a="again" style="flex:1">Começar</button></div></div>`;
   draw();
 }
 
@@ -531,11 +580,144 @@ function setOpt(v: string) {
   setup();
 }
 
+/* ---------- capa ---------- */
+const SND_ICON = (on: boolean) => on
+  ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+function coverHtml() {
+  const W = app.clientWidth, H = app.clientHeight, m = W < 600, cw = Math.min(W * (m ? 0.2 : 0.11), H * 0.17);
+  const emb = Array.from({ length: m ? 10 : 18 }, (_, k) => `<i style="left:${(k * 53) % 100}%;animation-delay:${-(k * 1.37) % 9}s;animation-duration:${7 + (k * 7) % 6}s;--dx:${((k * 29) % 40) - 20}px"></i>`).join('');
+  const card = (k: number) => k === 0
+    ? `<div class="c face" style="--w:${cw}px"><img alt="8 de copas" src="${face('H8')}"></div><span class="cvshine"></span>`
+    : `<div class="c" style="--w:${cw}px"><img alt="" src="${BACK}"></div>`;
+  return `<div class="cover"><div class="cvfire"></div><div class="cvlight"></div><div class="embers">${emb}</div>
+    <button class="cvsound" data-a="snd" aria-label="${SND.on ? 'Desligar som' : 'Ligar som'}" aria-pressed="${SND.on}">${SND_ICON(SND.on)}</button>
+    <h1 class="cvlogo"><span class="cvn">N</span><span class="cvrest">ovidade</span></h1>
+    <div class="cvrule" aria-hidden="true"><i></i><span><b>♥</b><b class="blk">♠</b><b>♦</b></span><i></i></div>
+    <div class="cvfan" style="--cw:${cw}px" aria-hidden="true">${[-2, -1, 0, 1, 2].map(k => `<div class="cvcard" style="--k:${k}">${card(k)}</div>`).join('')}</div>
+    <div class="cvbtns"><button class="cvb main" data-a="setup">Jogar</button><div class="cvrow"><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div></div>
+    <div class="cvfoot">2 a 6 jogadores</div></div>`;
+}
+
+function menu() {
+  reset(); tut = null; LOG = [];
+  s = G.newGame({ players: PLAYERS, limit: LIMIT });
+  ui.cover = true; ui.toast = '';
+  draw();
+}
+
+/* ---------- Regras e configurações ---------- */
+function openModal(kind: 'rules' | 'cfg') {
+  if (!ui.back && ui.modal) ui.back = ui.modal; // volta para o que estava aberto (ex.: o quadro de pontos)
+  if (kind === 'rules') {
+    ui.modal = `<div class="box" role="dialog" aria-label="Regras rápidas"><h2>Regras rápidas</h2><p>Termine a rodada com a <b>menor soma</b> nas suas cartas, que ficam viradas. Você espia só a fileira de baixo, no começo.</p>
+      <table><tr><td>Ás</td><td>1</td></tr><tr><td>2 a 7</td><td>o valor</td></tr><tr><td>8</td><td>0</td></tr><tr><td>9 e 10</td><td>9 e 10</td></tr><tr><td>Valete · olha 1 e pode trocar 2</td><td>11</td></tr><tr><td>Dama · olha 1</td><td>12</td></tr><tr><td>Rei · olha 2 e pode trocar 2</td><td>13</td></tr></table>
+      <p><b>Na sua vez:</b> compre do monte e descarte a carta, ou troque por uma das suas. Figura descartada na sua vez dá o poder.</p>
+      <p><b>Corte:</b> com a janela aberta, toque numa carta (sua ou de outro) do mesmo valor do descarte. Acertou a sua: ela sai. Acertou a de outro: você entrega uma carta sua no lugar. Errou: a carta é mostrada, volta, e você leva uma de penalidade; só tenta de novo na próxima janela.</p>
+      <p><b>Bater:</b> a partir da segunda volta, na sua vez. Os outros jogam uma última vez e todos revelam. Acima de ${s.limit} pontos acumulados, o jogador sai; vence o último que restar.</p>
+      <button class="btn" data-a="close">Fechar</button></div>`;
+  } else {
+    const b = (a: string, v: string, on: boolean, t: string) => `<button class="ico" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
+    ui.modal = `<div class="box" role="dialog" aria-label="Configurações"><h2>Configurações</h2>
+      <p>Tempo da janela de corte</p><div class="row">${[2, 3, 4, 5].map(v => b('time', String(v), CUT_MS === v * 1000, v + ' s')).join('')}</div>
+      <p style="margin-top:14px">Som</p><div class="row">${b('fx', '', SND.on, SND.on ? 'Efeitos ligados' : 'Efeitos desligados')}</div>
+      <p style="margin-top:12px">Música</p><div class="row">${(Object.keys(SONG_NAMES) as Song[]).map(k => b('bg', k, SND.bg === k, SONG_NAMES[k])).join('')}</div>
+      <div class="row" style="margin-top:16px"><button class="btn ghost" data-a="tutstart">Ver tutorial</button>${ui.cover || ui.back === 'cover' ? '' : '<button class="btn ghost" data-a="menu">Menu inicial</button>'}<button class="btn" data-a="close">Fechar</button></div></div>`;
+  }
+  draw();
+}
+
+function closeModal() {
+  if (ui.back === 'cover') { ui.modal = ''; ui.back = ''; ui.cover = true; return draw(); }
+  ui.modal = ui.back; ui.back = '';
+  draw();
+}
+
+/* ---------- tutorial: uma rodada guiada com cartas combinadas ---------- */
+/** Ações que sempre funcionam no tutorial (as outras mostram "Siga a dica do tutorial"). */
+const TUT_FREE = ['log', 'rules', 'close', 'cfg', 'fx', 'bg', 'time', 'snd', 'viewok', 'tutnext', 'tutskip', 'react', 'reactmenu', 'score', 'menu'];
+const tutAllowed = (a: string, v?: string) => !tut || TUT_FREE.includes(a) || (tut.done && a === 'setup') || !!tut.expect?.(a, v);
+
+/** Mostra um passo e espera: "Próximo", a ação pedida, ou nada. */
+function tsay(text: string, o: { hl?: string; expect?: (a: string, v?: string) => boolean; next?: boolean } = {}): Promise<void> {
+  if (!tut) return Promise.reject(STALE);
+  tut.text = text; tut.hl = o.hl || ''; tut.expect = o.expect || null; tut.next = !!o.next;
+  draw();
+  if (!o.next && !o.expect) return Promise.resolve();
+  if (o.next) tut.expect = a => a === 'tutnext';
+  return guard(new Promise<void>(r => { tut!.waiter = r; }));
+}
+const until = (fn: () => boolean) => guard(new Promise<void>(r => { const t = setInterval(() => { if (fn()) { clearInterval(t); r(); } }, 100); }));
+
+function startTutorial() {
+  reset(); LOG = []; ui.cover = false;
+  s = G.newGame({ players: 4, limit: 50, dealer: 3 });
+  const H: string[][] = [['C9', 'H7', 'C8', 'D2'], ['S4', 'D10', 'C6', 'DK'], ['H9', 'CJ', 'S3', 'D5'], ['SQ', 'C2', 'CA', 'H6']];
+  const draws = ['HA', 'S7', 'H4', 'S10', 'DQ', 'C5', 'H10', 'D3', 'S9', 'H2', 'C4'];
+  const used = new Set([...H.flat(), ...draws]);
+  const rest = SUITS.flatMap(x => RANKS.map(r => `${x}${r}`)).filter(id => !used.has(id)).sort(() => Math.random() - 0.5);
+  s.deck = [...rest, ...draws.slice().reverse()] as G.GameState['deck'];
+  s.hands = H.map((h, p) => h.map((id, i) => ({ id: id as G.GameState['deck'][number], knownBy: i >= 2 ? [p] : [] })));
+  s.turn = 0;
+  tut = { text: '', hl: '', expect: null, next: false, auto: true };
+  startRound();
+  runTutorial().catch(() => { /* tutorial encerrado */ });
+}
+
+async function runTutorial() {
+  const T = tut!;
+  await tsay('Bem-vindo ao <b>Novidade</b>! Vence a rodada quem terminar com a <b>menor soma</b> de pontos nas próprias cartas. O detalhe: você quase nunca vê as suas cartas. É um jogo de memória e blefe.', { next: true });
+  await tsay('No começo de cada rodada, você espia só a <b>fileira de baixo</b>, uma única vez. Toque em <b>Espiar</b>.', { expect: a => a === 'peek', hl: '[data-a="peek"]' });
+  await until(() => myTurn() && s.phase === 'turn');
+  await tsay('Você viu um <b>8</b> e um <b>2</b>. O 8 vale <b>zero</b>: é a melhor carta! Ás vale 1, os números valem o próprio número, Valete 11, Dama 12 e Rei 13. A borda azul marca as cartas que você já viu.', { next: true });
+  await tsay('Sua vez. Toque no <b>monte</b> para comprar uma carta.', { expect: a => a === 'draw', hl: '[data-a="draw"]' });
+  T.auto = false;
+  await until(() => s.phase === 'holding' && !ui.busy);
+  await tsay('Saiu um <b>Ás</b>, que vale só 1. Vale a pena trocar por uma carta que você não conhece. Toque na sua carta de <b>cima à esquerda</b>.', { expect: (a, v) => a === 'swap' && v === '0', hl: '[data-pos="0,0"]' });
+  await until(() => s.phase === 'cut' && !ui.busy);
+  await tsay('A carta que saiu (um 9) foi para o descarte. Agora abre a <b>janela de corte</b>: quem tiver uma carta de mesmo valor pode jogá-la por cima, inclusive você.', { next: true });
+  await doCut(2, 2, 0); botSay(2, 'Boa!');
+  await wait(400);
+  await tsay('O <b>Bruno cortou</b> com outro 9 e ficou com uma carta a menos. Menos cartas, menos pontos!', { next: true });
+  closeWindow();
+  await until(() => s.phase === 'cut' && G.top(s) === 'S7' && !ui.busy);
+  await tsay('A Ana descartou um <b>7</b>. Psiu: a sua carta de <b>cima à direita</b> é um 7 (no jogo de verdade, você teria que lembrar). Toque nela para <b>cortar</b>!', { expect: (a, v) => a === 'pick' && v === '0,1', hl: '[data-pos="0,1"]' });
+  await until(() => !ui.busy);
+  await tsay('<b>Corte certo!</b> A carta saiu e o lugar ficou vazio. Se você errar, a carta volta e você ainda leva uma carta de penalidade.', { next: true });
+  T.auto = true; closeWindow();
+  await until(() => myTurn() && s.phase === 'turn');
+  await tsay('Sua vez de novo. Toque no <b>monte</b>.', { expect: a => a === 'draw', hl: '[data-a="draw"]' });
+  T.auto = false;
+  await until(() => s.phase === 'holding' && !ui.busy);
+  await tsay('Uma <b>Dama</b>! As figuras dão um poder quando você as descarta na sua vez. Toque em <b>Descartar</b>.', { expect: a => a === 'discard', hl: '[data-a="discard"]' });
+  await until(() => !!pwDone && !ui.busy);
+  await tsay('Poder da Dama: olhe <b>1 carta qualquer</b>. Toque na carta de <b>baixo à direita do Caio</b>.', { expect: (a, v) => a === 'pick' && v === '3,3', hl: '[data-pos="3,3"]' });
+  await until(() => !ui.view && s.phase === 'cut');
+  await tsay('Agora você sabe uma carta do Caio. O <b>Valete</b> olha 1 e pode trocar 2 cartas de lugar; o <b>Rei</b> olha 2 e pode trocar 2. As trocas são sempre entre jogadores diferentes.', { next: true });
+  T.auto = true; closeWindow();
+  await until(() => myTurn() && s.phase === 'turn');
+  await tsay('Sua mão agora: Ás (1), 8 (0) e 2 (2). Soma <b>3</b>! Quando achar que tem a menor soma da mesa, <b>bata</b>. Toque em <b>Bater</b>.', { expect: a => a === 'knock', hl: '.bater' });
+  await tsay('Você bateu! Suas cartas ficam travadas e cada um dos outros joga <b>uma última vez</b>.');
+  await until(() => !!ui.sums);
+  await tsay('Hora da <b>revelação</b>: todos mostram as cartas e somam os pontos.');
+  await until(() => !!ui.modal);
+  T.done = true;
+  await tsay('Você venceu a rodada! Os pontos de cada rodada se acumulam; quem passar de <b>50</b> sai, e vence o último que restar. Agora é com você.');
+}
+
 /* ---------- toques e teclado ---------- */
 table.addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest('[data-a]') as HTMLElement | null;
   if (!b) return;
-  const a = b.dataset.a;
+  const a = b.dataset.a!, v = b.dataset.v;
+  if (tut && !tutAllowed(a, v)) { say('Siga a dica do tutorial.', 1600); return; }
+  act(a, v, b);
+  // O tutorial segue quando você faz o que ele pediu.
+  if (tut?.waiter && tut.expect?.(a, v)) { const w = tut.waiter; tut.waiter = null; tut.expect = null; tut.hl = ''; w(); }
+});
+
+function act(a: string, v: string | undefined, b: HTMLElement) {
   if (a === 'peek') peek();
   else if (a === 'draw') myDraw();
   else if (a === 'discard') myDiscard();
@@ -556,7 +738,19 @@ table.addEventListener('click', e => {
   }
   else if (a === 'skip') skip();
   else if (a === 'viewok') closeView();
-});
+  else if (a === 'rules' || a === 'cfg') openModal(a);
+  else if (a === 'cvopts') { ui.cover = false; ui.back = 'cover'; openModal('cfg'); }
+  else if (a === 'close') closeModal();
+  else if (a === 'log') { logOpen = !logOpen; draw(); }
+  else if (a === 'menu') menu();
+  else if (a === 'time') { CUT_MS = +v! * 1000; store('nov_cut', +v!); openModal('cfg'); }
+  else if (a === 'fx') { SND.on = !SND.on; saveSnd(); ambient(); if (SND.on) sfx('turn'); openModal('cfg'); }
+  else if (a === 'snd') { SND.on = !SND.on; saveSnd(); ambient(); if (SND.on) sfx('turn'); draw(); }
+  else if (a === 'bg') { SND.bg = v as Song; SND.on = true; saveSnd(); ambient(); openModal('cfg'); }
+  else if (a === 'tutstart') startTutorial();
+  else if (a === 'tutnext') { /* o passo do tutorial segue sozinho */ }
+  else if (a === 'tutskip') menu();
+}
 table.addEventListener('keydown', e => {
   const t = e.target as HTMLElement;
   if ((e.key === 'Enter' || e.key === ' ') && t.dataset.a && t.tagName !== 'BUTTON') { e.preventDefault(); t.click(); }
@@ -565,6 +759,12 @@ table.addEventListener('keydown', e => {
 const warm = () => preload([BACK, ...SUITS.flatMap(su => RANKS.map(r => face(`${su}${r}`)))]);
 ('requestIdleCallback' in window ? requestIdleCallback(() => warm()) : setTimeout(warm, 300));
 new ResizeObserver(() => { if (!ui.busy) draw(); }).observe(app);
-setup();
+unlockOnFirstTouch();
+menu();
+
+// Instalação no celular (PWA): guarda o jogo no aparelho. Só na versão publicada.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => { /* segue sem */ }); });
+}
 // Só para os testes automáticos (endereço com ?teste): deixa consultar o estado.
 if (new URLSearchParams(location.search).has('teste')) (window as unknown as { __nov: unknown }).__nov = { get s() { return s; } };

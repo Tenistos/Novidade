@@ -3,6 +3,7 @@
  * A cópia tem frente e verso iguais aos da mesa (com o linho) e vira em 3D durante o voo.
  */
 import { BACK } from './cards';
+import { sfx } from './sound';
 
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -68,6 +69,7 @@ export async function fly(root: HTMLElement, o: FlyOpts): Promise<void> {
  * lugar da outra, em arcos opostos, com uma linha dourada ligando os dois lugares.
  */
 export async function swapFly(root: HTMLElement, ea: HTMLElement, eb: HTMLElement): Promise<void> {
+  sfx('whoosh');
   if (reduce()) return;
   const G = root.getBoundingClientRect(), ra = ea.getBoundingClientRect(), rb = eb.getBoundingClientRect();
   const ca = [ra.left - G.left + ra.width / 2, ra.top - G.top + ra.height / 2], cb = [rb.left - G.left + rb.width / 2, rb.top - G.top + rb.height / 2];
