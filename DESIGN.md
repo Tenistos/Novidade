@@ -245,3 +245,5 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 - **Desligado por enquanto (03/12/2026):** o botão do desafio do dia saiu da capa. O código continua no jogo, desligado (`DAILY_ON` em src/main.ts), para voltar no futuro.
 
 **Botões (03/12/2026).** Testadas seis bordas (prototipos/fase8-botoes.html): atual, placa entalhada, pesponto de couro, cantoneiras de ferro, pixel e rebites. Escolhida a placa entalhada; depois, entre as variações (original, filete duplo, cantos côncavos e linha mais fina), escolhida a **linha mais fina**: cantos chanfrados e moldura de ouro de 1 px em todos os botões do jogo (capa, topo, mesa, janelas, configurações e nova partida). Dourados: Jogar, Descartar, Começar e as escolhas ligadas. Bater em vinho, com brilho vermelho pulsando quando pode bater. O ícone redondo de som da capa continua igual.
+
+**Personagens (03/12/2026).** Decidido: loja com moedas ganhas jogando (dinheiro de verdade fica para quando houver servidor e login), personagens entram antes da publicação, e primeiro a lista de peças e personagens, depois a arte. Proposta completa em PERSONAGENS.md (aguardando aprovação).
