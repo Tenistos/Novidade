@@ -1,0 +1,222 @@
+<title>Personagens em vitral</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (jogo), divertido
+   IDEA a galeria de janelas da taverna: cada frequentador é um vitral de traço de HQ, com chumbo grosso no lugar da tinta
+   PICTURE os seis personagens de frente, cada um com formato de rosto próprio
+   COLOUR couro escuro #120c08, ouro #e0ac45; vidros em cores de joia por personagem
+   TYPE Jacquard 24 + Atkinson Hyperlegible
+   LAYOUT grade de 3 por linha no computador, 2 em tela média, 1 no celular; prévia pequena no fim */
+:root{color-scheme:dark;--bg:#120c08;--ink:#f3e6cc;--mute:#bfa88a;--gold:#e0ac45}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:400 clamp(40px,6vw,58px)/1 "Jacquard 24",serif;color:var(--gold);margin:0 0 8px}
+h2{font:400 30px/1 "Jacquard 24",serif;margin:34px 0 8px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+figure svg{width:100%;max-width:320px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+figcaption{text-align:center;font-size:14px;color:var(--mute)}
+figcaption b{display:block;color:var(--ink);font-size:15px}
+.minis{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.minis svg{width:58px;height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.minis span{font-size:13px;color:var(--mute)}
+.foot{color:var(--mute);font-size:14.5px;margin-top:24px}
+.foot b{color:var(--ink)}
+</style>
+
+<div class="band">
+  <h1>Personagens em vitral</h1>
+  <p class="lead">Os seis frequentadores da taverna de frente, num traço simples de HQ: o chumbo grosso faz o papel do contorno de tinta. Cada um tem um formato de rosto próprio, olhos grandes e um detalhe que se reconhece de longe.</p>
+  <div class="grid" id="grid"></div>
+  <h2>Na mesa</h2>
+  <div class="minis" id="minis"></div>
+  <p class="foot">Diga o que gostou e o que mudaria em cada um, por exemplo <b>"Bruno com olhos maiores"</b> ou <b>"o traço do Bardo para todos"</b>.</p>
+</div>
+
+<script>
+{
+  const LEAD = '#141210';
+  let U = 0;
+  const ARCH = 'M14 300 V132 C14 74 58 34 120 8 C182 34 226 74 226 132 V300 Z';
+  const NECK = 'M104 196 L136 196 L140 236 L100 236 Z';
+  const BODY = 'M22 300 C26 252 66 228 120 226 C174 228 214 252 218 300 Z';
+  const circ = (x, y, r) => `M${x} ${y} m-${r} 0 a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 -${2 * r} 0`;
+  const ell = (x, y, rx, ry) => `M${x} ${y} m-${rx} 0 a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 -${2 * rx} 0`;
+
+  /* ---------- peças de desenho ---------- */
+  function mk(id) {
+    const g = (d, c, cuts = [], w = 4) => `<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#m${id})" opacity=".5"/><path d="${d}" fill="url(#l${id})"/>`
+      + cuts.map(k => `<path d="${k}" fill="none" stroke="${LEAD}" stroke-width="${w * .75}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+      + `<path d="${d}" fill="none" stroke="${LEAD}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    const ink = (d, w = 4, cap = 'round') => `<path d="${d}" fill="none" stroke="${LEAD}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+    const blk = d => `<path d="${d}" fill="${LEAD}"/>`;
+    // olhos de HQ: branco grande, pupila, brilho
+    const eye = (x, y, rx = 11, ry = 13, px = 0, py = 2, pr = 6) => g(ell(x, y, rx, ry), '#f7f2e6', [], 3.4) + blk(circ(x + px, y + py, pr)) + `<circle cx="${x + px - 2}" cy="${y + py - 2.5}" r="2" fill="#fff"/>`;
+    return { g, ink, blk, eye };
+  }
+  /* fundo: losangos de vidro nas cores do personagem */
+  function bg(G, c1, c2) {
+    let s = '';
+    const S = 34;
+    for (let r = 0, cy = -S; cy < 330; cy += S / 2, r++) for (let cx = (r % 2 ? S / 2 : 0) - S; cx < 280; cx += S) {
+      s += G.g(`M${cx} ${cy - S / 2} L${cx + S / 2} ${cy} L${cx} ${cy + S / 2} L${cx - S / 2} ${cy} Z`, (r + Math.round(cx / S)) % 3 ? c1 : c2, [], 2.6);
+    }
+    return s;
+  }
+  const plate = (G, name) => G.g('M46 262 H194 L202 274 L194 286 H46 L38 274 Z', '#e8c46a', [], 3.4) + `<text x="120" y="281" text-anchor="middle" font-family="'Jacquard 24', serif" font-size="20" fill="#3a1608">${name}</text>`;
+
+  /* ---------- os seis ---------- */
+  const PEOPLE = [
+    { name: 'Ana', note: 'Rosto de coração, lenço de bolinhas, tranças e sardas', draw(G) {
+      const skin = '#f3c9a0', hair = '#a6431f';
+      return bg(G, '#6a3a8c', '#8150a6')
+        + G.g(BODY, '#2f7a42', ['M70 300 L88 246', 'M170 300 L152 246'])
+        + G.g('M84 236 L120 300 L156 236 Q120 250 84 236 Z', '#f1e4c6')
+        + G.g('M98 252 L142 252 L134 300 L106 300 Z', '#23552f', ['M106 262 L134 270', 'M134 262 L106 270', 'M108 280 L132 288', 'M132 280 L108 288'])
+        + G.g(NECK, '#e5b48a')
+        + [0, 1, 2, 3, 4].map(i => G.g(ell(78 - i, 176 + i * 16, 11, 10), hair, [], 3.4) + G.g(ell(162 + i, 176 + i * 16, 11, 10), hair, [], 3.4)).join('')
+        + G.g('M80 128 C76 102 98 90 120 90 C142 90 164 102 160 128 L150 120 L120 116 L90 120 Z', hair)
+        + G.g('M120 96 C152 96 170 118 170 142 C170 172 148 198 120 210 C92 198 70 172 70 142 C70 118 88 96 120 96 Z', skin)
+        + G.g('M66 128 C60 90 88 66 120 66 C152 66 180 90 174 128 C162 108 144 100 120 100 C96 100 78 108 66 128 Z', '#c8302c', ['M96 74 L104 100', 'M144 74 L136 100'])
+        + [[86, 92], [112, 80], [138, 84], [158, 104], [100, 108]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#f5e6c8"/>`).join('')
+        + G.g('M170 112 C190 104 200 122 184 132 C198 140 188 158 174 148 Z', '#a8231f')
+        + G.eye(101, 146) + G.eye(139, 146)
+        + G.ink('M88 128 Q100 122 112 128', 4.5) + G.ink('M128 128 Q140 122 152 128', 4.5)
+        + G.ink('M90 140 L86 135 M150 140 L154 135', 3)
+        + G.ink('M118 158 Q124 166 116 168', 3.6)
+        + G.g(ell(88, 170, 9, 6), '#f08c86', [], 2.6) + G.g(ell(152, 170, 9, 6), '#f08c86', [], 2.6)
+        + [[96, 164], [102, 168], [140, 164], [146, 168]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#8a3a1c"/>`).join('')
+        + G.g('M104 180 Q120 198 136 180 Q120 188 104 180 Z', '#8a1f24', [], 3.4)
+        + G.g('M178 236 L210 236 L208 284 L180 284 Z', '#b2b2a8', ['M180 252 L208 252'])
+        + G.g('M174 238 C176 222 192 220 196 226 C200 218 214 220 214 238 Z', '#f8f1e2')
+        + plate(G, 'Ana');
+    } },
+    { name: 'Bruno', note: 'Rosto quadrado, narigão, barba cheia e cachimbo', draw(G) {
+      const skin = '#dea27a', hair = '#5a3620';
+      return bg(G, '#2e6a3c', '#3f8550')
+        + G.g(BODY, '#ebdfc2', ['M120 236 L120 300'])
+        + G.g('M22 300 C26 256 56 234 96 228 L108 300 Z', '#7a4422', ['M42 268 L100 262'])
+        + G.g('M218 300 C214 256 184 234 144 228 L132 300 Z', '#7a4422', ['M198 268 L140 262'])
+        + G.g(NECK, '#c98d62')
+        + G.g(circ(64, 150, 12), skin) + G.g(circ(176, 150, 12), skin)
+        + G.g('M76 98 H164 Q176 98 176 112 V178 Q176 206 150 210 H90 Q64 206 64 178 V112 Q64 98 76 98 Z', skin)
+        + G.g('M66 116 C66 92 92 82 120 82 C148 82 174 92 174 116 C164 104 146 100 120 100 C94 100 76 104 66 116 Z', hair)
+        + G.g('M64 160 C62 206 90 236 120 238 C150 236 178 206 176 160 C168 182 152 188 140 184 C134 176 126 174 120 174 C114 174 106 176 100 184 C88 188 72 182 64 160 Z', hair, ['M94 200 L102 226', 'M146 200 L138 226', 'M120 196 L120 236'])
+        + G.eye(100, 140, 9, 9, 1, 1, 5) + G.eye(140, 140, 9, 9, -1, 1, 5)
+        + G.blk('M80 124 C90 112 108 112 116 120 L114 130 C104 124 92 124 82 132 Z') + G.blk('M160 124 C150 112 132 112 124 120 L126 130 C136 124 148 124 158 132 Z')
+        + G.g('M110 146 C100 156 100 176 114 180 C118 184 124 184 128 180 C142 176 140 156 130 146 Z', '#e48a6a')
+        + G.g('M92 186 C104 176 114 176 120 182 C126 176 136 176 148 186 C138 194 128 192 120 188 C112 192 102 194 92 186 Z', '#3e2414')
+        + G.ink('M112 198 Q120 202 128 198', 3.6)
+        + G.g('M128 198 L166 210 L164 217 L126 205 Z', '#6a3a18')
+        + G.g('M158 202 C154 226 182 230 188 214 L188 192 L160 196 Z', '#8a4e22', ['M160 200 L188 198'])
+        + `<path d="M178 186 C170 172 184 164 176 150 C170 140 178 132 174 122" fill="none" stroke="#e4ddd0" stroke-width="4" stroke-linecap="round" opacity=".8"/>`
+        + plate(G, 'Bruno');
+    } },
+    { name: 'O Bardo', note: 'Rosto de triângulo invertido, chapéu com pena, sorriso de canto e alaúde', draw(G) {
+      const skin = '#e6b088', hair = '#3a2416';
+      return bg(G, '#244a96', '#3463b6')
+        + G.g('M150 300 L188 186 L198 190 L164 300 Z', '#7e4a1c')
+        + G.g(BODY, '#b0232b', ['M64 300 L84 244', 'M96 300 L104 236', 'M144 300 L136 236', 'M176 300 L156 244'])
+        + G.g('M88 230 Q120 254 152 230 L148 244 Q120 266 92 244 Z', '#e8b84a')
+        + G.g(NECK, '#c98d62')
+        + [[72, 132], [66, 152], [72, 172], [168, 132], [174, 152], [168, 172]].map(([x, y]) => G.g(circ(x, y, 12), hair, [], 3.4)).join('')
+        + G.g('M72 108 C72 98 168 98 168 108 C168 156 142 200 120 214 C98 200 72 156 72 108 Z', skin)
+        + G.eye(101, 140, 11, 11, 3, 2, 5.5) + G.eye(139, 140, 11, 11, 3, 2, 5.5)
+        + G.g('M89 134 C94 126 108 126 113 134 Z', skin, [], 3) + G.g('M127 134 C132 126 146 126 151 134 Z', skin, [], 3)
+        + G.ink('M86 124 Q98 112 114 120', 4.5) + G.ink('M126 118 Q140 110 154 118', 4.5)
+        + G.ink('M120 146 L114 170 Q120 175 127 170', 3.6)
+        + G.g('M96 182 C106 174 114 174 120 178 C126 174 134 174 144 182 C150 176 154 178 152 184 C142 186 130 182 120 182 C110 182 98 186 88 184 C86 178 90 176 96 182 Z', hair)
+        + G.ink('M104 190 Q122 202 138 186', 4)
+        + G.g('M112 204 L120 228 L128 204 Q120 208 112 204 Z', hair)
+        + G.g('M150 226 C176 216 206 230 208 262 C210 292 180 302 160 292 C138 280 132 236 150 226 Z', '#b5762e', ['M150 232 L178 300', 'M140 262 L206 262'])
+        + G.blk(circ(172, 266, 8))
+        + G.g('M40 108 C76 86 168 82 202 100 C170 114 78 118 40 108 Z', '#24703f')
+        + G.g('M76 104 C72 66 100 48 126 50 C152 52 168 70 164 100 Z', '#2f8a50', ['M112 52 L106 102', 'M140 52 L136 100'])
+        + G.g('M76 92 C104 86 136 84 164 88 L164 100 C136 96 104 98 76 104 Z', '#e8b84a')
+        + G.g('M150 74 C170 46 198 30 222 22 C210 48 186 70 158 88 Z', '#f2ecdc', ['M156 84 C178 60 198 44 218 28'])
+        + plate(G, 'O Bardo');
+    } },
+    { name: 'Caio', note: 'Rosto comprido, capuz de viajante, cicatriz e barba por fazer', draw(G) {
+      const skin = '#d7a07c';
+      return bg(G, '#3a4a5e', '#4c5f78')
+        + G.g('M40 300 C34 240 40 196 60 170 C50 110 76 60 120 56 C164 60 190 110 180 170 C200 196 206 240 200 300 Z', '#4a5f46', ['M60 170 L90 240', 'M180 170 L150 240'])
+        + G.g(BODY, '#5a6e54', ['M120 230 L120 300'])
+        + G.g(circ(120, 244, 10), '#e8b84a')
+        + G.g(NECK, '#b8855e')
+        + G.g('M94 86 C94 78 146 78 146 86 L150 178 C150 204 136 218 120 218 C104 218 90 204 90 178 Z', skin)
+        + G.g('M92 178 C96 208 108 218 120 218 C132 218 144 208 148 178 C140 194 130 200 120 200 C110 200 100 194 92 178 Z', '#a8784f')
+        + G.g('M76 196 C66 130 76 82 120 74 C164 82 174 130 164 196 C156 190 152 180 150 170 C152 130 146 104 136 98 C128 92 112 92 104 98 C94 104 88 130 90 170 C88 180 84 190 76 196 Z', '#3e5240', ['M92 82 L104 98', 'M148 82 L136 98'])
+        + G.eye(106, 136, 9, 8, 1, 1, 4.5) + G.eye(134, 136, 9, 8, -1, 1, 4.5)
+        + G.blk('M95 126 L118 130 L118 134 L96 132 Z') + G.blk('M145 126 L122 130 L122 134 L144 132 Z')
+        + G.ink('M120 140 L117 170 L126 170', 3.6)
+        + G.g('M96 146 L112 170 L108 173 L92 149 Z', '#e8857a', [], 2.6) + G.ink('M98 156 L104 152 M102 162 L108 158', 2.4)
+        + G.ink('M108 188 L132 188', 4)
+        + plate(G, 'Caio');
+    } },
+    { name: 'Duda', note: 'Rosto redondo, cabelo volumoso, argolas e xale colorido', draw(G) {
+      const skin = '#a86a48', hair = '#2a1a12';
+      const puffs = [[72, 120, 22], [84, 92, 22], [110, 76, 22], [140, 78, 22], [162, 96, 22], [172, 124, 20], [66, 150, 18], [176, 152, 18], [70, 176, 16], [172, 178, 16]];
+      return bg(G, '#8a5a1e', '#a87428')
+        + puffs.map(([x, y, r]) => G.g(circ(x, y, r), hair, [], 3.4)).join('')
+        + G.g(BODY, '#c0392b')
+        + G.g('M22 300 C28 258 60 236 100 232 L120 270 L140 232 C180 236 212 258 218 300 Z', '#1f8a8a', ['M52 254 L80 300', 'M188 254 L160 300', 'M100 232 L96 300', 'M140 232 L144 300'])
+        + [[68, 272], [112, 286], [170, 272], [134, 292]].map(([x, y]) => G.g(`M${x} ${y - 8} L${x + 7} ${y} L${x} ${y + 8} L${x - 7} ${y} Z`, '#e8b84a', [], 2.6)).join('')
+        + G.g(NECK, '#8f5a3c')
+        + G.g('M120 100 C152 100 172 122 172 152 C172 184 150 206 120 206 C90 206 68 184 68 152 C68 122 88 100 120 100 Z', skin)
+        + G.g('M80 120 C86 98 104 90 120 92 C136 90 154 98 160 120 C150 110 136 106 120 108 C104 106 90 110 80 120 Z', hair)
+        + G.eye(102, 146, 11, 12) + G.eye(138, 146, 11, 12)
+        + G.ink('M89 136 Q101 128 113 136', 3.4) + G.ink('M127 136 Q139 128 151 136', 3.4)
+        + G.ink('M90 132 L86 127 M94 130 L92 124 M150 132 L154 127 M146 130 L148 124', 2.6)
+        + G.ink('M88 122 Q100 116 112 122', 4.5) + G.ink('M128 122 Q140 116 152 122', 4.5)
+        + G.ink('M114 164 Q120 170 126 164', 3.6)
+        + G.g('M100 178 Q120 204 140 178 Z', '#5a1414', [], 3.4) + G.g('M104 179 L136 179 L134 186 L106 186 Z', '#f7f2e6', [], 2.4)
+        + G.g(circ(66, 180, 9), 'none', [], 4).replace('fill="none"', 'fill="none"') + `<circle cx="66" cy="180" r="9" fill="none" stroke="#e8b84a" stroke-width="4"/>`
+        + `<circle cx="174" cy="180" r="9" fill="none" stroke="${LEAD}" stroke-width="7"/><circle cx="174" cy="180" r="9" fill="none" stroke="#e8b84a" stroke-width="4"/>`
+        + plate(G, 'Duda');
+    } },
+    { name: 'Edu', note: 'Rosto de pera, chapéu de feltro, bigodão e avental de taverneiro', draw(G) {
+      const skin = '#f0bf98', hair = '#6b6b6b';
+      return bg(G, '#7a2a24', '#943a30')
+        + G.g(BODY, '#5a6ea8', ['M120 236 L120 300'])
+        + G.g('M84 238 L156 238 L162 300 L78 300 Z', '#f4efe2', ['M84 262 L156 262'])
+        + G.ink('M84 238 L70 232 M156 238 L170 232', 4)
+        + G.g(NECK, '#d8a27c')
+        + G.g(circ(62, 168, 11), skin) + G.g(circ(178, 168, 11), skin)
+        + G.g('M98 96 C104 88 136 88 142 96 C154 112 180 142 180 172 C180 200 154 214 120 214 C86 214 60 200 60 172 C60 142 86 112 98 96 Z', skin)
+        + G.ink('M92 200 Q120 212 148 200', 3)
+        + G.eye(104, 140, 9, 9, 0, 1, 5) + G.eye(136, 140, 9, 9, 0, 1, 5)
+        + G.ink('M95 151 Q104 156 113 151 M127 151 Q136 156 145 151', 2.6)
+        + G.ink('M92 128 L114 124 M126 124 L148 128', 5)
+        + G.g(circ(120, 162, 11), '#e8806a')
+        + G.g('M80 178 C90 162 108 162 120 170 C132 162 150 162 160 178 C166 186 174 180 176 172 C178 188 166 196 154 190 C142 186 130 180 120 180 C110 180 98 186 86 190 C74 196 62 188 64 172 C66 180 74 186 80 178 Z', hair)
+        + G.ink('M108 196 Q120 202 132 196', 3.6)
+        + G.g('M66 104 C76 96 164 96 174 104 C164 112 76 112 66 104 Z', '#4a3a2a')
+        + G.g('M86 102 C84 74 156 74 154 102 Z', '#5e4a34', ['M100 80 L100 102', 'M140 80 L140 102'])
+        + G.g('M86 94 C110 90 130 90 154 94 L154 101 C130 97 110 97 86 101 Z', '#b0232b')
+        + plate(G, 'Edu');
+    } },
+  ];
+
+  function art(p, small = false) {
+    const id = ++U, G = mk(id);
+    return `<svg viewBox="${small ? '30 40 180 200' : '0 0 240 300'}" role="img" aria-label="${p.name} em vitral">
+      <defs>
+        <clipPath id="c${id}"><path d="${ARCH}"/></clipPath>
+        <filter id="t${id}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="${id % 9 + 1}"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.3 .85"/></filter>
+        <pattern id="m${id}" width="240" height="300" patternUnits="userSpaceOnUse"><rect width="240" height="300" fill="#fff" filter="url(#t${id})" opacity=".3"/></pattern>
+        <radialGradient id="l${id}" gradientUnits="userSpaceOnUse" cx="110" cy="100" r="230"><stop offset="0" stop-color="#fff6d8" stop-opacity=".25"/><stop offset=".55" stop-color="#fff6d8" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+      </defs>
+      <g clip-path="url(#c${id})">${p.draw(G)}</g>
+      <path d="${ARCH}" fill="none" stroke="${LEAD}" stroke-width="12"/><path d="${ARCH}" fill="none" stroke="#b78a3a" stroke-width="5"/><path d="${ARCH}" fill="none" stroke="#f0cf80" stroke-width="1.2" opacity=".7"/>
+    </svg>`;
+  }
+  document.getElementById('grid').innerHTML = PEOPLE.map(p => `<figure>${art(p)}<figcaption><b>${p.name}</b>${p.note}</figcaption></figure>`).join('');
+  document.getElementById('minis').innerHTML = PEOPLE.map(p => art(p, true)).join('') + '<span>Pequeno, como ao lado do nome na mesa do celular</span>';
+}
+</script>
