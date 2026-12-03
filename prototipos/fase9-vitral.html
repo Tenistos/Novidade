@@ -1,0 +1,254 @@
+<title>Retratos em vitral</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (jogo), rico e luminoso
+   IDEA janelas de vitral de uma taverna: cada personagem é uma janela com chumbo e vidro colorido
+   PICTURE Ana, Bruno e O Bardo em vitral, grandes; abaixo, variações de fundo, arco, expressões e chapéus
+   COLOUR couro escuro #120c08, ouro #e0ac45, vidros em joias (rubi, safira, esmeralda, âmbar)
+   TYPE Jacquard 24 + Atkinson Hyperlegible
+   LAYOUT trio em destaque no topo; depois faixas de comparação; uma coluna no celular */
+:root{color-scheme:dark;--bg:#120c08;--panel:#1f150d;--ink:#f3e6cc;--mute:#bfa88a;--gold:#e0ac45;--line:#4d3522}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:400 clamp(40px,6vw,58px)/1 "Jacquard 24",serif;color:var(--gold);margin:0 0 8px}
+h2{font:400 30px/1 "Jacquard 24",serif;margin:34px 0 6px;color:var(--ink)}
+.lead,.sub{color:var(--mute);margin:0 0 16px;max-width:72ch}
+.row{display:grid;gap:18px;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));align-items:end}
+@media(max-width:820px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.row.big{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+figure svg{width:100%;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.big figure svg{max-width:330px}
+figcaption{font-size:14px;color:var(--mute);text-align:center}
+figcaption b{color:var(--ink);display:block;font-weight:700}
+.minis{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.minis svg{width:60px;height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.minis .t{font-size:13px;color:var(--mute)}
+.foot{color:var(--mute);font-size:14.5px;margin-top:28px}
+.foot b{color:var(--ink)}
+</style>
+
+<div class="band">
+  <h1>Retratos em vitral</h1>
+  <p class="lead">O vitral escolhido, mais elaborado. Cada pedaço de vidro tem textura e luz, as linhas de chumbo acompanham o rosto e as dobras da roupa, e o nome fica numa placa de vidro embaixo. Cada personagem tem suas próprias cores.</p>
+  <div class="row big" id="trio"></div>
+
+  <h2>Fundos</h2>
+  <p class="sub">O mesmo retrato com três fundos de janela.</p>
+  <div class="row" id="bgs"></div>
+
+  <h2>Formato do arco</h2>
+  <p class="sub">Arco gótico apontado (o de cima) ou arco pleno, redondo em cima.</p>
+  <div class="row" style="--n:2" id="arcs"></div>
+
+  <h2>Expressões</h2>
+  <p class="sub">O rosto muda sozinho durante o jogo: sobrancelha, olho e boca.</p>
+  <div class="row" style="--n:4" id="exps"></div>
+
+  <h2>Peças trocáveis</h2>
+  <p class="sub">A Ana com o que vai na cabeça de cada personagem: é assim que a montagem por peças funciona.</p>
+  <div class="row" style="--n:4" id="hats"></div>
+
+  <h2>Na mesa</h2>
+  <div class="minis" id="minis"></div>
+  <p class="foot">Diga qual fundo e qual arco prefere (por exemplo <b>losangos com arco gótico</b>) e o que mudaria no desenho. Depois disso, faço os outros personagens e todas as peças nesse estilo.</p>
+</div>
+
+<script>
+{
+  /* ================= peças de perfil (viewBox 240×300, olhando para a direita) ================= */
+  const BODY = 'M50 300 C52 252 82 226 120 220 L164 222 C200 230 218 262 220 300 Z';
+  const NECK = 'M126 186 L152 188 L158 228 L122 232 Z';
+  const EAR = 'M131 121 C122 115 113 126 116 138 C118 147 128 149 132 142 C129 139 127 134 128 129 C129 126 131 124 131 121 Z';
+  const EYES = {
+    neutro: { eye: 'M150 119 Q157 114 164 119 Q157 122 150 119 Z', brow: 'M147 110 Q157 103 167 108', pupil: [158, 118.5] },
+    feliz: { eye: 'M150 120 Q157 113 164 120', brow: 'M147 107 Q157 100 167 105', pupil: null },
+    surpreso: { eye: 'M150 118 Q157 111 164 118 Q157 124 150 118 Z', brow: 'M147 103 Q157 95 167 101', pupil: [158, 117.5] },
+    confiante: { eye: 'M150 120 Q157 117 164 120 Q157 122 150 120 Z', brow: 'M146 112 Q157 108 168 110', pupil: [158, 119.6] },
+  };
+  /* cada personagem: rosto (nariz e queixo próprios), boca por expressão, cabelo, roupa e objeto */
+  const CH = {
+    Bardo: {
+      name: 'O Bardo', skin: '#e9b68c', skinD: '#c98d62',
+      face: 'M106 120 C106 94 124 80 148 82 C162 84 168 96 168 108 L170 118 C172 124 184 134 186 140 C186 145 179 147 176 149 C178 153 176 157 172 159 C176 162 174 167 170 169 C170 178 165 186 155 190 C145 194 131 193 124 185 C112 172 106 152 106 120 Z',
+      cuts: ['M148 82 L140 128', 'M106 134 L148 158', 'M140 128 L186 140', 'M148 158 L155 190'],
+      mouth: { neutro: 'M174 156 Q168 158 162 156', feliz: 'M175 154 Q168 162 160 156', surpreso: 'M171 153 C175 156 174 161 169 161 C165 161 165 155 171 153 Z', confiante: 'M175 153 Q168 158 161 157' },
+      hairBack: { d: 'M108 104 C90 112 84 146 90 174 C96 198 114 212 132 204 C122 192 118 176 116 160 C114 140 114 124 120 110 Z', c: '#4a2c1a', curls: [[96, 150, 9], [92, 170, 9], [102, 188, 10], [116, 200, 9], [100, 130, 8]] },
+      beard: [{ d: 'M174 150 C166 152 158 158 148 156 C156 150 164 147 174 150 Z', c: '#3a2214' }, { d: 'M168 170 C166 180 160 188 154 190 C160 180 162 174 164 167 Z', c: '#3a2214' }],
+      body: { c: '#a3202a', c2: '#7c1620', folds: ['M84 300 L106 230', 'M122 300 L132 224', 'M160 300 L152 224', 'M198 300 L178 232', 'M60 266 L212 270'] },
+      collar: { d: 'M116 214 Q140 238 166 216 L162 232 Q140 250 118 230 Z', c: '#e8b84a' },
+      item: 'lute', hat: 'pena',
+      glass: { rays: ['#1d3c8a', '#2d5bb0', '#173273', '#3b67bd', '#24478f'], halo: '#e8b84a' },
+    },
+    Ana: {
+      name: 'Ana', skin: '#f1c9a2', skinD: '#d6a47a',
+      face: 'M108 120 C108 94 126 80 148 82 C162 84 167 96 167 108 L169 118 C171 124 178 132 179 137 C179 141 174 143 172 145 C174 148 173 152 169 154 C172 157 171 162 167 164 C166 174 160 182 152 186 C144 190 132 190 124 182 C114 170 108 150 108 120 Z',
+      cuts: ['M148 82 L141 128', 'M108 136 L146 156', 'M141 128 L178 136', 'M146 156 L152 186'],
+      mouth: { neutro: 'M170 152 Q166 154 161 153', feliz: 'M171 150 Q165 158 158 153', surpreso: 'M168 149 C171 151 171 156 167 156 C163 156 163 151 168 149 Z', confiante: 'M171 150 Q165 154 159 154' },
+      lips: '#b5383a',
+      hairBack: { d: 'M108 112 C96 124 96 150 104 168 L118 160 C112 146 112 130 116 118 Z', c: '#8a3a1c', braid: [[110, 172], [112, 186], [116, 200], [121, 214], [127, 228]] },
+      body: { c: '#2f6b3a', c2: '#1f4f2a', folds: ['M80 300 L104 232', 'M196 300 L178 234', 'M62 270 L214 272'], bodice: 'M118 226 L162 226 L152 300 L128 300 Z', lace: ['M126 240 L154 248', 'M154 240 L126 248', 'M126 258 L152 266', 'M152 258 L127 266', 'M127 276 L151 284', 'M151 276 L128 284'] },
+      collar: { d: 'M114 214 Q140 240 168 216 L170 226 Q140 254 112 226 Z', c: '#efe3c8' },
+      item: 'mug', hat: 'lenco',
+      glass: { rays: ['#5b2a7a', '#7a3a9a', '#4a1f66', '#8a4aa8', '#64307f'], halo: '#e8b84a' },
+    },
+    Bruno: {
+      name: 'Bruno', skin: '#d9a07a', skinD: '#b67e58',
+      face: 'M104 118 C104 92 122 78 146 80 C160 82 166 94 166 106 L168 116 C172 120 186 128 190 138 C192 146 184 150 178 150 C178 154 176 158 172 160 C176 163 174 168 170 170 C170 180 164 188 154 192 C144 196 130 195 122 187 C110 174 104 152 104 118 Z',
+      cuts: ['M146 80 L138 126', 'M138 126 L190 138'],
+      mouth: { neutro: 'M174 158 Q168 160 162 158', feliz: 'M176 156 Q168 164 160 158', surpreso: 'M171 155 C175 158 174 163 169 163 C165 163 165 157 171 155 Z', confiante: 'M176 155 Q168 160 161 159' },
+      hairBack: { d: 'M106 108 C98 116 98 134 104 148 L116 140 C112 128 112 118 116 110 Z M108 96 C112 84 126 78 140 80 C128 84 118 92 114 102 Z', c: '#5a3a24' },
+      beard: [{ d: 'M120 150 C116 178 128 204 150 210 C170 212 184 198 184 180 C184 170 180 164 176 162 C166 168 150 164 142 152 C136 158 128 156 120 150 Z', c: '#5a3a24', cuts: ['M134 176 L150 208', 'M156 168 L166 206'] }, { d: 'M180 150 C170 153 160 158 150 156 C158 150 168 147 180 150 Z', c: '#4a2c18' }],
+      body: { c: '#e8dcc0', c2: '#cbb894', folds: [], vest: 'M50 300 C52 256 78 232 112 224 L124 300 Z M220 300 C218 256 196 232 166 226 L156 300 Z', vestC: '#7a4422' },
+      collar: { d: 'M120 220 Q140 236 162 222 L158 234 Q140 246 122 232 Z', c: '#d8c8a2' },
+      item: 'pipe', hat: 'nenhum',
+      glass: { rays: ['#2f6a3a', '#3e8a4a', '#24552e', '#4a9a56', '#336f3e'], halo: '#e8b84a' },
+    },
+  };
+  /* o que vai na cabeça: cada chapéu é um conjunto de vidros */
+  const HATS = {
+    nenhum: [],
+    pena: [
+      { d: 'M114 88 C86 66 60 42 30 30 C48 54 74 74 108 94 Z', c: '#eee6d2', cuts: ['M110 91 C82 68 56 46 34 33'] },
+      { d: 'M108 96 C106 62 130 46 154 50 C172 54 180 70 178 94 Z', c: '#2d7a4a', cuts: ['M130 52 L126 94', 'M156 50 L152 92'] },
+      { d: 'M108 88 C132 84 158 82 178 86 L178 95 C156 91 132 93 108 97 Z', c: '#e8b84a' },
+      { d: 'M78 102 C110 84 172 78 208 92 C182 100 120 104 78 102 Z', c: '#226a3e', cuts: ['M120 98 L118 90', 'M160 94 L160 86'] },
+    ],
+    lenco: [
+      { d: 'M104 122 C96 92 116 70 146 70 C166 70 174 84 172 100 C152 92 128 96 112 114 Z', c: '#b3262a', cuts: ['M120 78 L130 100', 'M146 70 L148 94'] },
+      { d: 'M104 114 C88 110 82 126 92 134 C98 130 102 124 105 118 Z', c: '#8f1c22' },
+      { d: 'M94 130 C88 146 90 160 96 168 C100 156 100 144 98 132 Z', c: '#b3262a' },
+    ],
+    capuz: [
+      { d: 'M84 222 C70 176 72 104 112 72 C140 52 180 58 190 92 C192 104 186 110 178 104 C170 88 152 80 134 86 C112 94 104 122 106 154 C108 180 118 200 132 216 C118 224 98 228 84 222 Z', c: '#3d5a8a', cuts: ['M112 74 L124 100', 'M152 62 L150 84', 'M86 160 L106 166', 'M96 210 L120 200'] },
+    ],
+    coroa: [
+      { d: 'M110 96 L106 66 L120 80 L132 58 L144 78 L158 56 L166 80 L178 68 L176 96 C156 90 130 90 110 96 Z', c: '#e8b84a', cuts: ['M120 80 L122 94', 'M144 78 L144 92', 'M166 80 L164 93'] },
+      { d: 'M110 96 C130 90 156 90 176 96 L176 104 C156 98 130 98 110 104 Z', c: '#b88a2a' },
+    ],
+  };
+  const ITEMS = {
+    lute: [
+      { d: 'M184 232 C210 226 234 246 232 274 C230 300 204 306 186 296 C166 284 160 240 184 232 Z', c: '#b5762e', cuts: ['M186 236 L214 300', 'M168 262 L232 262'] },
+      { d: 'M178 240 L218 156 L227 160 L188 246 Z', c: '#7e4a1c' },
+      { d: 'M214 156 L236 142 L240 150 L222 162 Z', c: '#7e4a1c' },
+    ],
+    mug: [
+      { d: 'M178 228 L214 228 L212 280 L180 280 Z', c: '#a9a9a0', cuts: ['M180 244 L212 244', 'M181 264 L212 264'] },
+      { d: 'M213 238 C228 238 228 268 212 268 L212 260 C220 260 220 246 213 246 Z', c: '#8a8a82' },
+      { d: 'M174 230 C176 216 192 214 196 220 C200 212 216 214 218 230 Z', c: '#f6efe0' },
+    ],
+    pipe: [
+      { d: 'M170 160 L204 176 L202 183 L168 167 Z', c: '#6a3a18' },
+      { d: 'M198 170 C194 188 214 194 220 182 L222 160 L200 162 Z', c: '#8a4e22', cuts: ['M200 166 L221 165'] },
+    ],
+  };
+
+  /* ================= desenho em vitral ================= */
+  const LEAD = '#141210';
+  let U = 0;
+  const ARCH = {
+    gotico: 'M14 300 V132 C14 74 58 34 120 8 C182 34 226 74 226 132 V300 Z',
+    pleno: 'M14 300 V122 A106 106 0 0 1 226 122 V300 Z',
+  };
+  function glass(d, c, id, cuts = [], w = 3.2) {
+    // vidro: cor + textura (manchas) + luz interna; chumbo por cima com brilho fino
+    return `<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#mot${id})" opacity=".55"/><path d="${d}" fill="url(#lit${id})"/>`
+      + cuts.map(k => `<path d="${k}" fill="none" stroke="${LEAD}" stroke-width="${w * .8}" stroke-linecap="round"/>`).join('')
+      + `<path d="${d}" fill="none" stroke="${LEAD}" stroke-width="${w}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#6a655c" stroke-width=".7" stroke-linejoin="round" opacity=".7" transform="translate(-.6 -.6)"/>`;
+  }
+  function background(kind, ch, id) {
+    const g = ch.glass, L = [];
+    if (kind === 'raios') {
+      const cx = 140, cy = 112, R = 340;
+      for (let i = 0; i < 20; i++) {
+        const a0 = i / 20 * Math.PI * 2, a1 = (i + 1) / 20 * Math.PI * 2;
+        L.push(glass(`M${cx} ${cy} L${cx + Math.cos(a0) * R} ${cy + Math.sin(a0) * R} L${cx + Math.cos(a1) * R} ${cy + Math.sin(a1) * R} Z`, g.rays[i % 5], id));
+      }
+      L.push(glass(`M${cx} ${cy - 8} m-64 0 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0`, g.halo, id));
+      L.push(glass(`M${cx} ${cy - 8} m-50 0 a50 50 0 1 0 100 0 a50 50 0 1 0 -100 0`, '#f4d27a', id, [], 2));
+    } else if (kind === 'losangos') {
+      const s = 30, cols = ['#d9c38a', '#cdb06a', '#e3d29e', '#c2a35a'];
+      // losangos encaixados: linhas a cada meio losango, deslocadas meia largura uma sim, outra não
+      for (let r = 0, cy = -s; cy < 330; cy += s / 2, r++) for (let cx = (r % 2 ? s / 2 : 0) - s; cx < 280; cx += s) {
+        const k = (r + Math.round(cx / s)) & 3;
+        L.push(glass(`M${cx} ${cy - s / 2} L${cx + s / 2} ${cy} L${cx} ${cy + s / 2} L${cx - s / 2} ${cy} Z`, cols[k], id, [], 2.2));
+      }
+      L.push(glass('M140 104 m-58 0 a58 58 0 1 0 116 0 a58 58 0 1 0 -116 0', g.rays[1], id));
+    } else {
+      const sky = ['#0f1f4a', '#16285c', '#0c1a3e', '#1a2f68'];
+      const pts = [[0, 0], [80, 0], [160, 0], [240, 0], [0, 70], [60, 60], [130, 40], [200, 70], [240, 60], [0, 150], [70, 130], [240, 150], [0, 230], [60, 220], [240, 230], [0, 300], [240, 300]];
+      const tri = [[0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 8], [2, 8, 7], [2, 7, 6], [4, 5, 10], [4, 10, 9], [5, 6, 10], [6, 7, 11], [7, 8, 11], [9, 10, 13], [9, 13, 12], [10, 11, 14], [10, 14, 13], [12, 13, 15], [13, 14, 16], [13, 16, 15]];
+      tri.forEach((t, i) => L.push(glass(`M${t.map(j => pts[j].join(' ')).join(' L')} Z`, sky[i % 4], id, [], 2.4)));
+      L.push(glass('M196 52 m-24 0 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0', '#f1e3a8', id));
+      L.push(glass('M206 46 m-22 0 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0', sky[0], id, [], 2.4));
+      [[40, 40], [96, 24], [30, 110], [222, 120], [210, 190]].forEach(([x, y]) => L.push(glass(`M${x} ${y - 7} L${x + 4} ${y} L${x} ${y + 7} L${x - 4} ${y} Z`, '#f4d27a', id, [], 1.6)));
+    }
+    return L.join('');
+  }
+  function eyesHtml(ex, id) {
+    const E = EYES[ex], ink = LEAD;
+    return (E.pupil ? `<path d="${E.eye}" fill="#f4efe2" stroke="${ink}" stroke-width="2.2"/><circle cx="${E.pupil[0]}" cy="${E.pupil[1]}" r="2.5" fill="${ink}"/>` : `<path d="${E.eye}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`)
+      + `<path d="${E.brow}" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+  }
+  function vitral(who, o = {}) {
+    const ch = CH[who], id = ++U, ex = o.ex || 'neutro', bg = o.bg || 'raios', arch = ARCH[o.arch || 'gotico'], hatKey = o.hat ?? ch.hat, plate = o.plate !== false;
+    const L = [];
+    L.push(background(bg, ch, id));
+    const hat = HATS[hatKey] || [];
+    if (hatKey === 'pena') L.push(glass(hat[0].d, hat[0].c, id, hat[0].cuts));
+    if (hatKey === 'capuz') L.push(glass(hat[0].d, hat[0].c, id, hat[0].cuts));
+    // cabelo de trás
+    if (hatKey !== 'capuz') {
+      L.push(glass(ch.hairBack.d, ch.hairBack.c, id));
+      (ch.hairBack.curls || []).forEach(([x, y, r]) => L.push(glass(`M${x} ${y} m-${r} 0 a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 -${2 * r} 0`, ch.hairBack.c, id, [], 2.6)));
+    }
+    // roupa
+    L.push(glass(BODY, ch.body.c, id, ch.body.folds));
+    if (ch.body.vest) L.push(glass(ch.body.vest, ch.body.vestC, id, ['M70 270 L116 262', 'M204 270 L160 262']));
+    if (ch.body.bodice) L.push(glass(ch.body.bodice, ch.body.c2, id, ch.body.lace));
+    L.push(glass(ch.collar.d, ch.collar.c, id));
+    L.push(glass(NECK, ch.skinD, id));
+    if (ch.hairBack.braid && hatKey !== 'capuz') ch.hairBack.braid.forEach(([x, y]) => L.push(glass(`M${x} ${y - 9} C${x + 10} ${y - 8} ${x + 10} ${y + 8} ${x} ${y + 9} C${x - 9} ${y + 8} ${x - 9} ${y - 8} ${x} ${y - 9} Z`, ch.hairBack.c, id, [], 2.4)));
+    // rosto
+    L.push(glass(ch.face, ch.skin, id, ch.cuts));
+    L.push(glass(EAR, ch.skinD, id));
+    (ch.beard || []).forEach(b => L.push(glass(b.d, b.c, id, b.cuts || [])));
+    L.push(eyesHtml(ex, id));
+    const m = ch.mouth[ex];
+    L.push(ex === 'surpreso' ? `<path d="${m}" fill="#5a1a14" stroke="${LEAD}" stroke-width="2"/>` : `<path d="${m}" fill="none" stroke="${ch.lips || LEAD}" stroke-width="${ch.lips ? 3 : 2.4}" stroke-linecap="round"/>`);
+    // cabeça
+    hat.forEach((h, i) => { if ((hatKey === 'pena' || hatKey === 'capuz') && i === 0) return; L.push(glass(h.d, h.c, id, h.cuts || [])); });
+    if (hatKey === 'nenhum' && who === 'Ana') L.push(glass('M106 118 C100 92 120 74 146 76 C160 78 168 88 168 100 C150 92 128 96 114 112 Z', ch.hairBack.c, id, ['M126 84 L132 100']));
+    if (hatKey === 'nenhum' && who === 'Bardo') L.push(glass('M108 110 C104 86 124 74 148 76 C162 78 170 88 170 100 C150 92 128 94 114 108 Z', ch.hairBack.c, id, ['M128 80 L132 96']));
+    // objeto
+    (ITEMS[ch.item] || []).forEach(it => L.push(glass(it.d, it.c, id, it.cuts || [])));
+    if (ch.item === 'lute') L.push('<path d="M200 268 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0" fill="#2a1a0c"/>');
+    if (ch.item === 'pipe') L.push('<path d="M212 154 C206 144 216 136 210 126 C206 118 212 112 210 104" fill="none" stroke="#d8d2c4" stroke-width="3" stroke-linecap="round" opacity=".75"/>');
+    // placa com o nome
+    if (plate) L.push(glass('M48 258 H192 L200 270 L192 282 H48 L40 270 Z', '#e8c46a', id) + `<text x="120" y="277" text-anchor="middle" font-family="'Jacquard 24', serif" font-size="19" fill="#3a1608">${ch.name}</text>`);
+    return `<svg viewBox="0 0 240 300" role="img" aria-label="${ch.name} em vitral">
+      <defs>
+        <clipPath id="cl${id}"><path d="${arch}"/></clipPath>
+        <filter id="tx${id}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="${id % 9 + 1}"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.4 .9"/></filter>
+        <pattern id="mot${id}" width="240" height="300" patternUnits="userSpaceOnUse"><rect width="240" height="300" fill="#fff" filter="url(#tx${id})" opacity=".35"/></pattern>
+        <radialGradient id="lit${id}" cx=".45" cy=".3" r=".75" gradientUnits="userSpaceOnUse" fx="130" fy="90" r2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".28"/><stop offset=".6" stop-color="#fff6d8" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+      </defs>
+      <g clip-path="url(#cl${id})">${L.join('')}</g>
+      <path d="${arch}" fill="none" stroke="${LEAD}" stroke-width="11"/><path d="${arch}" fill="none" stroke="#b78a3a" stroke-width="4.5"/><path d="${arch}" fill="none" stroke="#f0cf80" stroke-width="1" opacity=".7"/>
+    </svg>`;
+  }
+
+  /* ================= página ================= */
+  const fig = (svg, t, s = '') => `<figure>${svg}<figcaption><b>${t}</b>${s}</figcaption></figure>`;
+  document.getElementById('trio').innerHTML = ['Ana', 'Bruno', 'Bardo'].map(w => fig(vitral(w), CH[w].name, w === 'Ana' ? 'Lenço vermelho, tranças, caneca' : w === 'Bruno' ? 'Barba cheia, colete de couro, cachimbo' : 'Chapéu com pena, gibão, alaúde')).join('');
+  document.getElementById('bgs').innerHTML = [['raios', 'Raios de luz', 'Com auréola dourada'], ['losangos', 'Losangos', 'Vidro de janela de taverna'], ['noite', 'Céu da noite', 'Lua e estrelas']].map(([k, t, s]) => fig(vitral('Bardo', { bg: k }), t, s)).join('');
+  document.getElementById('arcs').innerHTML = [['gotico', 'Arco gótico', 'Apontado em cima'], ['pleno', 'Arco pleno', 'Redondo em cima']].map(([k, t, s]) => fig(vitral('Ana', { arch: k }), t, s)).join('');
+  document.getElementById('exps').innerHTML = [['neutro', 'Neutro'], ['feliz', 'Feliz'], ['surpreso', 'Surpreso'], ['confiante', 'Confiante']].map(([k, t]) => fig(vitral('Bruno', { ex: k, plate: false }), t)).join('');
+  document.getElementById('hats').innerHTML = [['lenco', 'Lenço', 'da Ana'], ['pena', 'Chapéu com pena', 'do Bardo'], ['capuz', 'Capuz', 'do Caio'], ['coroa', 'Coroa', 'do Rei (loja)']].map(([k, t, s]) => fig(vitral('Ana', { hat: k, plate: false }), t, s)).join('');
+  document.getElementById('minis').innerHTML = ['Ana', 'Bruno', 'Bardo'].map(w => vitral(w, { plate: false }).replace('viewBox="0 0 240 300"', 'viewBox="20 10 210 250"')).join('') + '<span class="t">Pequeno, como ao lado do nome na mesa do celular</span>';
+}
+</script>
