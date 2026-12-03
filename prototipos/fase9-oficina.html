@@ -1,0 +1,294 @@
+<title>Oficina do Vidraceiro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (jogo), divertido
+   IDEA a galeria de janelas da taverna: cada frequentador é um vitral de traço de HQ, com chumbo grosso no lugar da tinta
+   PICTURE os seis personagens de frente, cada um com formato de rosto próprio
+   COLOUR couro escuro #120c08, ouro #e0ac45; vidros em cores de joia por personagem
+   TYPE Jacquard 24 + Atkinson Hyperlegible
+   LAYOUT grade de 3 por linha no computador, 2 em tela média, 1 no celular; prévia pequena no fim */
+:root{color-scheme:dark;--bg:#120c08;--ink:#f3e6cc;--mute:#bfa88a;--gold:#e0ac45}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:400 clamp(40px,6vw,58px)/1 "Jacquard 24",serif;color:var(--gold);margin:0 0 8px}
+h2{font:400 30px/1 "Jacquard 24",serif;margin:34px 0 8px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+figure svg{width:100%;max-width:320px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+figcaption{text-align:center;font-size:14px;color:var(--mute)}
+figcaption b{display:block;color:var(--ink);font-size:15px}
+.minis{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.minis svg{width:58px;height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55))}
+.minis span{font-size:13px;color:var(--mute)}
+.foot{color:var(--mute);font-size:14.5px;margin-top:24px}
+.foot b{color:var(--ink)}
+</style>
+
+<div class="band">
+  <h1>Oficina do Vidraceiro</h1>
+  <p class="lead">As dez janelas à venda, no traço de vitral aprovado. Cada uma tem rosto próprio, a moldura que combina com ela (ouro, prata, ferro ou ouro real) e o preço em cacos. Comprar uma janela libera todos os vidros dela para montar o seu personagem.</p>
+  <div class="grid" id="grid"></div>
+  <h2>Na mesa</h2>
+  <div class="minis" id="minis"></div>
+  <p class="foot">Diga o que gostou e o que mudaria em cada um, por exemplo <b>"Ferreiro mais musculoso"</b> ou <b>"Rainha com outra cor de vestido"</b>.</p>
+</div>
+
+<script>
+{
+  const LEAD = '#141210';
+  let U = 0;
+  const ARCH = 'M14 300 V132 C14 74 58 34 120 8 C182 34 226 74 226 132 V300 Z';
+  const NECK = 'M104 196 L136 196 L140 236 L100 236 Z';
+  const BODY = 'M22 300 C26 252 66 228 120 226 C174 228 214 252 218 300 Z';
+  const circ = (x, y, r) => `M${x} ${y} m-${r} 0 a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 -${2 * r} 0`;
+  const ell = (x, y, rx, ry) => `M${x} ${y} m-${rx} 0 a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 -${2 * rx} 0`;
+
+  /* ---------- peças de desenho ---------- */
+  function mk(id) {
+    const g = (d, c, cuts = [], w = 4) => `<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#m${id})" opacity=".5"/><path d="${d}" fill="url(#l${id})"/>`
+      + cuts.map(k => `<path d="${k}" fill="none" stroke="${LEAD}" stroke-width="${w * .75}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+      + `<path d="${d}" fill="none" stroke="${LEAD}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    const ink = (d, w = 4, cap = 'round') => `<path d="${d}" fill="none" stroke="${LEAD}" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+    const blk = d => `<path d="${d}" fill="${LEAD}"/>`;
+    // olhos de HQ: branco grande, pupila, brilho
+    const eye = (x, y, rx = 11, ry = 13, px = 0, py = 2, pr = 6) => g(ell(x, y, rx, ry), '#f7f2e6', [], 3.4) + blk(circ(x + px, y + py, pr)) + `<circle cx="${x + px - 2}" cy="${y + py - 2.5}" r="2" fill="#fff"/>`;
+    return { g, ink, blk, eye };
+  }
+  /* fundo: losangos de vidro nas cores do personagem */
+  function bg(G, c1, c2) {
+    let s = '';
+    const S = 34;
+    for (let r = 0, cy = -S; cy < 330; cy += S / 2, r++) for (let cx = (r % 2 ? S / 2 : 0) - S; cx < 280; cx += S) {
+      s += G.g(`M${cx} ${cy - S / 2} L${cx + S / 2} ${cy} L${cx} ${cy + S / 2} L${cx - S / 2} ${cy} Z`, (r + Math.round(cx / S)) % 3 ? c1 : c2, [], 2.6);
+    }
+    return s;
+  }
+  const plate = (G, name, fs = 20) => G.g('M46 262 H194 L202 274 L194 286 H46 L38 274 Z', '#e8c46a', [], 3.4) + `<text x="120" y="281" text-anchor="middle" font-family="'Jacquard 24', serif" font-size="${fs}" fill="#3a1608">${name}</text>`;
+
+  /* ---------- os seis ---------- */
+  const moon = (x, y) => `M${x - 6} ${y - 7} A10 10 0 1 0 ${x + 6} ${y + 8} A8 8 0 1 1 ${x - 6} ${y - 7} Z`;
+  const PEOPLE = [
+    { name: 'O Bardo', price: 400, frame: 'ouro', note: 'Rosto de triângulo invertido, chapéu com pena, sorriso de canto e alaúde', draw(G) {
+      const skin = '#e6b088', hair = '#3a2416';
+      return bg(G, '#244a96', '#3463b6')
+        + G.g('M150 300 L188 186 L198 190 L164 300 Z', '#7e4a1c')
+        + G.g(BODY, '#b0232b', ['M64 300 L84 244', 'M96 300 L104 236', 'M144 300 L136 236', 'M176 300 L156 244'])
+        + G.g('M88 230 Q120 254 152 230 L148 244 Q120 266 92 244 Z', '#e8b84a')
+        + G.g(NECK, '#c98d62')
+        + [[72, 132], [66, 152], [72, 172], [168, 132], [174, 152], [168, 172]].map(([x, y]) => G.g(circ(x, y, 12), hair, [], 3.4)).join('')
+        + G.g('M72 108 C72 98 168 98 168 108 C168 156 142 200 120 214 C98 200 72 156 72 108 Z', skin)
+        + G.eye(101, 140, 11, 11, 3, 2, 5.5) + G.eye(139, 140, 11, 11, 3, 2, 5.5)
+        + G.g('M89 134 C94 126 108 126 113 134 Z', skin, [], 3) + G.g('M127 134 C132 126 146 126 151 134 Z', skin, [], 3)
+        + G.ink('M86 124 Q98 112 114 120', 4.5) + G.ink('M126 118 Q140 110 154 118', 4.5)
+        + G.ink('M120 146 L114 170 Q120 175 127 170', 3.6)
+        + G.g('M96 182 C106 174 114 174 120 178 C126 174 134 174 144 182 C150 176 154 178 152 184 C142 186 130 182 120 182 C110 182 98 186 88 184 C86 178 90 176 96 182 Z', hair)
+        + G.ink('M104 190 Q122 202 138 186', 4)
+        + G.g('M112 204 L120 228 L128 204 Q120 208 112 204 Z', hair)
+        + G.g('M150 226 C176 216 206 230 208 262 C210 292 180 302 160 292 C138 280 132 236 150 226 Z', '#b5762e', ['M150 232 L178 300', 'M140 262 L206 262'])
+        + G.blk(circ(172, 266, 8))
+        + G.g('M40 108 C76 86 168 82 202 100 C170 114 78 118 40 108 Z', '#24703f')
+        + G.g('M76 104 C72 66 100 48 126 50 C152 52 168 70 164 100 Z', '#2f8a50', ['M112 52 L106 102', 'M140 52 L136 100'])
+        + G.g('M76 92 C104 86 136 84 164 88 L164 100 C136 96 104 98 76 104 Z', '#e8b84a')
+        + G.g('M150 74 C170 46 198 30 222 22 C210 48 186 70 158 88 Z', '#f2ecdc', ['M156 84 C178 60 198 44 218 28'])
+        + plate(G, 'O Bardo');
+    } },
+    { name: 'A Cartomante', price: 450, frame: 'prata', note: 'Rosto oval, lenço com moedas, brincos de lua, xale de franjas e bola de cristal', draw(G) {
+      const skin = '#e2a982', hair = '#1f1a2e';
+      return bg(G, '#1f6a6a', '#2a8282')
+        + G.g('M72 130 C64 170 66 220 80 240 L100 230 C92 200 92 160 96 130 Z M168 130 C176 170 174 220 160 240 L140 230 C148 200 148 160 144 130 Z', hair)
+        + G.g(BODY, '#5a2a7a')
+        + G.g('M22 300 C30 256 64 234 104 230 L120 262 L136 230 C176 234 210 256 218 300 Z', '#c0392b', ['M60 250 L76 300', 'M180 250 L164 300'])
+        + G.ink('M106 236 l-4 9 M110 244 l-4 9 M114 252 l-4 9 M134 236 l4 9 M130 244 l4 9 M126 252 l4 9', 3)
+        + G.g(NECK, '#c98d68')
+        + G.g(ell(120, 154, 46, 56), skin)
+        + G.g('M70 142 C64 102 90 80 120 80 C150 80 176 102 170 142 C160 122 142 112 120 112 C98 112 80 122 70 142 Z', '#e8b84a', ['M120 80 L120 112'])
+        + [[76, 132], [88, 121], [104, 114], [120, 112], [136, 114], [152, 121], [164, 132]].map(([x, y]) => G.g(circ(x, y + 4, 5), '#f6dc84', [], 2.6)).join('')
+        + G.eye(102, 150, 11, 12, 0, 3, 6) + G.eye(138, 150, 11, 12, 0, 3, 6)
+        + G.g('M90 145 C94 136 110 136 114 145 Z', skin, [], 3) + G.g('M126 145 C130 136 146 136 150 145 Z', skin, [], 3)
+        + G.ink('M88 132 Q102 124 114 130', 3.6) + G.ink('M126 130 Q138 124 152 132', 3.6)
+        + G.ink('M120 158 L116 176 Q120 180 125 177', 3.4)
+        + G.g('M106 190 Q120 198 134 190 Q120 194 106 190 Z', '#8a1f3a', [], 3.2)
+        + G.g(moon(70, 178), '#dfe6ee', [], 2.6) + G.g(moon(170, 178), '#dfe6ee', [], 2.6)
+        + G.g(circ(194, 228, 18), '#9ad0e8', ['M184 220 Q190 212 198 214']) + G.g('M178 244 L210 244 L204 256 L184 256 Z', '#7a4a20')
+        + plate(G, 'A Cartomante', 16);
+    } },
+    { name: 'O Ferreiro', price: 450, frame: 'ferro', note: 'Queixo largo, careca, barba ruiva, avental de couro e martelo no ombro', draw(G) {
+      const skin = '#e0a07a', beard = '#c0541c';
+      return bg(G, '#8a3a14', '#b0521c')
+        + G.g('M150 236 L200 120 L208 124 L160 240 Z', '#7a4a20')
+        + G.g('M184 98 L222 114 L214 136 L176 120 Z', '#7a7a80', ['M198 106 L192 126'])
+        + G.g(BODY, '#8a5a3a')
+        + G.g('M70 300 L74 236 L166 236 L170 300 Z', '#5a3420', ['M120 246 L120 300'])
+        + G.ink('M74 236 L92 226 M166 236 L148 226', 4)
+        + G.g('M96 196 L144 196 L150 236 L90 236 Z', '#c88a62')
+        + G.g(circ(64, 150, 12), skin) + G.g(circ(176, 150, 12), skin)
+        + G.g('M80 96 H160 Q174 96 176 112 L178 168 Q178 200 150 212 H90 Q62 200 62 168 L64 112 Q66 96 80 96 Z', skin)
+        + '<path d="M90 112 Q100 103 114 106" stroke="#fff" stroke-width="5" opacity=".55" fill="none" stroke-linecap="round"/>'
+        + G.g('M62 160 C60 210 88 240 120 242 C152 240 180 210 178 160 C170 180 152 186 140 182 C134 174 126 172 120 172 C114 172 106 174 100 182 C88 186 70 180 62 160 Z', beard, ['M90 198 L96 226', 'M150 198 L144 226', 'M120 192 L120 238'])
+        + G.g('M82 126 L114 122 L114 132 L84 134 Z', beard) + G.g('M158 126 L126 122 L126 132 L156 134 Z', beard)
+        + G.eye(100, 145, 8, 8, 0, 1, 4.5) + G.eye(140, 145, 8, 8, 0, 1, 4.5)
+        + G.g(ell(120, 162, 12, 10), '#e8846a')
+        + G.g('M94 182 C104 172 114 172 120 178 C126 172 136 172 146 182 C136 190 128 188 120 184 C112 188 104 190 94 182 Z', '#a8441a')
+        + G.ink('M110 195 Q120 199 130 195', 3.6)
+        + plate(G, 'O Ferreiro', 17);
+    } },
+    { name: 'A Caçadora', price: 500, frame: 'ouro', note: 'Rosto anguloso, capuz verde, aljava com flechas e falcão no ombro', draw(G) {
+      const skin = '#d9a27c', hair = '#6a3a1a';
+      return bg(G, '#245a2c', '#2f7038')
+        + G.ink('M52 138 L42 108 M60 136 L56 104 M68 134 L68 104', 3.4)
+        + G.g('M36 110 L46 100 L48 114 Z', '#c8302c', [], 2.6) + G.g('M50 104 L58 94 L62 106 Z', '#c8302c', [], 2.6) + G.g('M62 104 L68 92 L74 104 Z', '#c8302c', [], 2.6)
+        + G.g('M44 140 L72 132 L96 236 L68 244 Z', '#7a4a20', ['M54 172 L80 164'])
+        + G.g(BODY, '#5a3a22')
+        + G.g('M22 300 C30 256 66 232 108 228 L120 250 L132 228 C174 232 210 256 218 300 Z', '#3a6a3a')
+        + G.g(NECK, '#b8855e')
+        + G.g('M66 200 C56 140 70 84 120 72 C170 84 184 140 174 200 C168 180 164 150 162 130 C156 104 140 94 120 94 C100 94 84 104 78 130 C76 150 72 180 66 200 Z', '#2f6a34', ['M120 72 L120 94'])
+        + G.g('M84 110 L120 100 L156 110 L160 160 L138 206 L102 206 L80 160 Z', skin)
+        + G.g('M80 134 C80 108 98 98 120 98 C142 98 160 108 160 134 C150 120 136 114 122 120 C110 112 94 118 80 134 Z', hair)
+        + G.eye(103, 150, 10, 9, 2, 1, 5) + G.eye(137, 150, 10, 9, 2, 1, 5)
+        + G.ink('M90 136 L114 140', 5) + G.ink('M126 140 L150 136', 5)
+        + G.ink('M120 154 L116 174 L124 174', 3.4)
+        + G.ink('M106 190 Q122 194 134 186', 4)
+        + G.g('M160 240 C150 214 160 190 178 186 C196 184 206 200 204 222 C202 236 190 244 176 244 Z', '#8a6a4a', ['M168 228 L198 226'])
+        + G.g('M170 214 C176 206 192 206 196 216 C192 228 178 230 170 222 Z', '#eadcc0', [], 3)
+        + G.g(circ(184, 182, 13), '#8a6a4a') + G.blk('M178 180 L194 176 L194 186 Z')
+        + `<circle cx="188" cy="181" r="2.6" fill="#f4d27a"/>`
+        + G.g('M196 182 L208 188 L196 192 Z', '#e8b84a', [], 2.6)
+        + plate(G, 'A Caçadora', 17);
+    } },
+    { name: 'O Alquimista', price: 550, frame: 'ouro', note: 'Rosto comprido, cabelo espetado, óculos redondos, manto manchado e frasco', draw(G) {
+      const skin = '#efc4a0', hair = '#e8e4d8';
+      return bg(G, '#3a2a6a', '#4f3a8a')
+        + G.g(BODY, '#4a3a7a', ['M120 232 L120 300'])
+        + G.g(ell(78, 272, 11, 7), '#7ac06a', [], 2.6) + G.g(ell(150, 284, 9, 6), '#e8b84a', [], 2.6) + G.g(ell(96, 250, 6, 4), '#c8302c', [], 2.4)
+        + G.g(NECK, '#d8a888')
+        + G.g('M66 150 L54 118 L76 122 L70 90 L94 106 L98 72 L116 96 L130 68 L140 98 L162 78 L158 108 L182 102 L170 128 L188 140 L172 152 Z', hair)
+        + G.g('M120 100 C146 100 158 120 158 150 C158 186 142 214 120 216 C98 214 82 186 82 150 C82 120 94 100 120 100 Z', skin)
+        + G.g('M88 122 L114 128 L112 135 L90 132 Z', hair) + G.g('M152 122 L126 128 L128 135 L150 132 Z', hair)
+        + G.g(circ(104, 148, 16), '#cfe6ee', [], 4) + G.g(circ(136, 148, 16), '#cfe6ee', [], 4)
+        + G.blk(circ(107, 149, 5.5)) + G.blk(circ(133, 149, 5.5)) + '<circle cx="105" cy="147" r="2" fill="#fff"/><circle cx="131" cy="147" r="2" fill="#fff"/>'
+        + G.ink('M117 146 Q120 141 123 146', 4) + G.ink('M88 146 L80 140 M152 146 L160 140', 4)
+        + G.g('M116 162 L123 162 L130 186 Q120 192 110 186 Z', '#e8a888')
+        + G.g('M104 198 Q120 210 136 198 Q120 203 104 198 Z', '#7a2a24', [], 3)
+        + G.g('M176 196 L188 196 L188 212 L176 212 Z', '#cfe6ee')
+        + G.g('M168 212 L196 212 L208 250 Q182 260 156 250 Z', '#7ac06a', ['M162 232 L202 232'])
+        + G.g(circ(181, 186, 5), '#c8f0a8', [], 2.4) + G.g(circ(188, 172, 4), '#c8f0a8', [], 2.4) + G.g(circ(180, 160, 3), '#c8f0a8', [], 2)
+        + plate(G, 'O Alquimista', 16);
+    } },
+    { name: 'A Ladra', price: 600, frame: 'ouro', note: 'Rosto de losango, capuz escuro, tapa-olho, lenço no rosto e adaga', draw(G) {
+      const skin = '#c99272';
+      return bg(G, '#1a2238', '#26304c')
+        + G.g(BODY, '#2a2a34', ['M80 300 L96 240', 'M160 300 L144 240'])
+        + G.g(NECK, '#a8785a')
+        + G.g('M60 220 C48 150 66 80 120 66 C174 80 192 150 180 220 C172 196 168 160 164 136 C158 106 142 92 120 92 C98 92 82 106 76 136 C72 160 68 196 60 220 Z', '#3a3a48', ['M120 66 L120 92'])
+        + G.g('M120 96 L162 140 L148 196 L120 214 L92 196 L78 140 Z', skin)
+        + G.g('M84 170 L156 170 L150 198 L120 218 L90 198 Z', '#7a1f2a', ['M98 190 L142 190'])
+        + G.ink('M82 128 L96 140 M112 142 L160 126', 4)
+        + G.g(ell(103, 147, 13, 11), '#141210')
+        + G.eye(138, 147, 10, 10, 1, 1, 5)
+        + G.ink('M88 128 L114 134', 5) + G.ink('M126 130 Q138 120 152 126', 5)
+        + G.ink('M120 152 L117 164 L124 164', 3.4)
+        + G.g('M175 240 L175 196 L180 178 L185 196 L185 240 Z', '#c8ccd4', ['M180 186 L180 236'])
+        + G.g('M164 240 L196 240 L196 248 L164 248 Z', '#e8b84a') + G.g('M176 248 L184 248 L186 276 L174 276 Z', '#5a3a22')
+        + plate(G, 'A Ladra', 18);
+    } },
+    { name: 'O Cavaleiro', price: 750, frame: 'ferro', note: 'Elmo com viseira levantada, pluma vermelha, armadura e capa', draw(G) {
+      const skin = '#e8b48c';
+      return bg(G, '#7a1c1c', '#962626')
+        + G.g('M22 300 C24 240 50 216 80 212 L160 212 C190 216 216 240 218 300 Z', '#b0232b')
+        + G.g('M40 300 C44 258 76 234 120 232 C164 234 196 258 200 300 Z', '#a8acb4', ['M120 236 L120 300', 'M58 272 L182 272'])
+        + G.g(ell(60, 248, 26, 18), '#c4c8d0', ['M42 248 L78 248']) + G.g(ell(180, 248, 26, 18), '#c4c8d0', ['M162 248 L198 248'])
+        + G.g('M112 74 C102 40 132 22 154 30 C140 40 134 56 130 74 Z', '#c8302c')
+        + G.g('M66 196 C58 130 70 76 120 70 C170 76 182 130 174 196 Z', '#b8bcc4', ['M120 70 L120 100', 'M70 160 L88 160', 'M170 160 L152 160'])
+        + G.g('M88 122 H152 V188 Q120 206 88 188 Z', skin)
+        + G.g('M74 114 C80 92 160 92 166 114 L166 124 C160 112 80 112 74 124 Z', '#8a8e96', ['M96 104 L96 116', 'M120 102 L120 114', 'M144 104 L144 116'])
+        + G.eye(104, 148, 9, 10, 0, 1, 5) + G.eye(136, 148, 9, 10, 0, 1, 5)
+        + G.ink('M92 134 L114 132', 5) + G.ink('M126 132 L148 134', 5)
+        + G.ink('M120 152 L116 170 L124 170', 3.4)
+        + G.ink('M106 180 Q120 189 134 180', 4) + G.ink('M120 192 L120 198', 3)
+        + plate(G, 'O Cavaleiro', 17);
+    } },
+    { name: 'A Feiticeira', price: 800, frame: 'prata', note: 'Chapéu pontudo, cabelo prateado, capa estrelada e corvo no ombro', draw(G) {
+      const skin = '#f0d0c0', hair = '#d8dce6';
+      return bg(G, '#1e1a4a', '#2c2766')
+        + G.g('M68 120 C56 180 60 240 76 262 L104 236 C92 200 90 160 94 124 Z M172 120 C184 180 180 240 164 262 L136 236 C148 200 150 160 146 124 Z', hair, ['M80 160 L78 230', 'M160 160 L162 230'])
+        + G.g(BODY, '#2a2466')
+        + [[150, 262], [186, 276], [124, 290], [104, 256]].map(([x, y]) => G.g(`M${x} ${y - 7} L${x + 4} ${y} L${x} ${y + 7} L${x - 4} ${y} Z`, '#f4d27a', [], 2)).join('')
+        + G.g(NECK, '#d8b0a0')
+        + G.g('M120 104 C144 104 156 124 156 152 C156 184 140 206 120 210 C100 206 84 184 84 152 C84 124 96 104 120 104 Z', skin)
+        + G.g('M84 114 L124 16 L150 32 L140 58 L156 112 Z', '#3a2a7a', ['M98 82 L148 78'])
+        + G.g('M86 100 L154 98 L156 112 L84 114 Z', '#e8b84a')
+        + G.g('M48 118 C80 102 160 102 192 118 C160 128 80 128 48 118 Z', '#3a2a7a')
+        + G.eye(103, 150, 11, 9, 2, 1, 5) + G.eye(137, 150, 11, 9, 2, 1, 5)
+        + G.ink('M91 148 L84 142 M149 148 L156 142', 3)
+        + G.ink('M90 136 Q102 128 114 134', 3.6) + G.ink('M126 134 Q138 128 150 136', 3.6)
+        + G.ink('M120 156 L117 172 L123 172', 3)
+        + G.g('M108 186 Q120 194 132 186 Q120 190 108 186 Z', '#6a1f4a', [], 3)
+        + G.g('M40 252 C38 224 54 206 74 208 C92 212 98 232 90 250 C80 264 52 266 40 252 Z', '#2a2a36', ['M50 232 L82 236'])
+        + G.g(circ(66, 200, 13), '#2a2a36') + G.g('M54 200 L38 206 L54 208 Z', '#e8b84a', [], 2.4)
+        + '<circle cx="62" cy="197" r="2.8" fill="#f4d27a"/>'
+        + plate(G, 'A Feiticeira', 16);
+    } },
+    { name: 'O Rei', price: 900, frame: 'ouro real', note: 'Rosto largo, coroa com pedras, manto de arminho e barba branca', draw(G) {
+      const skin = '#f0c49c', beard = '#f2f0ea';
+      return bg(G, '#7a5a14', '#9a7418')
+        + G.g(BODY, '#a8232b')
+        + G.g('M36 270 C44 238 80 222 120 222 C160 222 196 238 204 270 C180 252 150 246 120 246 C90 246 60 252 36 270 Z', '#f4f0e6')
+        + [[60, 252], [90, 238], [150, 238], [180, 252]].map(([x, y]) => G.blk(`M${x} ${y} l-3 7 l6 0 Z`)).join('')
+        + G.g(NECK, '#d8a27c')
+        + G.g(ell(120, 152, 52, 54), skin)
+        + G.g('M68 158 C66 214 92 244 120 246 C148 244 174 214 172 158 C164 180 148 186 136 182 C130 174 126 172 120 172 C114 172 110 174 104 182 C92 186 76 180 68 158 Z', beard, ['M96 198 L102 232', 'M144 198 L138 232', 'M120 192 L120 244'])
+        + G.g('M92 182 C104 172 114 172 120 178 C126 172 136 172 148 182 C138 190 128 188 120 184 C112 188 102 190 92 182 Z', beard)
+        + G.eye(102, 142, 9, 9, 0, 1, 5) + G.eye(138, 142, 9, 9, 0, 1, 5)
+        + G.g('M84 128 L114 122 L114 132 L86 136 Z', beard) + G.g('M156 128 L126 122 L126 132 L154 136 Z', beard)
+        + G.g(ell(120, 162, 10, 10), '#e8907a')
+        + G.g('M70 112 L66 62 L88 84 L104 52 L120 80 L136 52 L152 84 L174 62 L170 112 C140 104 100 104 70 112 Z', '#e8b84a', ['M88 84 L90 106', 'M120 80 L120 104', 'M152 84 L150 106'])
+        + G.g('M70 106 C100 98 140 98 170 106 L170 116 C140 108 100 108 70 116 Z', '#c8962a')
+        + G.g(circ(120, 96, 6), '#c8302c', [], 2.6) + G.g(circ(94, 99, 5), '#2a5ab8', [], 2.6) + G.g(circ(146, 99, 5), '#2a8a4a', [], 2.6)
+        + plate(G, 'O Rei', 20);
+    } },
+    { name: 'A Rainha', price: 900, frame: 'ouro real', note: 'Rosto de coração, coque alto, tiara, vestido de veludo e colar de rubi', draw(G) {
+      const skin = '#f2cdb0', hair = '#3a1e14';
+      return bg(G, '#5a1430', '#781a40')
+        + G.g(BODY, '#5a1a6a', ['M76 300 L92 244', 'M164 300 L148 244'])
+        + G.g(NECK, '#dcae94')
+        + `<path d="M88 232 Q120 254 152 232" fill="none" stroke="${LEAD}" stroke-width="6"/><path d="M88 232 Q120 254 152 232" fill="none" stroke="#e8b84a" stroke-width="3"/>`
+        + G.g('M120 246 L129 257 L120 270 L111 257 Z', '#c8102e', [], 3)
+        + G.g(circ(120, 74, 20), hair)
+        + G.g('M70 152 C62 104 88 82 120 82 C152 82 178 104 170 152 C162 128 146 116 120 116 C94 116 78 128 70 152 Z', hair)
+        + G.g('M120 104 C148 104 164 124 164 152 C164 184 144 208 120 214 C96 208 76 184 76 152 C76 124 92 104 120 104 Z', skin)
+        + G.g('M84 114 L96 96 L108 106 L120 84 L132 106 L144 96 L156 114 C140 108 100 108 84 114 Z', '#e8e4ec', ['M120 86 L120 110'])
+        + G.g(circ(120, 100, 5), '#c8102e', [], 2.4)
+        + G.eye(102, 150, 11, 12, 0, 2, 6) + G.eye(138, 150, 11, 12, 0, 2, 6)
+        + G.ink('M90 140 L86 134 M94 138 L92 132 M150 140 L154 134 M146 138 L148 132', 2.6)
+        + G.ink('M90 128 Q102 122 114 128', 3.6) + G.ink('M126 128 Q138 122 150 128', 3.6)
+        + G.ink('M120 158 L117 174 L123 174', 3)
+        + G.g('M106 188 Q120 198 134 188 Q120 192 106 188 Z', '#a8142e', [], 3.2)
+        + G.g(circ(76, 178, 5), '#f4f0ea', [], 2.4) + G.g(circ(164, 178, 5), '#f4f0ea', [], 2.4)
+        + plate(G, 'A Rainha', 18);
+    } },
+  ];
+
+  const FR = { ouro: ['#b78a3a', '#f0cf80'], prata: ['#a8b0bc', '#eef2f8'], ferro: ['#4e525a', '#8a8e96'], 'ouro real': ['#e8b84a', '#fff1b8'] };
+  function art(p, small = false) {
+    const id = ++U, G = mk(id);
+    return `<svg viewBox="${small ? '30 40 180 200' : '0 0 240 300'}" role="img" aria-label="${p.name} em vitral">
+      <defs>
+        <clipPath id="c${id}"><path d="${ARCH}"/></clipPath>
+        <filter id="t${id}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="${id % 9 + 1}"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.3 .85"/></filter>
+        <pattern id="m${id}" width="240" height="300" patternUnits="userSpaceOnUse"><rect width="240" height="300" fill="#fff" filter="url(#t${id})" opacity=".3"/></pattern>
+        <radialGradient id="l${id}" gradientUnits="userSpaceOnUse" cx="110" cy="100" r="230"><stop offset="0" stop-color="#fff6d8" stop-opacity=".25"/><stop offset=".55" stop-color="#fff6d8" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+      </defs>
+      <g clip-path="url(#c${id})">${p.draw(G)}</g>
+      <path d="${ARCH}" fill="none" stroke="${LEAD}" stroke-width="12"/><path d="${ARCH}" fill="none" stroke="${FR[p.frame || 'ouro'][0]}" stroke-width="5"/><path d="${ARCH}" fill="none" stroke="${FR[p.frame || 'ouro'][1]}" stroke-width="1.2" opacity=".8"/>
+    </svg>`;
+  }
+  document.getElementById('grid').innerHTML = PEOPLE.map(p => `<figure>${art(p)}<figcaption><b>${p.name} · ${p.price} cacos</b>${p.note}<br>Moldura: ${p.frame}</figcaption></figure>`).join('');
+  document.getElementById('minis').innerHTML = PEOPLE.map(p => art(p, true)).join('') + '<span>Pequeno, como ao lado do nome na mesa do celular</span>';
+}
+</script>
