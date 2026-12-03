@@ -223,3 +223,14 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 - Fim da partida: Menu inicial, Mudar partida ou Jogar de novo.
 - Instalação no celular (PWA): ícone com o N dourado, manifesto e service worker; o jogo pode ser adicionado à tela inicial e abre sem internet depois da primeira visita.
 - Detalhe corrigido: as mensagens e a caixa do tutorial só fazem a animação de entrada quando o texto muda (antes repetiam a cada redesenho e piscavam).
+
+**Conferência e melhorias (03/12/2026), pedidas depois da Etapa 8.**
+- Comparação com jogos parecidos (Cabo, Golf, Skyjo, Rat-a-Tat Cat; Balatro como referência de clima): a ideia de cartas viradas e menor soma é comum; o corte em cima do descarte (inclusive na carta do outro) é o diferencial do Novidade.
+- Celular deitado: mesa própria (adversários numa fileira em cima, ao lado da barra quando cabe; embaixo, monte e descarte à esquerda da sua mão e a carta comprada à direita; aviso de corte acima do monte; caixa do tutorial no lado oposto ao que tocar). Continua tudo em 2×2.
+- Pausa: o jogo para (adversários, janela de corte, tempos) com Regras, ⚙ ou ☰ abertos e quando o app vai para segundo plano.
+- Continuar: a partida fica guardada no aparelho; a capa mostra Continuar (com Nova partida, Aprender e Opções). Some quando a partida acaba.
+- Ritmo dos adversários nas ⚙: Normal ou Rápido (esperas pela metade).
+- Vibração no celular (⚙, ligada por padrão, só aparece se o aparelho tiver): sua vez, corte certo, erro, alguém trocou carta com você, alguém bateu, eliminação.
+- Resumo da rodada: no quadro de pontos, no máximo duas frases curtas (a batida: se acertou a menor soma; e um destaque: corte da rodada com 2 ou mais cortes certos, ou o tropeço de quem errou).
+- Estatísticas guardadas no aparelho, sem tela por enquanto (para um perfil futuro): partidas, vitórias por nível, rodadas, rodadas com a menor soma, menor soma já feita, cortes certos e errados, batidas e batidas certas.
+- Decidido para depois: desafio do dia (analisar), tela de perfil com as estatísticas.

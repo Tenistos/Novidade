@@ -33,12 +33,29 @@ const pick1 = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const STALE = Symbol('partida encerrada');
 let gen = 0;
 const guard = <T,>(p: Promise<T>): Promise<T> => { const g = gen; return p.then(v => { if (g !== gen) throw STALE; return v; }); };
-const wait = (ms: number) => guard(new Promise<void>(r => setTimeout(r, ms)));
+/** Relógio do jogo: para quando o jogo pausa (Regras, ⚙ ou ☰ abertos, ou o app em segundo plano). */
+let paused = false, clock = 0, lastTick = performance.now(), timerId = 0;
+const timers = new Map<number, { due: number; fn: () => void }>();
+const later = (fn: () => void, ms: number) => { const id = ++timerId; timers.set(id, { due: clock + ms, fn }); return id; };
+const cancel = (id: number) => { timers.delete(id); };
+setInterval(() => {
+  const now = performance.now();
+  if (!paused) {
+    clock += now - lastTick;
+    for (const [id, t] of [...timers]) if (t.due <= clock && timers.delete(id)) t.fn();
+  }
+  lastTick = now;
+}, 50);
+const wait = (ms: number) => guard(new Promise<void>(r => later(r, ms)));
+/** Esperas dos adversários: mais curtas no ritmo rápido. */
+const botWait = (ms: number) => wait(ms * (FAST ? 0.5 : 1));
 window.addEventListener('unhandledrejection', e => { if (e.reason === STALE) e.preventDefault(); });
 
 /** Escolhas da nova partida, guardadas no aparelho. */
-let LIMIT = 50, PLAYERS = 4, LV: Level = 1, CUT_MS = 4000;
+let LIMIT = 50, PLAYERS = 4, LV: Level = 1, CUT_MS = 4000, FAST = false, VIB = true;
 try {
+  FAST = localStorage.getItem('nov_fast') === '1';
+  VIB = localStorage.getItem('nov_vib') !== '0';
   CUT_MS = [2, 3, 4, 5].includes(+(localStorage.getItem('nov_cut') || 4)) ? +(localStorage.getItem('nov_cut') || 4) * 1000 : 4000;
   LIMIT = localStorage.getItem('nov_lim') === '30' ? 30 : 50;
   PLAYERS = Math.max(2, Math.min(6, +(localStorage.getItem('nov_n') || 4)));
@@ -53,11 +70,43 @@ const freshUi = () => ({
   sel: null as string | null, view: null as TableView['view'], marks: {} as Record<string, number>, looked: {} as Record<string, number>,
   cutUntil: 0, cutOk: 0, wrong: {} as Record<string, number>,
   revealAt: null as Record<string, number> | null, sums: null as TableView['sums'], roundWin: null as number[] | null,
-  modal: '', back: '' as string, cover: false,
+  modal: '', back: '' as string, cover: false, pausing: false, recorded: false,
 });
 let ui = freshUi();
 /** Histórico (☰): o que aconteceu, mais recente primeiro. */
 let LOG: string[] = [], logOpen = false;
+/** Pausa: Regras, ⚙ ou ☰ abertos, ou o app em segundo plano. */
+function setPause() {
+  const p = document.hidden || ui.pausing || logOpen;
+  if (p !== paused) { paused = p; if (!ui.busy) draw(); }
+}
+document.addEventListener('visibilitychange', setPause);
+
+/** Vibração curta no celular (se o aparelho tiver e estiver ligada nas ⚙). */
+const CAN_VIB = 'vibrate' in navigator;
+const buzz = (pat: number | number[]) => { if (VIB && CAN_VIB) try { navigator.vibrate(pat); } catch { /* ok */ } };
+
+/** Partida guardada no aparelho para continuar depois de fechar o jogo. */
+const SAVE = 'nov_save';
+type Saved = { v: 1; s: G.GameState; LV: Level; step: 'peek' | 'play'; LOG: string[] };
+function save() {
+  if (tut) return;
+  try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, s, LV, step: ui.step === 'play' ? 'play' : 'peek', LOG: LOG.slice(0, 20) } satisfies Saved)); } catch { /* ok */ }
+}
+function loadSave(): Saved | null {
+  try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d?.v === 1 && d.s && d.s.phase !== 'matchEnd') return d; } catch { /* ok */ }
+  return null;
+}
+const clearSave = () => { try { localStorage.removeItem(SAVE); } catch { /* ok */ } };
+
+/** Contagem da rodada (para o resumo) e estatísticas guardadas para um perfil futuro. */
+let RS = { cutsOk: [] as number[], cutsBad: [] as number[] };
+type Stats = { matches: number; wins: number; byLevel: Record<string, { played: number; won: number }>; rounds: number; roundsWon: number; bestRound: number | null; cutsOk: number; cutsBad: number; knocks: number; knocksRight: number };
+function loadStats(): Stats {
+  const z: Stats = { matches: 0, wins: 0, byLevel: {}, rounds: 0, roundsWon: 0, bestRound: null, cutsOk: 0, cutsBad: 0, knocks: 0, knocksRight: 0 };
+  try { return { ...z, ...JSON.parse(localStorage.getItem('nov_stats') || '{}') }; } catch { return z; }
+}
+
 /** Tutorial em andamento: texto, o que destacar e qual ação ele espera. */
 let tut: null | { text: string; hl: string; expect: ((a: string, v?: string) => boolean) | null; next: boolean; done?: boolean; auto: boolean; waiter?: (() => void) | null } = null;
 /** Balões de reação sobre os nomes. */
@@ -95,7 +144,7 @@ function draw() {
     log: logOpen ? LOG : null, tut: tut ? { text: tut.text, next: tut.next, done: tut.done } : null,
     bater: canKnockMe(),
     cut: s.phase === 'cut' && ui.cutUntil ? {
-      left: Math.max(0, ui.cutUntil - Date.now()), total: CUT_MS, ok: ui.cutOk > Date.now(),
+      left: Math.max(0, ui.cutUntil - clock), total: CUT_MS, ok: ui.cutOk > Date.now(), paused,
       hint: s.blocked.includes(ME) ? 'Você errou: espere a próxima' : s.knocker === ME ? '' : 'Toque numa carta igual para cortar',
     } : null,
   });
@@ -107,6 +156,8 @@ function draw() {
       // No celular a caixa do tutorial sobe quando o que tocar está na metade de baixo.
       const r = e.getBoundingClientRect();
       if (box && mob() && r.top + r.height / 2 > app.clientHeight * 0.5) { box.style.bottom = 'auto'; box.style.top = '56px'; }
+      // Celular deitado: a caixa fica do lado oposto ao que tocar.
+      if (box && !mob() && app.clientHeight < 520 && r.left + r.width / 2 > app.clientWidth * 0.5) { box.style.right = 'auto'; box.style.left = '8px'; }
     }
   }
 }
@@ -128,6 +179,8 @@ const slotEl = (p: number, j: number) => el(`[data-pos="${p},${j}"]`)!;
 /* ---------- começo da rodada: espiar ---------- */
 function startRound() {
   ui.step = 'peek';
+  RS = { cutsOk: [], cutsBad: [] };
+  save();
   if (LOG[0] !== `— Rodada ${s.round} —`) LOG.unshift(`— Rodada ${s.round} —`);
   say('Espie a sua fileira de baixo. <button class="btn" data-a="peek" style="margin-left:8px">Espiar</button>');
 }
@@ -146,17 +199,19 @@ async function peek() {
 /* ---------- vez de cada um ---------- */
 function startTurn() {
   if (s.phase === 'roundEnd' || s.phase === 'matchEnd') return reveal();
-  if (s.turn === ME) { sfx('turn'); say('Sua vez: toque no <b>monte</b> para comprar.'); }
+  save();
+  if (s.turn === ME) { sfx('turn'); buzz(25); say('Sua vez: toque no <b>monte</b> para comprar.'); }
   else { say(`Vez de <b>${NAMES[s.turn]}</b>.`); botTurn(s.turn); }
 }
 
 async function botTurn(p: number) {
-  await wait(900);
+  await botWait(900);
   if (!tut && G.canKnockNow(s) && wantsKnock(s, p, LV)) {
     G.knock(s, p); sfx('knock');
     say(`<b>${NAMES[p]}</b> bateu! Última volta.`);
     setTimeout(() => botSay(otherBot(p), pick1(['Duvido!', 'Será?', 'Tá blefando...'])), 900);
-    await wait(1600);
+    buzz(80);
+    await botWait(1600);
     return startTurn();
   }
   G.draw(s, p);
@@ -225,26 +280,26 @@ async function afterDiscard(p: number) {
   if (s.phase === 'power') {
     setTimeout(() => sfx('power'), 250);
     if (p === ME) await myPower();
-    else { await wait(700); await botPower(p); }
+    else { await botWait(700); await botPower(p); }
   }
   openWindow();
 }
 
 /* ---------- janela de corte ---------- */
-function stopCut() { clearTimeout(cutTimer); botTimers.forEach(clearTimeout); botTimers = []; }
+function stopCut() { cancel(cutTimer); botTimers.forEach(cancel); botTimers = []; }
 
 /** Abre (ou reabre, depois de um corte certo) com o tempo cheio. */
 function openWindow() {
   stopCut();
-  ui.cutUntil = Date.now() + CUT_MS;
+  ui.cutUntil = clock + CUT_MS;
   // No tutorial a janela espera você (ou fecha sozinha depressa quando não há nada a ensinar).
-  if (tut) { if (tut.auto) cutTimer = window.setTimeout(closeWindow, 1500); }
-  else { cutTimer = window.setTimeout(closeWindow, CUT_MS); scheduleBots(); }
+  if (tut) { if (tut.auto) cutTimer = later(closeWindow, 1500); }
+  else { cutTimer = later(closeWindow, CUT_MS); scheduleBots(); }
   draw();
 }
 
 function closeWindow() {
-  if (ui.busy || s.phase === 'give') { cutTimer = window.setTimeout(closeWindow, 250); return; }
+  if (ui.busy || s.phase === 'give') { cutTimer = later(closeWindow, 250); return; }
   stopCut();
   ui.cutUntil = 0;
   G.closeCutWindow(s);
@@ -262,10 +317,12 @@ async function doCut(who: number, p: number, j: number) {
     el0.style.visibility = 'hidden';
     await guard(fly(app, { from: el0, to: discEl(), src: BACK, flipTo: face(r.card!) }));
     ui.busy = false; ui.cutOk = Date.now() + 1400; sfx('cut');
+    RS.cutsOk[who] = (RS.cutsOk[who] || 0) + 1;
+    if (who === ME || p === ME) buzz(40);
     if ((s.phase as G.Phase) === 'give') {
       if (who === ME) { say(`Acertou! Escolha uma carta sua para entregar a <b>${NAMES[p]}</b>.`); return; }
       say(`<b>${NAMES[who]}</b> cortou${whose} ${card}.`);
-      await wait(500);
+      await botWait(500);
       await botGive(who);
       botSay(who, 'Toma!');
       say(`<b>${NAMES[who]}</b> cortou${whose} ${card} e entregou uma carta no lugar.`);
@@ -277,6 +334,8 @@ async function doCut(who: number, p: number, j: number) {
   }
   // Errou: a carta aparece para todos, volta virada, e quem errou leva uma de penalidade.
   ui.wrong[k] = Date.now() + 1600; sfx('wrong');
+  RS.cutsBad[who] = (RS.cutsBad[who] || 0) + 1;
+  if (who === ME) buzz([70, 50, 70]);
   setTimeout(() => { if (!ui.busy) draw(); }, 1650);
   say(who === ME ? `Errou! Era ${card}. Você leva uma carta de penalidade.` : `<b>${NAMES[who]}</b> errou o corte com ${card} e levou uma de lembrança.`);
   setTimeout(() => botSay(otherBot(who), pick1(['Eita!', 'Errou feio!', 'Hahaha', 'Que pena...'])), 500);
@@ -321,13 +380,13 @@ function scheduleBots() {
   G.alive(s).forEach(p => {
     if (p === ME) return;
     const tgt = chooseCut(s, p, LV);
-    if (tgt) botTimers.push(window.setTimeout(() => tryBotCut(p, tgt, r), 900 + Math.random() * CUT_MS * 0.6));
+    if (tgt) botTimers.push(later(() => tryBotCut(p, tgt, r), (900 + Math.random() * CUT_MS * 0.6) * (FAST ? 0.7 : 1)));
   });
 }
 
 function tryBotCut(p: number, [q, j]: [number, number], r: string) {
   if (s.phase !== 'cut' || !G.top(s) || rankOf(G.top(s)!) !== r || !s.hands[q][j] || s.blocked.includes(p)) return;
-  if (ui.busy) { botTimers.push(window.setTimeout(() => tryBotCut(p, [q, j], r), 300)); return; }
+  if (ui.busy) { botTimers.push(later(() => tryBotCut(p, [q, j], r), 300)); return; }
   doCut(p, q, j);
 }
 
@@ -353,7 +412,7 @@ function endMyPower() {
 }
 
 function closeView() {
-  clearTimeout(viewTimer);
+  cancel(viewTimer);
   if (!ui.view) return;
   ui.view = null;
   const r = viewDone; viewDone = null;
@@ -374,7 +433,7 @@ async function pick(k: string) {
     if (!r.ok) return say(powerPrompt(r.error + ' '));
     ui.view = { id: r.card!, title: p === ME ? 'Sua carta' : `Carta de ${NAMES[p]}` }; sfx('flip');
     ui.toast = ''; draw();
-    await guard(new Promise<void>(res => { viewDone = res; viewTimer = window.setTimeout(closeView, 4000); }));
+    await guard(new Promise<void>(res => { viewDone = res; viewTimer = later(closeView, 4000); }));
     if (s.phase !== 'power') return endMyPower(); // Dama: só olhar
     return say(powerPrompt());
   }
@@ -410,7 +469,7 @@ async function botPower(p: number) {
     G.powerLook(s, p, t[0], t[1]);
     seen.push(t);
     ui.looked[t.join(',')] = Date.now() + 900; draw();
-    await wait(900);
+    await botWait(900);
   }
   const n = seen.length, ownOnly = seen.every(([q]) => q === p);
   let msg = `<b>${NAMES[p]}</b> usou ${fig}: ${n ? `olhou ${n > 1 ? 'duas cartas' : 'uma carta'}${ownOnly ? (n > 1 ? ' próprias' : ' própria') : ''}` : 'não olhou nada'}`;
@@ -426,11 +485,11 @@ async function botPower(p: number) {
       markSwap(`${p},${hi}`, `${q},${j}`);
       ui.busy = false;
       msg += ` e trocou uma carta própria com uma ${other}`;
-      if (q === ME) setTimeout(() => botSay(p, 'Hehe'), 400);
+      if (q === ME) { setTimeout(() => botSay(p, 'Hehe'), 400); buzz(50); }
     } else G.powerSkip(s, p);
   }
   say(msg + '.');
-  await wait(1500);
+  await botWait(1500);
 }
 
 /* ---------- reações ---------- */
@@ -526,19 +585,60 @@ function showScore() {
     return `<tr class="${out ? 'out' : ''}"><td>${nm(p)}${p === R.knocker ? ' <em class="tag knock">bateu</em>' : ''}${won ? ' <em class="tag win">vencedor</em>' : ''}${out ? ' <em class="tag out">eliminado</em>' : ''}</td><td>+${R.points[p]}</td><td><b>${R.totals[p]}</b><span class="m"><i style="width:${Math.min(100, R.totals[p] / s.limit * 100)}%"></i></span></td></tr>`;
   }).join('');
   const over = !!W || meOut;
+  if (!ui.recorded) { ui.recorded = true; record(R, played, over); }
+  if (over) clearSave(); else save();
+  if (meOut) buzz([100, 60, 100]);
+  const recap = summary(R, played).map(t => `<p class="recap">${t}</p>`).join('');
   sfx(W ? (W.includes(ME) ? 'fanfare' : 'out') : meOut || R.eliminated.length ? 'out' : 'fanfare');
   ui.toast = '';
-  ui.modal = `<div class="box endbox" role="dialog" aria-label="${title}"><h2>${title}</h2>${W && W.length > 1 ? `<p>${W.map(nm).join(' e ')} dividem a vitória.</p>` : ''}
+  ui.modal = `<div class="box endbox" role="dialog" aria-label="${title}"><h2>${title}</h2>${W && W.length > 1 ? `<p>${W.map(nm).join(' e ')} dividem a vitória.</p>` : ''}${recap}
     <table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="small">Acima de ${s.limit} pontos acumulados, o jogador sai. Com ${s.limit} exatos, continua.</p>
     <div class="row">${tut ? '' : over ? '<button class="btn ghost" data-a="menu">Menu inicial</button><button class="btn ghost" data-a="setup">Mudar partida</button><button class="btn" data-a="again">Jogar de novo</button>' : '<button class="btn" data-a="next">Próxima rodada</button>'}</div></div>`;
   draw();
 }
 
+const nmIn = (p: number) => (p === ME ? 'você' : NAMES[p]);
+const pl = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+/** Resumo curto da rodada: no máximo duas frases (a batida e um destaque de corte). */
+function summary(R: NonNullable<G.GameState['lastResult']>, played: number[]): string[] {
+  const out: string[] = [], pts = R.points, min = Math.min(...played.map(p => pts[p]));
+  const k = R.knocker;
+  if (k !== null) {
+    const best = played.filter(p => pts[p] === min);
+    if (s.hands[k].every(c => !c)) out.push(`${nm(k)} ficou sem cartas e bateu.`);
+    else if (best.includes(k)) out.push(`${nm(k)} bateu com ${pl(pts[k], 'ponto', 'pontos')} e acertou: era a menor soma.`);
+    else out.push(`${nm(k)} bateu com ${pl(pts[k], 'ponto', 'pontos')}, mas ${nmIn(best[0])} tinha ${min}.`);
+  }
+  const top = (a: number[]) => played.reduce((b, p) => ((a[p] || 0) > (a[b] || 0) ? p : b), played[0]);
+  const c = top(RS.cutsOk), b = top(RS.cutsBad);
+  if ((RS.cutsOk[c] || 0) >= 2) out.push(`Corte da rodada: ${nmIn(c)}, ${pl(RS.cutsOk[c], 'corte certo', 'cortes certos')}.`);
+  else if ((RS.cutsBad[b] || 0) >= 1) out.push(`Tropeço: ${nmIn(b)} errou ${pl(RS.cutsBad[b], 'corte', 'cortes')}.`);
+  return out;
+}
+
+/** Guarda as estatísticas (para um perfil futuro); o tutorial não conta. */
+function record(R: NonNullable<G.GameState['lastResult']>, played: number[], over: boolean) {
+  if (tut || !played.includes(ME)) return;
+  const st = loadStats(), pts = R.points, min = Math.min(...played.map(p => pts[p]));
+  st.rounds++;
+  if (pts[ME] === min) st.roundsWon++;
+  st.bestRound = st.bestRound === null ? pts[ME] : Math.min(st.bestRound, pts[ME]);
+  st.cutsOk += RS.cutsOk[ME] || 0; st.cutsBad += RS.cutsBad[ME] || 0;
+  if (R.knocker === ME) { st.knocks++; if (pts[ME] === min) st.knocksRight++; }
+  if (over) {
+    const lv = (st.byLevel[LV] ||= { played: 0, won: 0 });
+    st.matches++; lv.played++;
+    if (s.winners?.includes(ME)) { st.wins++; lv.won++; }
+  }
+  try { localStorage.setItem('nov_stats', JSON.stringify(st)); } catch { /* ok */ }
+}
+
 function clearRound() { revealTimers.forEach(clearTimeout); revealTimers = []; ui.revealAt = null; ui.sums = null; ui.roundWin = null; ui.modal = ''; ui.marks = {}; ui.wrong = {}; }
 
 function nextRound() {
-  clearRound();
+  clearRound(); ui.recorded = false;
   G.nextRound(s);
   startRound();
 }
@@ -546,10 +646,10 @@ function nextRound() {
 /** Encerra tudo o que estava em andamento e limpa a tela. */
 function reset() {
   gen++;
-  stopCut(); clearTimeout(toastTimer); clearTimeout(viewTimer);
+  stopCut(); clearTimeout(toastTimer); cancel(viewTimer); timers.clear();
   revealTimers.forEach(clearTimeout); revealTimers = [];
   pwDone = null; viewDone = null; bubbles = {}; reactOpen = false; logOpen = false;
-  ui = freshUi();
+  ui = freshUi(); setPause();
 }
 
 function again() {
@@ -596,7 +696,7 @@ function coverHtml() {
     <h1 class="cvlogo"><span class="cvn">N</span><span class="cvrest">ovidade</span></h1>
     <div class="cvrule" aria-hidden="true"><i></i><span><b>♥</b><b class="blk">♠</b><b>♦</b></span><i></i></div>
     <div class="cvfan" style="--cw:${cw}px" aria-hidden="true">${[-2, -1, 0, 1, 2].map(k => `<div class="cvcard" style="--k:${k}">${card(k)}</div>`).join('')}</div>
-    <div class="cvbtns"><button class="cvb main" data-a="setup">Jogar</button><div class="cvrow"><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div></div>
+    <div class="cvbtns">${loadSave() ? '<button class="cvb main" data-a="resume">Continuar</button><div class="cvrow"><button class="cvb" data-a="setup">Nova partida</button><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div>' : '<button class="cvb main" data-a="setup">Jogar</button><div class="cvrow"><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div>'}</div>
     <div class="cvfoot">2 a 6 jogadores</div></div>`;
 }
 
@@ -607,8 +707,21 @@ function menu() {
   draw();
 }
 
+/** Continua a partida guardada, do começo da vez em que parou. */
+function resume() {
+  const d = loadSave();
+  if (!d) return menu();
+  reset(); tut = null;
+  s = d.s; LV = d.LV; LOG = d.LOG || []; PLAYERS = s.players; LIMIT = s.limit;
+  if (s.phase === 'roundEnd') { G.nextRound(s); return startRound(); }
+  if (d.step === 'peek') return startRound();
+  ui.step = 'play';
+  startTurn();
+}
+
 /* ---------- Regras e configurações ---------- */
 function openModal(kind: 'rules' | 'cfg') {
+  ui.pausing = true; setPause();
   if (!ui.back && ui.modal) ui.back = ui.modal; // volta para o que estava aberto (ex.: o quadro de pontos)
   if (kind === 'rules') {
     ui.modal = `<div class="box" role="dialog" aria-label="Regras rápidas"><h2>Regras rápidas</h2><p>Termine a rodada com a <b>menor soma</b> nas suas cartas, que ficam viradas. Você espia só a fileira de baixo, no começo.</p>
@@ -621,7 +734,8 @@ function openModal(kind: 'rules' | 'cfg') {
     const b = (a: string, v: string, on: boolean, t: string) => `<button class="ico" data-a="${a}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
     ui.modal = `<div class="box" role="dialog" aria-label="Configurações"><h2>Configurações</h2>
       <p>Tempo da janela de corte</p><div class="row">${[2, 3, 4, 5].map(v => b('time', String(v), CUT_MS === v * 1000, v + ' s')).join('')}</div>
-      <p style="margin-top:14px">Som</p><div class="row">${b('fx', '', SND.on, SND.on ? 'Efeitos ligados' : 'Efeitos desligados')}</div>
+      <p style="margin-top:14px">Ritmo dos adversários</p><div class="row">${b('pace', '0', !FAST, 'Normal')}${b('pace', '1', FAST, 'Rápido')}</div>
+      <p style="margin-top:14px">Som</p><div class="row">${b('fx', '', SND.on, SND.on ? 'Efeitos ligados' : 'Efeitos desligados')}${CAN_VIB ? b('vib', '', VIB, VIB ? 'Vibração ligada' : 'Vibração desligada') : ''}</div>
       <p style="margin-top:12px">Música</p><div class="row">${(Object.keys(SONG_NAMES) as Song[]).map(k => b('bg', k, SND.bg === k, SONG_NAMES[k])).join('')}</div>
       <div class="row" style="margin-top:16px"><button class="btn ghost" data-a="tutstart">Ver tutorial</button>${ui.cover || ui.back === 'cover' ? '' : '<button class="btn ghost" data-a="menu">Menu inicial</button>'}<button class="btn" data-a="close">Fechar</button></div></div>`;
   }
@@ -629,6 +743,7 @@ function openModal(kind: 'rules' | 'cfg') {
 }
 
 function closeModal() {
+  ui.pausing = false; setPause();
   if (ui.back === 'cover') { ui.modal = ''; ui.back = ''; ui.cover = true; return draw(); }
   ui.modal = ui.back; ui.back = '';
   draw();
@@ -636,7 +751,7 @@ function closeModal() {
 
 /* ---------- tutorial: uma rodada guiada com cartas combinadas ---------- */
 /** Ações que sempre funcionam no tutorial (as outras mostram "Siga a dica do tutorial"). */
-const TUT_FREE = ['log', 'rules', 'close', 'cfg', 'fx', 'bg', 'time', 'snd', 'viewok', 'tutnext', 'tutskip', 'react', 'reactmenu', 'score', 'menu'];
+const TUT_FREE = ['log', 'rules', 'close', 'cfg', 'fx', 'bg', 'time', 'snd', 'pace', 'vib', 'viewok', 'tutnext', 'tutskip', 'react', 'reactmenu', 'score', 'menu'];
 const tutAllowed = (a: string, v?: string) => !tut || TUT_FREE.includes(a) || (tut.done && a === 'setup') || !!tut.expect?.(a, v);
 
 /** Mostra um passo e espera: "Próximo", a ação pedida, ou nada. */
@@ -741,13 +856,16 @@ function act(a: string, v: string | undefined, b: HTMLElement) {
   else if (a === 'rules' || a === 'cfg') openModal(a);
   else if (a === 'cvopts') { ui.cover = false; ui.back = 'cover'; openModal('cfg'); }
   else if (a === 'close') closeModal();
-  else if (a === 'log') { logOpen = !logOpen; draw(); }
+  else if (a === 'log') { logOpen = !logOpen; setPause(); draw(); }
   else if (a === 'menu') menu();
   else if (a === 'time') { CUT_MS = +v! * 1000; store('nov_cut', +v!); openModal('cfg'); }
   else if (a === 'fx') { SND.on = !SND.on; saveSnd(); ambient(); if (SND.on) sfx('turn'); openModal('cfg'); }
   else if (a === 'snd') { SND.on = !SND.on; saveSnd(); ambient(); if (SND.on) sfx('turn'); draw(); }
   else if (a === 'bg') { SND.bg = v as Song; SND.on = true; saveSnd(); ambient(); openModal('cfg'); }
   else if (a === 'tutstart') startTutorial();
+  else if (a === 'pace') { FAST = v === '1'; store('nov_fast', FAST ? 1 : 0); openModal('cfg'); }
+  else if (a === 'vib') { VIB = !VIB; store('nov_vib', VIB ? 1 : 0); buzz(40); openModal('cfg'); }
+  else if (a === 'resume') resume();
   else if (a === 'tutnext') { /* o passo do tutorial segue sozinho */ }
   else if (a === 'tutskip') menu();
 }

@@ -232,3 +232,5 @@ html,body{height:100%;overflow:hidden}
 .devbar b{color:var(--acc);font-weight:700;margin-right:4px}
 .devbar button{font:700 12px "Atkinson Hyperlegible";border:0;border-radius:8px;padding:6px 10px;background:#3a2617;color:var(--ink);cursor:pointer;min-height:32px}
 .devbar button[aria-pressed=true]{background:var(--acc);color:#1a120c}
+
+.recap{color:var(--ink)!important;font-size:13.5px;margin:0 0 4px!important;padding-left:12px;position:relative}.recap::before{content:"";position:absolute;left:2px;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--acc)}
