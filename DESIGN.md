@@ -233,4 +233,12 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 - Vibração no celular (⚙, ligada por padrão, só aparece se o aparelho tiver): sua vez, corte certo, erro, alguém trocou carta com você, alguém bateu, eliminação.
 - Resumo da rodada: no quadro de pontos, no máximo duas frases curtas (a batida: se acertou a menor soma; e um destaque: corte da rodada com 2 ou mais cortes certos, ou o tropeço de quem errou).
 - Estatísticas guardadas no aparelho, sem tela por enquanto (para um perfil futuro): partidas, vitórias por nível, rodadas, rodadas com a menor soma, menor soma já feita, cortes certos e errados, batidas e batidas certas.
-- Decidido para depois: desafio do dia (analisar), tela de perfil com as estatísticas.
+- Decidido para depois: tela de perfil com as estatísticas.
+
+**Desafio do dia (03/12/2026).** Decidido: uma rodada só, uma tentativa por dia, resultado em texto com emojis.
+- Botão "Desafio do dia #N" na capa (#1 em 03/12/2026). Todos recebem as mesmas cartas no mesmo dia: a distribuição e os sorteios dos adversários saem da data. Mesa fixa: você + 3 adversários no nível Taverneiro. O topo mostra "Desafio #N".
+- Começar já conta como a tentativa; dá para continuar se fechar no meio. Se começar outra partida antes de terminar, o desafio do dia fica como não concluído.
+- Resultado: pontos, colocação (1º a 4º), se bateu certo ou errado, cortes certos e as cartas finais como quadradinhos coloridos (8 amarelo, 1 a 4 verde, 5 a 9 laranja, 10 a K vermelho, vazio preto), sem revelar as cartas. Botão Compartilhar (no celular abre o compartilhar do aparelho; no computador copia o texto). Exemplo:
+  Novidade · Desafio #1 / 🥇 3 pontos · 1º de 4 / 🟨🟩⬛🟩 · ✅ bati certo · ✂️ 1 / link do jogo.
+- Depois de jogado, o botão da capa mostra ✓ e abre o resultado do dia. O desafio não entra nas estatísticas da partida normal.
+- Capa com o celular deitado: o leque de cartas some para o logo e os botões caberem.

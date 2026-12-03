@@ -63,6 +63,25 @@ try {
 } catch { /* sem armazenamento */ }
 const store = (k: string, v: number) => { try { localStorage.setItem(k, String(v)); } catch { /* ok */ } };
 const levelOf = (p: number): Level | null => (p === ME ? null : LV);
+const savedLV = (): Level => { try { return Math.max(0, Math.min(2, +(localStorage.getItem('nov_lvl') ?? 1))) as Level; } catch { return 1; } };
+
+/* ---------- desafio do dia: mesmas cartas para todos, uma rodada, uma tentativa ---------- */
+/** Sorteio repetível a partir de um número (mesmo dia = mesmos sorteios). */
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const hash = (t: string) => { let h = 2166136261; for (const ch of t) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** Número do desafio: #1 em 03/12/2026. */
+const dayNumber = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 3)) / 86400000) + 1; };
+type DailyRec = { date: string; n: number; done: boolean; pts?: number; place?: number; of?: number; knock?: 'certo' | 'errado' | null; cuts?: number; cards?: string };
+const loadDaily = (): DailyRec | null => { try { const d = JSON.parse(localStorage.getItem('nov_daily') || 'null'); return d && d.date === today() ? d : null; } catch { return null; } };
+const storeDaily = (d: DailyRec) => { try { localStorage.setItem('nov_daily', JSON.stringify(d)); } catch { /* ok */ } };
+let daily: null | { date: string; n: number } = null;
+let deckRng: (() => number) | undefined, botRng: () => number = Math.random;
+/** Sorteios dos adversários: repetíveis no desafio do dia. */
+const rnd = () => botRng();
 let s = G.newGame({ players: PLAYERS, limit: LIMIT });
 /** Estado só da tela: o que está aceso, aberto ou animando. */
 const freshUi = () => ({
@@ -88,10 +107,10 @@ const buzz = (pat: number | number[]) => { if (VIB && CAN_VIB) try { navigator.v
 
 /** Partida guardada no aparelho para continuar depois de fechar o jogo. */
 const SAVE = 'nov_save';
-type Saved = { v: 1; s: G.GameState; LV: Level; step: 'peek' | 'play'; LOG: string[] };
+type Saved = { v: 1; s: G.GameState; LV: Level; step: 'peek' | 'play'; LOG: string[]; daily?: { date: string; n: number } | null };
 function save() {
   if (tut) return;
-  try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, s, LV, step: ui.step === 'play' ? 'play' : 'peek', LOG: LOG.slice(0, 20) } satisfies Saved)); } catch { /* ok */ }
+  try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, s, LV, step: ui.step === 'play' ? 'play' : 'peek', LOG: LOG.slice(0, 20), daily } satisfies Saved)); } catch { /* ok */ }
 }
 function loadSave(): Saved | null {
   try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d?.v === 1 && d.s && d.s.phase !== 'matchEnd') return d; } catch { /* ok */ }
@@ -141,7 +160,7 @@ function draw() {
     sel: ui.sel, view: ui.view,
     marks: active(ui.marks), looked: active(ui.looked), reveal: active(ui.wrong),
     revealAt: ui.revealAt, sums: ui.sums, roundWin: ui.roundWin, modal: ui.modal, raw: ui.cover ? coverHtml() : '',
-    log: logOpen ? LOG : null, tut: tut ? { text: tut.text, next: tut.next, done: tut.done } : null,
+    log: logOpen ? LOG : null, roundLabel: daily ? `Desafio #${daily.n}` : undefined, tut: tut ? { text: tut.text, next: tut.next, done: tut.done } : null,
     bater: canKnockMe(),
     cut: s.phase === 'cut' && ui.cutUntil ? {
       left: Math.max(0, ui.cutUntil - clock), total: CUT_MS, ok: ui.cutOk > Date.now(), paused,
@@ -214,10 +233,10 @@ async function botTurn(p: number) {
     await botWait(1600);
     return startTurn();
   }
-  G.draw(s, p);
+  G.draw(s, p, deckRng);
   if (s.phase !== 'holding') return startTurn(); // monte e descarte esgotados
   sfx('draw');
-  const held = s.held!, slot = tut ? null : chooseSwap(s, p, LV);
+  const held = s.held!, slot = tut ? null : chooseSwap(s, p, LV, rnd);
   ui.busy = true;
   if (slot !== null) {
     const old = s.hands[p][slot]!.id;
@@ -236,7 +255,7 @@ async function botTurn(p: number) {
 
 async function myDraw() {
   if (!myTurn() || s.phase !== 'turn' || ui.busy) return;
-  G.draw(s, ME);
+  G.draw(s, ME, deckRng);
   if ((s.phase as G.Phase) !== 'holding') return startTurn();
   ui.busy = true; ui.toast = ''; ui.arriving = true; sfx('draw');
   draw();
@@ -309,7 +328,7 @@ function closeWindow() {
 async function doCut(who: number, p: number, j: number) {
   if (s.phase !== 'cut' || ui.busy || !s.hands[p][j]) return;
   const el0 = slotEl(p, j) as HTMLElement, before = s.hands[who].length, k = `${p},${j}`;
-  const r = G.cut(s, who, p, j);
+  const r = G.cut(s, who, p, j, deckRng);
   if (!r.ok) { if (who === ME) say(r.error, 2200); return; }
   const card = label(r.card!), whose = p === who ? '' : ` a carta ${p === ME ? '<b>sua</b>' : 'de ' + NAMES[p]}:`;
   if (r.hit) {
@@ -379,7 +398,7 @@ function scheduleBots() {
   const r = rankOf(t);
   G.alive(s).forEach(p => {
     if (p === ME) return;
-    const tgt = chooseCut(s, p, LV);
+    const tgt = chooseCut(s, p, LV, rnd);
     if (tgt) botTimers.push(later(() => tryBotCut(p, tgt, r), (900 + Math.random() * CUT_MS * 0.6) * (FAST ? 0.7 : 1)));
   });
 }
@@ -464,7 +483,7 @@ async function botPower(p: number) {
   const fig = FIGN[s.power!.power], seen: [number, number][] = [];
   say(`<b>${NAMES[p]}</b> usa ${fig}...`);
   while (s.phase === 'power' && s.power!.step === 'look') {
-    const t = chooseLook(s, p, LV);
+    const t = chooseLook(s, p, LV, rnd);
     if (!t) { G.powerSkip(s, p); break; }
     G.powerLook(s, p, t[0], t[1]);
     seen.push(t);
@@ -474,7 +493,7 @@ async function botPower(p: number) {
   const n = seen.length, ownOnly = seen.every(([q]) => q === p);
   let msg = `<b>${NAMES[p]}</b> usou ${fig}: ${n ? `olhou ${n > 1 ? 'duas cartas' : 'uma carta'}${ownOnly ? (n > 1 ? ' próprias' : ' própria') : ''}` : 'não olhou nada'}`;
   if (s.phase === 'power' && s.power!.step === 'swap') {
-    const sw = choosePowerSwap(s, p, LV);
+    const sw = choosePowerSwap(s, p, LV, rnd);
     if (sw) {
       const { a: [, hi], b: [q, j] } = sw, other = q === ME ? '<b>sua</b>' : 'de ' + NAMES[q];
       say(`${msg} e vai trocar uma carta própria com uma ${other}!`);
@@ -575,6 +594,7 @@ function countUp() {
 
 function showScore() {
   if (ui.modal || !ui.sums) return;
+  if (daily) return finishDaily();
   revealTimers.forEach(clearTimeout); revealTimers = [];
   const R = s.lastResult!, played = R.points.map((_, p) => p).filter(p => s.hands[p].length);
   const W = s.winners, meOut = R.eliminated.includes(ME) && !W?.includes(ME);
@@ -650,6 +670,7 @@ function reset() {
   revealTimers.forEach(clearTimeout); revealTimers = [];
   pwDone = null; viewDone = null; bubbles = {}; reactOpen = false; logOpen = false;
   ui = freshUi(); setPause();
+  daily = null; deckRng = undefined; botRng = Math.random; LV = savedLV();
 }
 
 function again() {
@@ -697,6 +718,7 @@ function coverHtml() {
     <div class="cvrule" aria-hidden="true"><i></i><span><b>♥</b><b class="blk">♠</b><b>♦</b></span><i></i></div>
     <div class="cvfan" style="--cw:${cw}px" aria-hidden="true">${[-2, -1, 0, 1, 2].map(k => `<div class="cvcard" style="--k:${k}">${card(k)}</div>`).join('')}</div>
     <div class="cvbtns">${loadSave() ? '<button class="cvb main" data-a="resume">Continuar</button><div class="cvrow"><button class="cvb" data-a="setup">Nova partida</button><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div>' : '<button class="cvb main" data-a="setup">Jogar</button><div class="cvrow"><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div>'}</div>
+    ${(() => { const r = loadDaily(), n = dayNumber(today()); return `<button class="cvb daily" data-a="daily">${r?.done ? `Desafio do dia #${n} ✓` : `Desafio do dia #${n}`}</button>`; })()}
     <div class="cvfoot">2 a 6 jogadores</div></div>`;
 }
 
@@ -707,12 +729,77 @@ function menu() {
   draw();
 }
 
+/** Começa o desafio de hoje (ou mostra o resultado, se já foi jogado). */
+function startDaily() {
+  const rec = loadDaily(), date = today(), n = dayNumber(date);
+  if (rec?.done) return showDailyResult(rec);
+  const sv = loadSave();
+  if (rec && sv?.daily?.date === date) return resume();
+  if (rec) { ui.modal = `<div class="box" role="dialog" aria-label="Desafio do dia"><h2>Desafio do dia #${n}</h2><p>Você começou o desafio de hoje e não terminou. Há uma tentativa por dia: volte amanhã para um novo desafio.</p><div class="row"><button class="btn" data-a="menu">Menu inicial</button></div></div>`; ui.cover = false; return draw(); }
+  reset(); tut = null; LOG = [];
+  daily = { date, n }; LV = 1;
+  deckRng = seeded(hash('cartas' + date)); botRng = seeded(hash('rivais' + date));
+  s = G.newGame({ players: 4, limit: 50, dealer: 3, rng: deckRng });
+  storeDaily({ date, n, done: false });
+  startRound();
+  say(`<b>Desafio do dia #${n}</b>: uma rodada, as mesmas cartas para todos. Faça a menor soma! <button class="btn" data-a="peek" style="margin-left:8px">Espiar</button>`);
+}
+
+/** Cor de cada carta final, sem revelar qual é: 8 amarelo, baixa verde, média laranja, alta vermelha, vazio preto. */
+const square = (c: G.Slot) => !c ? '⬛' : points(c.id) === 0 ? '🟨' : points(c.id) <= 4 ? '🟩' : points(c.id) <= 9 ? '🟧' : '🟥';
+
+function finishDaily() {
+  revealTimers.forEach(clearTimeout); revealTimers = [];
+  const R = s.lastResult!, played = R.points.map((_, p) => p).filter(p => s.hands[p].length), pts = R.points;
+  const place = 1 + played.filter(p => pts[p] < pts[ME]).length, min = Math.min(...played.map(p => pts[p]));
+  const rec: DailyRec = {
+    date: daily!.date, n: daily!.n, done: true, pts: pts[ME], place, of: played.length,
+    knock: R.knocker === ME ? (pts[ME] === min ? 'certo' : 'errado') : null,
+    cuts: RS.cutsOk[ME] || 0, cards: s.hands[ME].map(square).join(''),
+  };
+  storeDaily(rec); clearSave();
+  sfx(place === 1 ? 'fanfare' : 'out');
+  showDailyResult(rec);
+}
+
+const shareText = (r: DailyRec) => [
+  `Novidade · Desafio #${r.n}`,
+  `${['🥇', '🥈', '🥉'][r.place! - 1] ?? '🃏'} ${r.pts} ${r.pts === 1 ? 'ponto' : 'pontos'} · ${r.place}º de ${r.of}`,
+  `${r.cards}${r.knock ? ` · ${r.knock === 'certo' ? '✅ bati certo' : '❌ bati errado'}` : ''}${r.cuts ? ` · ✂️ ${r.cuts}` : ''}`,
+  'https://tenistos.github.io/Novidade/',
+].join('\n');
+
+function showDailyResult(r: DailyRec, copied = false) {
+  ui.cover = false;
+  ui.modal = `<div class="box endbox" role="dialog" aria-label="Desafio do dia"><h2>Desafio do dia #${r.n}</h2>
+    <p class="dbig">${r.pts} ${r.pts === 1 ? 'ponto' : 'pontos'} · ${r.place}º lugar de ${r.of}</p>
+    <p class="dsq" aria-label="Suas cartas finais, por cor">${r.cards}</p>
+    <p>${r.knock === 'certo' ? 'Você bateu e acertou: era a menor soma.' : r.knock === 'errado' ? 'Você bateu, mas alguém tinha menos.' : 'Você não bateu nesta rodada.'}${r.cuts ? ` ${r.cuts === 1 ? 'Um corte certo.' : r.cuts + ' cortes certos.'}` : ''}</p>
+    <p class="small">Uma tentativa por dia. Novo desafio amanhã.</p>
+    <div class="row"><button class="btn ghost" data-a="menu">Menu inicial</button><button class="btn" data-a="share">${copied ? 'Copiado ✓' : 'Compartilhar'}</button></div></div>`;
+  draw();
+}
+
+async function shareDaily() {
+  const r = loadDaily();
+  if (!r?.done) return;
+  const text = shareText(r);
+  try {
+    if (navigator.share && mob()) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(text);
+    showDailyResult(r, true);
+  } catch { /* cancelado */ }
+}
+
 /** Continua a partida guardada, do começo da vez em que parou. */
 function resume() {
   const d = loadSave();
   if (!d) return menu();
   reset(); tut = null;
-  s = d.s; LV = d.LV; LOG = d.LOG || []; PLAYERS = s.players; LIMIT = s.limit;
+  s = d.s; LV = d.LV; LOG = d.LOG || [];
+  daily = d.daily && d.daily.date === today() ? d.daily : null;
+  if (daily) { deckRng = seeded(hash('cartas' + daily.date + s.round)); botRng = seeded(hash('rivais' + daily.date + s.turnsTaken)); }
+  else { PLAYERS = s.players; LIMIT = s.limit; }
   if (s.phase === 'roundEnd') { G.nextRound(s); return startRound(); }
   if (d.step === 'peek') return startRound();
   ui.step = 'play';
@@ -866,6 +953,8 @@ function act(a: string, v: string | undefined, b: HTMLElement) {
   else if (a === 'pace') { FAST = v === '1'; store('nov_fast', FAST ? 1 : 0); openModal('cfg'); }
   else if (a === 'vib') { VIB = !VIB; store('nov_vib', VIB ? 1 : 0); buzz(40); openModal('cfg'); }
   else if (a === 'resume') resume();
+  else if (a === 'daily') startDaily();
+  else if (a === 'share') shareDaily();
   else if (a === 'tutnext') { /* o passo do tutorial segue sozinho */ }
   else if (a === 'tutskip') menu();
 }

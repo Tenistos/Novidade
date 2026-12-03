@@ -36,6 +36,7 @@ export interface TableView {
   bater?: boolean;      // botão Bater aceso (pode bater agora)
   modal?: string;       // janela por cima da mesa (HTML montado pelo jogo)
   raw?: string;         // tela inteira por cima de tudo (a capa)
+  roundLabel?: string;  // texto no lugar de "Rodada N" (ex.: desafio do dia)
   bubbles?: Record<number, string>; // reações em balão sobre o nome
   reactOpen?: boolean;  // paleta de reações aberta
   phrases?: string[];   // frases da paleta
@@ -172,7 +173,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     const bw = Math.min(H * 0.5 / 1.4, W * 0.34, 260);
     h += `<div class="viewov"><div class="viewbox" role="dialog" aria-label="${esc(v.view.title)}"><div class="viewtitle">${esc(v.view.title)}</div>${cardHtml(v.view.id, bw, { faceUp: true, cls: 'pop' })}<div class="viewname">${label(v.view.id)}</div><button class="btn" data-a="viewok">Pronto</button><span class="viewbar"><i></i></span></div></div>`;
   }
-  h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : land ? 'left:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${mob || land ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob && !land ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" data-a="rules">Regras</button><button class="ico" data-a="cfg" aria-label="Configurações">⚙</button><button class="ico" data-a="log" aria-pressed="${!!v.log}" aria-label="Histórico">☰</button></div>`;
+  h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : land ? 'left:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${v.roundLabel ? esc(v.roundLabel) : mob || land ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob && !land ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" data-a="rules">Regras</button><button class="ico" data-a="cfg" aria-label="Configurações">⚙</button><button class="ico" data-a="log" aria-pressed="${!!v.log}" aria-label="Histórico">☰</button></div>`;
   if (v.log) h += `<div class="log" role="log" style="${mob ? 'left:10px;right:10px;top:62px' : 'left:2%;top:calc(3% + 54px)'}">${v.log.map(t => `<p>${t}</p>`).join('') || '<p>Nada ainda.</p>'}</div>`;
   h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? 'left:10px;bottom:14px' : 'right:2%;bottom:4%'}">Bater</button>`;
   if (v.phrases) {
