@@ -1,0 +1,208 @@
+<title>Estilos dos retratos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (jogo), caloroso
+   IDEA galeria de retratos pendurada na parede da taverna: o mesmo trio em quatro maneiras de pintar
+   PICTURE os retratos, grandes, montados peça por peça em SVG
+   COLOUR couro escuro #140d08, ouro #e0ac45, vinho #6e1e1a, pergaminho #f3e6cc
+   TYPE Jacquard 24 + Atkinson Hyperlegible
+   LAYOUT controles no topo; uma faixa por estilo com três retratos e a prévia pequena */
+:root{color-scheme:dark;--bg:#140d08;--panel:#1f150d;--ink:#f3e6cc;--mute:#bfa88a;--gold:#e0ac45;--gold2:#ffd77a;--line:#4d3522}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:400 clamp(40px,6vw,58px)/1 "Jacquard 24",serif;color:var(--gold);margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.ctrl{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(20,13,8,.94);backdrop-filter:blur(6px);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp span{font-size:13px;color:var(--mute);margin-right:2px}
+.ch{border:0;cursor:pointer;font:700 13px "Atkinson Hyperlegible";color:var(--ink);background:#2e1f14;padding:8px 11px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);min-height:36px}
+.ch[aria-pressed=true]{background:var(--gold);color:#1a120c;box-shadow:none}
+.ch:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.style{background:var(--panel);border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:16px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.style{grid-template-columns:minmax(0,1fr)}}
+.style h2{font:400 30px/1 "Jacquard 24",serif;margin:0 0 6px;display:flex;align-items:baseline;gap:8px}
+.style h2 b{color:var(--gold);font-weight:400}
+.style p{margin:0 0 10px;color:var(--mute);font-size:14.5px}
+.mini{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.mini .lbl{font-size:12px;color:var(--mute);width:100%}
+.mini svg{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 3px 6px rgba(0,0,0,.5)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{display:flex;flex-direction:column;align-items:center;gap:6px}
+.frame{width:100%;max-width:210px;aspect-ratio:200/240;position:relative;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.frame svg{width:100%;height:100%;display:block;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+.frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#ffd77a,#9a6416);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px,0 10px,1.5px calc(10px + .6px),1.5px calc(100% - 10px - .6px),calc(10px + .6px) calc(100% - 1.5px),calc(100% - 10px - .6px) calc(100% - 1.5px),calc(100% - 1.5px) calc(100% - 10px - .6px),calc(100% - 1.5px) calc(10px + .6px),calc(100% - 10px - .6px) 1.5px,calc(10px + .6px) 1.5px,1.5px calc(10px + .6px),0 10px)}
+.name{font:400 22px/1 "Jacquard 24",serif}
+.foot{color:var(--mute);font-size:14.5px;margin-top:6px}
+.foot b{color:var(--ink)}
+</style>
+
+<div class="band">
+  <h1>Estilos dos retratos</h1>
+  <p class="lead">Ana, Bruno e O Bardo desenhados em quatro estilos. Os botões trocam a expressão e o que vai na cabeça nos quatro estilos de uma vez, como vai funcionar a montagem por peças. À esquerda de cada estilo, o retrato no tamanho pequeno que aparece na mesa do celular.</p>
+  <div class="ctrl">
+    <div class="grp" id="ex"><span>Expressão</span></div>
+    <div class="grp" id="hat"><span>Na cabeça</span></div>
+  </div>
+  <div id="list"></div>
+  <p class="foot">Para escolher, diga o número do estilo. Dá para pedir ajustes também, por exemplo <b>o estilo 1 com sombras mais suaves</b>.</p>
+</div>
+
+<script>
+{
+  /* ---------- peças (geometria comum a todos os estilos; viewBox 200×240) ---------- */
+  const P = {
+    bust: 'M14 240 C16 196 54 174 100 172 C146 174 184 196 186 240 Z',
+    neck: 'M85 138 L115 138 L118 176 Q100 186 82 176 Z',
+    head: 'M100 62 C124 62 136 82 136 106 C136 134 120 152 100 152 C80 152 64 134 64 106 C64 82 76 62 100 62 Z',
+    earL: 'M66 100 C58 98 56 114 66 118 Z', earR: 'M134 100 C142 98 144 114 134 118 Z',
+    nose: 'M100 104 C97 114 95 120 99 123 C102 124 105 122 104 119',
+    browL: 'M80 92 Q88 87 95 91', browR: 'M105 91 Q112 87 120 92',
+    mouth: { neutro: 'M91 134 Q100 137 109 134', feliz: 'M89 131 Q100 144 111 131 Q100 137 89 131 Z', surpreso: 'M100 129 C105 129 106 140 100 140 C94 140 95 129 100 129 Z', confiante: 'M91 135 Q101 138 110 129' },
+  };
+  /* roupas, cabelos, chapéus e objetos de cada personagem */
+  const C = {
+    Ana: { skin: 'skin', hair: 'auburn', cloth: 'green', cloth2: 'cream', hat: 'lenco',
+      back: 'M66 96 C60 130 62 160 70 176 L82 176 C76 150 74 120 76 96 Z M134 96 C140 130 138 160 130 176 L118 176 C124 150 126 120 124 96 Z',
+      hairTop: 'M64 104 C62 74 80 58 100 58 C122 58 138 74 136 104 C130 86 118 76 100 78 C84 78 70 86 64 104 Z',
+      extra: [['braid', 'M70 150 C64 170 66 196 72 214', 'hair'], ['braid', 'M130 150 C136 170 134 196 128 214', 'hair']],
+      clothes: [['cloth', P.bust], ['cloth2', 'M76 178 Q100 214 124 178 Q112 186 100 188 Q88 186 76 178 Z']],
+      item: 'mug' },
+    Bruno: { skin: 'skin2', hair: 'brown', cloth: 'cream', cloth2: 'leather', hat: 'nenhum',
+      hairTop: 'M66 98 C64 72 82 60 100 60 C120 60 136 72 134 98 C126 84 114 80 100 80 C86 80 74 84 66 98 Z',
+      beard: 'M66 112 C66 150 82 168 100 170 C118 168 134 150 134 112 C128 126 118 140 100 141 C82 140 72 126 66 112 Z',
+      stache: 'M86 128 C92 123 98 125 100 128 C102 125 108 123 114 128 C108 131 104 130 100 131 C96 130 92 131 86 128 Z',
+      clothes: [['cloth', P.bust], ['cloth2', 'M14 240 C16 200 44 182 76 176 L88 240 Z M186 240 C184 200 156 182 124 176 L112 240 Z']],
+      item: 'pipe' },
+    Bardo: { skin: 'skin3', hair: 'black', cloth: 'red', cloth2: 'gold', hat: 'pena',
+      back: 'M64 100 C56 130 60 158 74 170 L86 160 C76 140 74 118 78 98 Z M136 100 C144 130 140 158 126 170 L114 160 C124 140 126 118 122 98 Z',
+      hairTop: 'M64 104 C62 76 80 60 100 60 C122 60 138 76 136 104 C128 90 116 84 100 84 C84 84 72 90 64 104 Z',
+      stache: 'M90 129 C95 126 99 127 100 129 C101 127 105 126 110 129 C105 130 102 130 100 131 C98 130 95 130 90 129 Z',
+      clothes: [['cloth', P.bust], ['stripe', P.bust], ['cloth2', 'M80 176 Q100 196 120 176 L118 184 Q100 202 82 184 Z']],
+      item: 'lute' },
+  };
+  const HATS = {
+    nenhum: [],
+    lenco: [['hat', 'M62 102 C58 70 80 54 100 54 C122 54 142 70 138 102 C126 82 114 76 100 76 C86 76 74 82 62 102 Z'], ['hat', 'M132 92 C146 96 150 110 144 120 C140 108 136 102 128 98 Z'], ['hatline', 'M66 96 C80 80 120 80 134 96']],
+    pena: [['hat', 'M40 84 C60 74 140 74 160 84 C150 92 50 92 40 84 Z'], ['hat', 'M70 82 C70 54 86 42 102 42 C118 42 130 54 130 82 Z'], ['band', 'M70 76 C90 72 112 72 130 76 L130 82 C112 78 90 78 70 82 Z'], ['feather', 'M124 76 C140 56 162 40 176 30 C168 50 150 66 128 80 Z'], ['hatline', 'M128 79 C146 62 160 48 172 36']],
+    capuz: [['hood', 'M52 150 C44 90 66 48 100 46 C134 48 156 90 148 150 C140 120 132 96 130 92 C122 76 112 72 100 72 C88 72 78 76 70 92 C68 96 60 120 52 150 Z'], ['hood', 'M40 200 C44 170 52 156 64 150 L70 176 Z M160 200 C156 170 148 156 136 150 L130 176 Z']],
+  };
+  const ITEMS = {
+    mug: [['metal', 'M28 196 L58 196 L56 236 L30 236 Z'], ['metal', 'M58 204 C70 204 70 226 57 226 L57 220 C63 220 63 210 58 210 Z'], ['foam', 'M26 196 C28 186 40 186 42 190 C46 184 58 186 60 196 Z']],
+    pipe: [['wood', 'M110 136 L140 146 L142 152 L110 141 Z'], ['wood', 'M136 140 C134 152 150 156 154 146 L154 132 L138 134 Z'], ['smoke', 'M146 128 C140 118 152 112 146 102 C142 96 148 90 146 84']],
+    lute: [['wood', 'M150 240 C126 236 120 210 136 196 C150 184 176 190 182 212 C186 232 170 242 150 240 Z'], ['dark', 'M152 214 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0'], ['wood', 'M164 196 L190 150 L196 154 L172 200 Z']],
+  };
+
+  /* ---------- estilos: cada um pinta as mesmas peças ---------- */
+  const COLORS = {
+    skin: '#f2cfa5', skin2: '#d9a57a', skin3: '#a8714a', auburn: '#8a3b1c', brown: '#5a3a22', black: '#2a1c14',
+    green: '#3f6b3a', cream: '#efe0c2', leather: '#6b3f22', red: '#a3262a', gold: '#e0ac45',
+    hat: '#b03a2e', band: '#2a4a9a', feather: '#e9e2d0', hood: '#3d5a3a', metal: '#9a9a92', foam: '#f6efe0', wood: '#7a4a24', dark: '#2a1a10', smoke: '#d9d2c4',
+  };
+  const STYLES = [
+    { id: 'gravura', name: 'Gravura de baralho', desc: 'Traço preto fino, hachuras e as cores das figuras do baralho clássico (vermelho, azul, ouro). Combina direto com as cartas do jogo.', bg: '#f1e6cc' },
+    { id: 'pintado', name: 'Pintado', desc: 'Luz quente de lareira vinda do lado, sombras suaves e fundo escuro, como um retrato a óleo pendurado na taverna.', bg: '#2b1a0f' },
+    { id: 'papel', name: 'Papel recortado', desc: 'Formas chapadas em camadas, sem contorno, com uma sombra leve entre elas. Simples, limpo e bem legível pequeno.', bg: '#7a2a20' },
+    { id: 'camafeu', name: 'Camafeu', desc: 'Relevo claro de uma cor só sobre fundo terroso, como os retratos de joia antiga. Elegante; as peças aparecem pela forma.', bg: '#8a4a2a' },
+  ];
+  const DECK = { skin: '#f6d9b0', skin2: '#f0c890', skin3: '#d8a070', green: '#2a4a9a', red: '#c8322a', leather: '#c8322a', cream: '#f3e6cc', gold: '#e0ac45', hat: '#c8322a', band: '#2a4a9a', hood: '#2a4a9a', auburn: '#e0ac45', brown: '#6b3f22', black: '#1a1a1a' };
+
+  function defs(st, uid) {
+    if (st === 'gravura') return `<pattern id="h${uid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#1a1a1a" stroke-width=".7" opacity=".45"/></pattern><pattern id="s${uid}" width="12" height="240" patternUnits="userSpaceOnUse"><rect width="6" height="240" fill="#e0ac45"/></pattern>`;
+    if (st === 'pintado') return `<radialGradient id="l${uid}" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><radialGradient id="g${uid}" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#5a3418"/><stop offset="1" stop-color="#140b06"/></radialGradient><pattern id="s${uid}" width="12" height="240" patternUnits="userSpaceOnUse"><rect width="6" height="240" fill="#c9952f" opacity=".85"/></pattern><filter id="f${uid}"><feGaussianBlur stdDeviation=".6"/></filter><linearGradient id="sh${uid}" x1="0" x2="1"><stop offset=".35" stop-color="#2a0e00" stop-opacity="0"/><stop offset="1" stop-color="#2a0e00" stop-opacity=".5"/></linearGradient><radialGradient id="hl${uid}" cx=".3" cy=".3" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".45"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>`;
+    if (st === 'papel') return `<filter id="d${uid}"><feDropShadow dx="0" dy="2.5" stdDeviation="1.2" flood-color="#000" flood-opacity=".35"/></filter><pattern id="s${uid}" width="12" height="240" patternUnits="userSpaceOnUse"><rect width="6" height="240" fill="#e8b450"/></pattern>`;
+    return `<radialGradient id="c${uid}" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#a65a32"/><stop offset="1" stop-color="#5a2a16"/></radialGradient><filter id="r${uid}"><feDropShadow dx="1" dy="1.5" stdDeviation=".6" flood-color="#3a1a0a" flood-opacity=".7"/></filter>`;
+  }
+
+  let uidN = 0;
+  function portrait(who, st, ex, hatSel) {
+    const ch = C[who], uid = ++uidN, hatKey = hatSel === 'original' ? ch.hat : hatSel;
+    const col = k => (st === 'gravura' ? DECK[k] ?? COLORS[k] : COLORS[k] ?? '#888');
+    const ivory = '#f4e6cf';
+    const stroke = st === 'gravura' ? ' stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"' : st === 'camafeu' ? ' stroke="#d9c3a2" stroke-width="1"' : '';
+    // as peças pedem "cloth", "cloth2" e "hair": cada personagem diz qual cor é
+    const key = k => (k === 'cloth' ? ch.cloth : k === 'cloth2' ? ch.cloth2 : k === 'hair' ? ch.hair : k);
+    const fill = k => (st === 'camafeu' ? ivory : k === 'stripe' ? `url(#s${uid})` : col(key(k)));
+    const shape = (k, d, extra = '') => k === 'braid'
+      ? braid(d, fill(ch.hair))
+      : k === 'smoke' ? `<path d="${d}" fill="none" stroke="${st === 'camafeu' ? ivory : '#ddd5c6'}" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`
+      : k === 'hatline' ? `<path d="${d}" fill="none" stroke="${st === 'camafeu' ? '#cdb592' : st === 'gravura' ? '#1a1a1a' : 'rgba(0,0,0,.3)'}" stroke-width="1.4"/>`
+      : `<path d="${d}" fill="${fill(k)}"${stroke}${extra}/>`;
+    function braid(d, f) { // trança: contas ao longo do caminho
+      const nums = d.match(/-?[\d.]+/g).map(Number), [x0, y0, , , , , x1, y1] = nums;
+      let s = '';
+      for (let i = 0; i < 6; i++) { const t = i / 5, x = x0 + (x1 - x0) * t + Math.sin(t * 3) * 3, y = y0 + (y1 - y0) * t; s += `<ellipse cx="${x}" cy="${y}" rx="7" ry="6.5" fill="${f}"${stroke}/>`; }
+      return s;
+    }
+    const L = [];
+    // fundo
+    if (st === 'pintado') L.push(`<rect width="200" height="240" fill="url(#g${uid})"/>`);
+    else if (st === 'camafeu') L.push(`<rect width="200" height="240" fill="url(#c${uid})"/><ellipse cx="100" cy="122" rx="88" ry="108" fill="none" stroke="#e8c79a" stroke-width="2" opacity=".55"/>`);
+    else L.push(`<rect width="200" height="240" fill="${STYLES.find(x => x.id === st).bg}"/>`);
+    if (st === 'gravura') L.push(`<rect width="200" height="240" fill="url(#h${uid})" opacity=".25"/>`);
+    // capuz atrás
+    if (hatKey === 'capuz') L.push(shape('hood', HATS.capuz[0][1]));
+    if (ch.back && hatKey !== 'capuz') L.push(shape('hair', ch.back));
+    // roupa e pescoço
+    ch.clothes.forEach(([k, d]) => L.push(shape(k, d)));
+    if (st === 'gravura') L.push(`<path d="${P.bust}" fill="url(#h${uid})" opacity=".5"/>`);
+    if (st === 'pintado') L.push(`<path d="${P.bust}" fill="url(#sh${uid})"/>`);
+    L.push(`<path d="${P.neck}" fill="${fill(ch.skin)}"${stroke}/>`);
+    if (hatKey === 'capuz') L.push(shape('hood', HATS.capuz[1][1]));
+    // cabeça
+    [P.earL, P.earR, P.head].forEach(d => L.push(`<path d="${d}" fill="${fill(ch.skin)}"${stroke}/>`));
+    if (st === 'pintado') L.push(`<path d="${P.head}" fill="url(#sh${uid})"/><path d="${P.head}" fill="url(#hl${uid})"/>`);
+    if (st !== 'camafeu') L.push(`<ellipse cx="86" cy="122" rx="7" ry="4" fill="#e07a6a" opacity="${st === 'gravura' ? .45 : .25}"/><ellipse cx="114" cy="122" rx="7" ry="4" fill="#e07a6a" opacity="${st === 'gravura' ? .45 : .25}"/>`);
+    // rosto
+    const ink = st === 'camafeu' ? '#b8976c' : '#2a1a10';
+    L.push(`<path d="${P.browL} ${P.browR}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`);
+    const eyeR = ex === 'surpreso' ? 4.4 : 3.6, eyeY = ex === 'feliz' ? 104 : 103;
+    if (ex === 'feliz') L.push(`<path d="M82 105 Q87 100 92 105 M108 105 Q113 100 118 105" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`);
+    else L.push(`<ellipse cx="87" cy="${eyeY}" rx="${eyeR}" ry="${eyeR + .6}" fill="${ink}"/><ellipse cx="113" cy="${eyeY}" rx="${eyeR}" ry="${eyeR + .6}" fill="${ink}"/>`);
+    if (ex === 'confiante') L.push(`<path d="M81 99 L93 101 M107 101 L119 99" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`);
+    L.push(`<path d="${P.nose}" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>`);
+    // barba por baixo da boca
+    if (ch.beard) L.push(shape('hair', ch.beard));
+    const m = P.mouth[ex];
+    L.push(ex === 'neutro' || ex === 'confiante' ? `<path d="${m}" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` : `<path d="${m}" fill="${st === 'camafeu' ? '#b8976c' : '#7a2a20'}" stroke="${ink}" stroke-width="1.4"/>`);
+    if (ch.stache) L.push(`<path d="${ch.stache}" fill="${fill(ch.hair)}"${stroke}/>`);
+    // cabelo e cabeça
+    if (hatKey !== 'capuz' && hatKey !== 'pena') L.push(`<path d="${ch.hairTop}" fill="${fill(ch.hair)}"${stroke}/>`);
+    if (hatKey === 'pena') L.push(`<path d="${ch.hairTop}" fill="${fill(ch.hair)}"${stroke}/>`);
+    (ch.extra || []).forEach(([k, d]) => { if (hatKey !== 'capuz') L.push(braid(d, fill(ch.hair))); });
+    (HATS[hatKey] || []).forEach(([k, d], i) => { if (hatKey === 'capuz') return; L.push(shape(k, d)); });
+    if (hatKey === 'capuz') L.push(`<path d="M70 92 C78 76 88 72 100 72 C112 72 122 76 130 92 C120 84 110 82 100 82 C90 82 80 84 70 92 Z" fill="${fill('hood')}"${stroke}/>`);
+    // objeto
+    (ITEMS[ch.item] || []).forEach(([k, d]) => L.push(shape(k, d)));
+    let body = L.join('');
+    if (st === 'pintado') body = `<g filter="url(#f${uid})">${body}</g><rect width="200" height="240" fill="url(#l${uid})" style="mix-blend-mode:soft-light"/>`;
+    if (st === 'papel') body = `<g filter="url(#d${uid})">${body}</g>`;
+    if (st === 'camafeu') body = `<g filter="url(#r${uid})">${body}</g>`;
+    return `<svg viewBox="0 0 200 240" role="img" aria-label="${who}, estilo ${STYLES.find(x => x.id === st).name}"><defs>${defs(st, uid)}</defs>${body}</svg>`;
+  }
+
+  const EX = [['neutro', 'Neutro'], ['feliz', 'Feliz'], ['surpreso', 'Surpreso'], ['confiante', 'Confiante']];
+  const HAT = [['original', 'Do personagem'], ['nenhum', 'Nada'], ['lenco', 'Lenço'], ['pena', 'Chapéu com pena'], ['capuz', 'Capuz']];
+  let ex = 'neutro', hat = 'original';
+  try { ex = localStorage.getItem('ret_ex') || ex; hat = localStorage.getItem('ret_hat') || hat; } catch (e) { /* ok */ }
+  const btns = (id, arr, cur, key) => { document.getElementById(id).innerHTML = `<span>${id === 'ex' ? 'Expressão' : 'Na cabeça'}</span>` + arr.map(([k, t]) => `<button class="ch" data-k="${key}" data-v="${k}" aria-pressed="${cur === k}">${t}</button>`).join(''); };
+  function render() {
+    btns('ex', EX, ex, 'ex'); btns('hat', HAT, hat, 'hat');
+    document.getElementById('list').innerHTML = STYLES.map((S, i) => `
+      <section class="style">
+        <div><h2><b>${i + 1}</b>${S.name}</h2><p>${S.desc}</p>
+          <div class="mini"><span class="lbl">Na mesa do celular</span>${['Ana', 'Bruno', 'Bardo'].map(w => portrait(w, S.id, ex, hat).replace('viewBox="0 0 200 240"', 'viewBox="40 50 120 120"')).join('')}</div></div>
+        <div class="trio">${['Ana', 'Bruno', 'Bardo'].map(w => `<div class="card"><div class="frame">${portrait(w, S.id, ex, hat)}</div><span class="name">${w === 'Bardo' ? 'O Bardo' : w}</span></div>`).join('')}</div>
+      </section>`).join('');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.ch'); if (!b) return;
+    if (b.dataset.k === 'ex') ex = b.dataset.v; else hat = b.dataset.v;
+    try { localStorage.setItem('ret_ex', ex); localStorage.setItem('ret_hat', hat); } catch (err) { /* ok */ }
+    render();
+  });
+  render();
+}
+</script>

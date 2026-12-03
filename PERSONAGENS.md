@@ -1,6 +1,6 @@
-# Personagens do Novidade — proposta (para aprovação)
+# Personagens do Novidade
 
-> Proposta de 03/12/2026. Decidido: loja com **moedas ganhas jogando** (dinheiro de verdade fica para quando houver servidor e login), **personagens antes da publicação**, e **primeiro a lista** de peças e personagens, **depois a arte**.
+> Lista aprovada em 03/12/2026 (personagens e preços "por enquanto"). Nome da moeda provisório: moedas de ouro. Decidido: loja com **moedas ganhas jogando** (dinheiro de verdade fica para quando houver servidor e login), **personagens antes da publicação**, e **primeiro a lista** de peças e personagens, **depois a arte**.
 
 ## 1. Onde os personagens aparecem
 
@@ -50,7 +50,9 @@ Eles são os rostos de Ana, Bruno, Caio, Duda e Edu na mesa. As peças deles já
 | **Duda** | Cabelo cacheado, brincos de argola, xale colorido |
 | **Edu** | Bigode, chapéu de feltro, avental de taverneiro |
 
-### À venda na loja (com moedas)
+### À venda na loja (com moedas de ouro)
+
+A loja vende **só personagens prontos** (decidido em 03/12/2026). Peças avulsas não são vendidas; peças extras vêm apenas das conquistas.
 
 | Personagem | Visual e peças que vêm com ele | Preço |
 |---|---|---|
@@ -67,20 +69,22 @@ Eles são os rostos de Ana, Bruno, Caio, Duda e Edu na mesa. As peças deles já
 
 Os preços são um ponto de partida e podem ser calibrados nos testes.
 
-## 4. Moedas: como ganhar
+## 4. Moedas de ouro: como ganhar
+
+Calibradas para **cerca de 20 partidas por personagem** (decisão de 03/12/2026).
 
 | Ação | Moedas |
 |---|---|
-| Jogar uma rodada até o fim | +5 |
-| Ter a menor soma na rodada | +10 |
-| Corte certo | +2 cada (até +10 por rodada) |
-| Bater e acertar (ter a menor soma) | +15 |
-| Vencer a partida: Aprendiz · Taverneiro · Trapaceiro | +40 · +60 · +90 |
+| Jogar uma rodada até o fim | +1 |
+| Ter a menor soma na rodada | +3 |
+| Corte certo | +1 cada (até +3 por rodada) |
+| Bater e acertar (ter a menor soma) | +4 |
+| Vencer a partida: Aprendiz · Taverneiro · Trapaceiro | +12 · +20 · +30 |
 | Partida rápida | metade do prêmio de vitória |
-| Primeira vitória do dia | +20 |
-| Completar o tutorial (uma vez) | +50 |
+| Primeira vitória do dia | +10 |
+| Completar o tutorial (uma vez) | +30 |
 
-Uma partida normal rende cerca de **80 a 150 moedas**, então dá para comprar um personagem a cada **4 a 8 partidas**, mais ou menos.
+Conta de uma partida normal típica (cerca de 5 rodadas): rodadas +5, menores somas +4 a +5, cortes +4 a +6, uma batida certa +4, e às vezes a vitória (+20 no Taverneiro). Dá em média **cerca de 30 moedas por partida**, ou seja, um personagem de 400 a 900 moedas a cada **13 a 30 partidas** (média de 20). O nível mais difícil rende mais.
 
 ### Conquistas (dão peças exclusivas, que não estão à venda)
 - **Mão de ouro:** terminar uma rodada com 0 pontos → moldura de ouro com o 8 de copas.
