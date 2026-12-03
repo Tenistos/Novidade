@@ -1,0 +1,126 @@
+<title>Bordas dos botões</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (jogo), calmo e rico
+   IDEA mostruário de botões numa mesa de taverna: cada opção é uma tira de couro com o conjunto completo de botões do jogo
+   PICTURE os próprios botões, grandes, em contexto (capa e mesa)
+   COLOUR couro escuro #1a120c, ouro #e0ac45, vinho #6e1e1a, pergaminho #f3e6cc
+   TYPE Jacquard 24 (títulos e Jogar/Bater) + Atkinson Hyperlegible
+   LAYOUT duas colunas de opções no computador, uma no celular */
+:root{color-scheme:dark;--bg:#140d08;--panel:#1f150d;--ink:#f3e6cc;--mute:#bfa88a;--gold:#e0ac45;--gold2:#ffd77a;--wine:#6e1e1a;--line:#4d3522}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:400 clamp(40px,6vw,60px)/1 "Jacquard 24",serif;color:var(--gold);margin:0 0 8px;letter-spacing:.01em}
+.lead{color:var(--mute);margin:0 0 24px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.opt{background:var(--panel);border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:16px;display:flex;flex-direction:column;gap:12px}
+.opt.rec{box-shadow:0 0 0 2px var(--gold)}
+.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hd h2{font:400 28px/1 "Jacquard 24",serif;margin:0;color:var(--ink)}
+.hd .n{font:400 28px/1 "Jacquard 24",serif;color:var(--gold)}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold);color:#1a120c}
+.tag.cur{background:#3a2617;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.desc{margin:0;color:var(--mute);font-size:14.5px}
+.demo{border-radius:12px;padding:18px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;background:radial-gradient(ellipse at 50% 30%,#4a2a16,#24150c 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+@media(max-width:480px){.demo{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.lbl{font-size:12px;color:var(--mute);margin:0 0 -2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>.b{flex:1 1 auto}
+.row.tight>.b{flex:0 0 auto}
+/* base de todos os botões */
+.b{position:relative;isolation:isolate;border:0;cursor:pointer;color:var(--ink);font:700 14px/1.1 "Atkinson Hyperlegible",sans-serif;padding:11px 14px;min-height:42px;transition:transform .12s,filter .12s;white-space:nowrap}
+.b:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.b:active{transform:translateY(1px)}
+.b:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.big{font:400 30px/1 "Jacquard 24",serif;padding:10px 16px 12px;min-height:54px}
+.cap{text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.goth{font:400 22px/1 "Jacquard 24",serif}
+.sm{padding:9px 12px;min-height:38px}
+.gold{color:#1a120c}
+/* 0 · atual: filete duplo por dentro */
+.o0 .b{border-radius:10px;background:linear-gradient(#3a2416,#24150c);box-shadow:inset 0 0 0 1.5px var(--gold),inset 0 0 0 4px #1a0f08,inset 0 0 0 5px rgba(224,172,69,.3),0 6px 14px rgba(0,0,0,.4)}
+.o0 .b.gold{background:linear-gradient(var(--gold2),var(--gold) 55%,#b98226);box-shadow:inset 0 0 0 1.5px #fff0c0,inset 0 -4px 0 rgba(120,70,10,.45),0 6px 16px rgba(0,0,0,.5)}
+.o0 .b.red{background:var(--wine);box-shadow:inset 0 0 0 2px #8a2a24,3px 3px 0 rgba(0,0,0,.4)}
+.o0 .b.on{background:var(--gold);color:#1a120c;box-shadow:none}
+/* 1 · placa entalhada: cantos chanfrados com moldura de ouro */
+.o1 .b{--c:9px;background:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.o1 .b::before,.o1 .b::after{content:"";position:absolute;z-index:-1;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.o1 .b::before{inset:0;background:linear-gradient(var(--gold2),#9a6416)}
+.o1 .b::after{inset:2px;--c:8px;background:linear-gradient(#3e2617,#22140b)}
+.o1 .b.gold::after{background:linear-gradient(var(--gold2),var(--gold) 55%,#b98226)}
+.o1 .b.gold::before{background:#6b420f}
+.o1 .b.red::after{background:linear-gradient(#86271f,#5a1713)}
+.o1 .b.on::after{background:linear-gradient(var(--gold2),var(--gold))}.o1 .b.on{color:#1a120c}
+.o1 .b:hover{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) brightness(1.12)}
+/* 2 · pesponto de couro: costura tracejada por dentro */
+.o2 .b{border-radius:10px;background:linear-gradient(#5a3420,#3a2214);outline:1.5px dashed rgba(240,200,120,.8);outline-offset:-6px;box-shadow:0 3px 0 #120a05,0 8px 14px rgba(0,0,0,.35)}
+.o2 .b.gold{background:linear-gradient(var(--gold2),var(--gold) 60%,#b98226);outline-color:rgba(90,52,12,.85)}
+.o2 .b.red{background:linear-gradient(#8a2a22,#5e1813);outline-color:rgba(255,215,190,.7)}
+.o2 .b.on{background:linear-gradient(var(--gold2),var(--gold));color:#1a120c;outline-color:rgba(90,52,12,.85)}
+.o2 .b.sm{outline-offset:-5px}
+/* 3 · cantoneiras de ferro: borda fina e quatro cantos de metal */
+.o3 .b{--k:var(--gold);border-radius:3px;background:
+ linear-gradient(var(--k),var(--k)) 0 0/12px 2px no-repeat,linear-gradient(var(--k),var(--k)) 0 0/2px 12px no-repeat,
+ linear-gradient(var(--k),var(--k)) 100% 0/12px 2px no-repeat,linear-gradient(var(--k),var(--k)) 100% 0/2px 12px no-repeat,
+ linear-gradient(var(--k),var(--k)) 0 100%/12px 2px no-repeat,linear-gradient(var(--k),var(--k)) 0 100%/2px 12px no-repeat,
+ linear-gradient(var(--k),var(--k)) 100% 100%/12px 2px no-repeat,linear-gradient(var(--k),var(--k)) 100% 100%/2px 12px no-repeat,
+ var(--fill,linear-gradient(#352114,#1f120a));box-shadow:inset 0 0 0 1px rgba(224,172,69,.35),0 6px 12px rgba(0,0,0,.4)}
+.o3 .b.gold{--k:#5a360c;--fill:linear-gradient(var(--gold2),var(--gold) 60%,#b98226)}
+.o3 .b.red{--k:#f0c0a8;--fill:linear-gradient(#86271f,#5a1713)}
+.o3 .b.on{--k:#5a360c;--fill:linear-gradient(var(--gold2),var(--gold));color:#1a120c}
+/* 4 · pixel: degraus nos cantos, como o N do logo */
+.o4 .b{--p:var(--gold);border-radius:0;margin:3px;background:linear-gradient(#3a2416,#24150c);box-shadow:0 -3px 0 0 var(--p),0 3px 0 0 var(--p),-3px 0 0 0 var(--p),3px 0 0 0 var(--p),0 6px 0 0 rgba(0,0,0,.45),inset 0 3px 0 rgba(255,230,170,.12)}
+.o4 .b.gold{--p:#5a360c;background:linear-gradient(var(--gold2),var(--gold) 60%,#b98226);box-shadow:0 -3px 0 0 var(--p),0 3px 0 0 var(--p),-3px 0 0 0 var(--p),3px 0 0 0 var(--p),0 6px 0 0 rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(120,70,10,.4)}
+.o4 .b.red{--p:#2a0806;background:#7a221b}
+.o4 .b.on{--p:#5a360c;background:var(--gold);color:#1a120c}
+/* 5 · rebites: moldura grossa de ferro, filete de ouro e quatro rebites */
+.o5 .b{border-radius:8px;border:3px solid #120a05;background:
+ radial-gradient(circle at 7px 7px,#ffe3a0 0 1.2px,#a8741e 1.5px 2.6px,transparent 3px),radial-gradient(circle at calc(100% - 7px) 7px,#ffe3a0 0 1.2px,#a8741e 1.5px 2.6px,transparent 3px),
+ radial-gradient(circle at 7px calc(100% - 7px),#ffe3a0 0 1.2px,#a8741e 1.5px 2.6px,transparent 3px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#ffe3a0 0 1.2px,#a8741e 1.5px 2.6px,transparent 3px),
+ var(--fill,linear-gradient(#3a2416,#22140b));box-shadow:inset 0 0 0 1px rgba(224,172,69,.55),0 6px 12px rgba(0,0,0,.45);padding-inline:18px}
+.o5 .b.gold{--fill:linear-gradient(var(--gold2),var(--gold) 60%,#b98226);box-shadow:inset 0 0 0 1px #fff0c0,0 6px 12px rgba(0,0,0,.45)}
+.o5 .b.red{--fill:linear-gradient(#86271f,#5a1713)}
+.o5 .b.on{--fill:linear-gradient(var(--gold2),var(--gold));color:#1a120c}
+.o5 .b.sm{padding-inline:14px}
+.pick{margin-top:22px;color:var(--mute);font-size:14.5px}
+.pick b{color:var(--ink)}
+</style>
+
+<div class="band">
+  <h1>Bordas dos botões</h1>
+  <p class="lead">Seis estilos de borda aplicados aos mesmos botões do Novidade, sobre o couro da mesa. A primeira é a atual, para comparar. Passe o mouse ou toque para ver o efeito.</p>
+  <div class="grid" id="grid"></div>
+  <p class="pick">Para escolher, diga o número. Dá para misturar também, por exemplo <b>a borda de uma opção nos botões da capa e a de outra nos botões da mesa</b>.</p>
+</div>
+
+<script>
+{
+  const OPTS = [
+    ['Atual', 'Filete dourado duplo por dentro, cantos arredondados. É o que está no jogo hoje.', 'cur'],
+    ['Placa entalhada', 'Cantos chanfrados, como uma placa de madeira com moldura de ouro. Mais medieval, sem perder a leitura.', ''],
+    ['Pesponto de couro', 'Costura tracejada por dentro, como couro costurado. Conversa com a borda tracejada da mesa e com o tema de taverna.', 'rec'],
+    ['Cantoneiras de ferro', 'Borda fina e quatro cantos de metal dourado, como um baú ou um livro antigo. Elegante e discreta.', ''],
+    ['Pixel', 'Cantos em degraus, no mesmo traço pixelado do N do logo. Mais "jogo", mais forte na tela.', ''],
+    ['Rebites', 'Moldura grossa de ferro, filete de ouro e quatro rebites nos cantos. Pesada, de porta de taverna.', ''],
+  ];
+  const demo = `
+    <div class="col"><p class="lbl">Capa</p>
+      <button class="b gold big">Jogar</button>
+      <div class="row"><button class="b cap">Aprender</button><button class="b cap">Opções</button></div></div>
+    <div class="col"><p class="lbl">Mesa e configurações</p>
+      <div class="row tight"><button class="b sm">Regras</button><button class="b sm" aria-label="Configurações">⚙</button><button class="b sm" aria-label="Histórico">☰</button></div>
+      <div class="row"><button class="b gold">Descartar</button><button class="b red goth">Bater</button><button class="b">Reagir</button></div>
+      <div class="row tight"><button class="b sm">3 s</button><button class="b sm on">4 s</button><button class="b sm">5 s</button></div></div>`;
+  document.getElementById('grid').innerHTML = OPTS.map(([t, d, k], i) => `
+    <section class="opt o${i} ${k === 'rec' ? 'rec' : ''}">
+      <div class="hd"><span class="n">${i + 1}</span><h2>${t}</h2>${k === 'rec' ? '<span class="tag">Recomendado</span>' : k === 'cur' ? '<span class="tag cur">Hoje no jogo</span>' : ''}</div>
+      <p class="desc">${d}</p>
+      <div class="demo">${demo}</div>
+    </section>`).join('');
+}
+</script>
