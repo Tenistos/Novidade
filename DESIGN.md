@@ -266,3 +266,7 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 - Bater maior, no canto de baixo à esquerda (no celular, a sua mão desliza para a direita para não encostar); aviso de última volta à direita.
 - Montador: as miniaturas de Fundo mostram o desenho de verdade; escolher uma peça não volta mais para o topo da tela.
 - Para depois: refazer os sons.
+
+**Correções (06/12/2026):**
+- Cores apagadas ao abrir pelo link dentro do app do Claude: o navegador embutido aplicava um "modo escuro automático" por cima. A página agora declara que já é escura (meta color-scheme), e o navegador deixa as cores como estão. Conferido com o modo escuro forçado ligado.
+- Travada na animação de abertura: a capa era redesenhada a cada retrato pintado em segundo plano, reiniciando as animações. Agora a capa é desenhada uma vez; os retratos só são pintados quando a partida começa; a textura do vidro é gerada uma vez e reaproveitada; as 52 cartas são preparadas aos poucos; e a animação da capa só começa quando o carregamento termina. Medido num celular simulado 4× mais lento: abertura sem nenhum quadro travado; partida com 6 retratos também.

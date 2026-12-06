@@ -338,3 +338,7 @@ html,body{height:100%;overflow:hidden}
 .cvrow .cvb,.cvb.daily{text-indent:.12em}
 @media(max-height:520px) and (min-width:601px){.bater{font-size:24px;padding:10px 18px 12px}}
 .turn .name .tag.lvl{background:rgba(26,18,12,.18);color:#3a2410}
+
+/* capa: tudo parado no primeiro quadro até o carregamento terminar; aí a abertura roda inteira, lisa */
+.cover:not(.go) *,.cover:not(.go)::before,.cover:not(.go)::after{animation-play-state:paused!important}
+.cover:not(.go) .cvlogo,.cover:not(.go) .cvfan{visibility:hidden}

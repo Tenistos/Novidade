@@ -5,6 +5,9 @@
  * na mesa pinta uma vez como imagem (ver portraitImage em src/ui/portraits.ts).
  * O arquivo dispensa a checagem de tipos: são dados de desenho e montagem de texto.
  */
+/* textura do vidro já pintada (imagem), gerada uma vez em portraits.ts; sem ela, cada retrato gera a sua */
+export const NOISE = { url: '' };
+
 /* =================== cores =================== */
 const mix = (a, b, f) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
 const shade = (h, f) => mix(h, '#000000', f), light = (h, f) => mix(h, '#ffffff', f);
@@ -296,7 +299,7 @@ function portrait(c, o = {}) {
   const clipDefs = [...clips].map(y => `<clipPath id="up${id}_${y}"><rect x="-20" y="-20" width="280" height="${y + 20}"/></clipPath><clipPath id="ln${id}_${y}"><rect x="-20" y="${y - 1.8}" width="280" height="3.6"/></clipPath>`).join('')
     + `<clipPath id="dn${id}"><rect x="-20" y="${my - 14}" width="280" height="300"/></clipPath>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${o.vb || '0 0 240 300'}"${o.w ? ` width="${o.w}" height="${o.h}"` : ''} role="img" aria-label="${(c.name || 'Personagem').replace(/"/g, '')} em vitral">
-    <defs>${fast ? '' : `<filter id="vt${id}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.3 .85"/></filter><pattern id="vm${id}" width="240" height="300" patternUnits="userSpaceOnUse"><rect width="240" height="300" fill="#fff" filter="url(#vt${id})" opacity=".3"/></pattern><radialGradient id="vl${id}" gradientUnits="userSpaceOnUse" cx="110" cy="100" r="230"><stop offset="0" stop-color="#fff6d8" stop-opacity=".25"/><stop offset=".55" stop-color="#fff6d8" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>`}<clipPath id="ac${id}"><path d="${arch}"/></clipPath><clipPath id="fc${id}"><path d="${F.p}"/></clipPath>${clipDefs}</defs>
+    <defs>${fast ? '' : `${NOISE.url ? '' : `<filter id="vt${id}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.3 .85"/></filter>`}<pattern id="vm${id}" width="240" height="300" patternUnits="userSpaceOnUse">${NOISE.url ? `<image href="${NOISE.url}" width="240" height="300"/>` : `<rect width="240" height="300" fill="#fff" filter="url(#vt${id})" opacity=".3"/>`}</pattern><radialGradient id="vl${id}" gradientUnits="userSpaceOnUse" cx="110" cy="100" r="230"><stop offset="0" stop-color="#fff6d8" stop-opacity=".25"/><stop offset=".55" stop-color="#fff6d8" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>`}<clipPath id="ac${id}"><path d="${arch}"/></clipPath><clipPath id="fc${id}"><path d="${F.p}"/></clipPath>${clipDefs}</defs>
     <g clip-path="url(#ac${id})">${P.join('')}</g>
     <path d="${arch}" fill="none" stroke="${L}" stroke-width="12"/><path d="${arch}" fill="none" stroke="${M[0]}" stroke-width="5"/><path d="${arch}" fill="none" stroke="${M[1]}" stroke-width="1.2" opacity=".8"/>
   </svg>`;

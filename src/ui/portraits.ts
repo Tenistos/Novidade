@@ -3,7 +3,7 @@
  * para redesenhar a mesa sem custo. Também os efeitos do vitral: rachaduras,
  * janela vazia de quem saiu e os cacos caindo na eliminação.
  */
-import { portrait } from './vitral';
+import { portrait, NOISE } from './vitral';
 
 const W = 240, H = 300, SCALE = 1.5;
 const cache = new Map<string, string>();
@@ -24,10 +24,27 @@ export function portraitImage(c: object, ex = 'neutro'): string | null {
 /* um retrato de cada vez, para não disputar com as animações da mesa */
 const queue: (() => Promise<void>)[] = [];
 let running = false;
+/** Pinta a textura do vidro uma vez só (a parte mais cara de cada retrato) e guarda como imagem. */
+async function makeNoise() {
+  if (NOISE.url) return;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300"><filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.3 .85"/></filter><rect width="240" height="300" fill="#fff" filter="url(#n)" opacity=".3"/></svg>`;
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  try {
+    await img.decode();
+    const cv = document.createElement('canvas'); cv.width = 240; cv.height = 300;
+    cv.getContext('2d')!.drawImage(img, 0, 0);
+    NOISE.url = cv.toDataURL('image/png');
+  } catch { /* fica a textura gerada em cada retrato */ }
+}
+
 async function pump() {
   if (running) return;
   running = true;
-  while (queue.length) { await queue.shift()!(); await new Promise(r => setTimeout(r, 0)); }
+  await makeNoise();
+  // entre um retrato e outro, espera o navegador ficar livre (não atrapalha animações)
+  const idle = () => new Promise<void>(r => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 400 }) : setTimeout(r, 30)));
+  while (queue.length) { await idle(); await queue.shift()!(); }
   running = false;
 }
 

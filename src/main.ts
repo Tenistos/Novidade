@@ -118,7 +118,8 @@ function exprOf(p: number) {
 const setFace = (p: number, ex: string, ms = 1800) => { ui.face[p] = { ex, until: Date.now() + ms }; setTimeout(() => { if (!ui.busy) draw(); }, ms + 50); };
 /** Imagem do retrato; enquanto a expressão nova pinta, mostra a neutra. */
 const portraitOf = (p: number) => portraitImage(charOf(p), exprOf(p)) ?? portraitImage(charOf(p), 'neutro');
-onPortraitReady(() => { if (!ui.busy) draw(); });
+// Retrato pronto: redesenha só a mesa (a capa e as telas não usam essas imagens; redesenhá-las reiniciaria as animações).
+onPortraitReady(() => { if (!ui.busy && !ui.cover && !ui.screen) draw(); });
 /** Histórico (☰): o que aconteceu, mais recente primeiro. */
 let LOG: string[] = [], logOpen = false;
 /** Pausa: Regras, ⚙ ou ☰ abertos, ou o app em segundo plano. */
@@ -226,7 +227,10 @@ const discEl = () => el('.stack.disc .c')!;
 const slotEl = (p: number, j: number) => el(`[data-pos="${p},${j}"]`)!;
 
 /* ---------- começo da rodada: espiar ---------- */
+/** Retratos da mesa: os neutros primeiro, depois as expressões (só quando há partida, nunca na capa). */
+const paintTable = () => ['neutro', 'feliz', 'surpreso', 'confiante'].forEach(ex => s.hands.forEach((_, p) => portraitImage(charOf(p), ex)));
 function startRound() {
+  paintTable();
   ui.step = 'peek';
   RS = { cutsOk: [], cutsBad: [] };
   save();
@@ -753,13 +757,25 @@ const SND_ICON = (on: boolean) => on
   ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
+/** A animação da capa espera o carregamento (fontes e primeiros quadros), para não engasgar no começo. */
+let coverGo = false;
+(document.fonts?.ready ?? Promise.resolve()).then(() => {
+  // começa quando houver 8 quadros seguidos lisos (o carregamento acabou), ou no máximo em 2,5 s
+  const t0 = performance.now(); let last = t0, calm = 0;
+  const tick = (now: number) => {
+    calm = now - last < 34 ? calm + 1 : 0; last = now;
+    if (calm >= 8 || now - t0 > 2500) { coverGo = true; table.querySelector('.cover')?.classList.add('go'); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+});
 function coverHtml() {
   const W = app.clientWidth, H = app.clientHeight, m = W < 600, cw = Math.min(W * (m ? 0.2 : 0.11), H * 0.17);
   const emb = Array.from({ length: m ? 10 : 18 }, (_, k) => `<i style="left:${(k * 53) % 100}%;animation-delay:${-(k * 1.37) % 9}s;animation-duration:${7 + (k * 7) % 6}s;--dx:${((k * 29) % 40) - 20}px"></i>`).join('');
   const card = (k: number) => k === 0
     ? `<div class="c face" style="--w:${cw}px"><img alt="8 de copas" src="${face('H8')}"></div><span class="cvshine"></span>`
     : `<div class="c" style="--w:${cw}px"><img alt="" src="${BACK}"></div>`;
-  return `<div class="cover"><div class="cvfire"></div><div class="cvlight"></div><div class="embers">${emb}</div>
+  return `<div class="cover ${coverGo ? 'go' : ''}"><div class="cvfire"></div><div class="cvlight"></div><div class="embers">${emb}</div>
     <button class="cvsound" data-a="snd" aria-label="${SND.on ? 'Desligar som' : 'Ligar som'}" aria-pressed="${SND.on}">${SND_ICON(SND.on)}</button>
     <h1 class="cvlogo"><span class="cvn">N</span><span class="cvrest">ovidade</span></h1>
     <div class="cvrule" aria-hidden="true"><i></i><span><b>♥</b><b class="blk">♠</b><b>♦</b></span><i></i></div>
@@ -1049,9 +1065,13 @@ table.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && t.dataset.a && t.tagName !== 'BUTTON') { e.preventDefault(); t.click(); }
 });
 // Deixa todas as faces prontas logo no começo, para nenhum voo esperar imagem.
-const warm = () => preload([BACK, ...SUITS.flatMap(su => RANKS.map(r => face(`${su}${r}`)))]);
-('requestIdleCallback' in window ? requestIdleCallback(() => warm()) : setTimeout(warm, 300));
-new ResizeObserver(() => { if (!ui.busy) draw(); }).observe(app);
+/* Prepara as 52 cartas aos poucos (4 por vez, nos intervalos livres), depois da animação de abertura. */
+const idleStep = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(fn, 40));
+const toWarm = [BACK as string, ...SUITS.flatMap(su => RANKS.map(r => `${su}${r}`))];
+const warmStep = () => { const part = toWarm.splice(0, 4).map(id => (id === BACK ? BACK : face(id as Parameters<typeof face>[0]))); preload(part); if (toWarm.length) idleStep(warmStep); };
+setTimeout(() => idleStep(warmStep), 2500);
+let lastSize = '';
+new ResizeObserver(() => { const sz = `${app.clientWidth}x${app.clientHeight}`; if (sz === lastSize) return; lastSize = sz; if (!ui.busy) draw(); }).observe(app);
 unlockOnFirstTouch();
 menu();
 // O nome digitado no montador muda só a placa (sem redesenhar a tela, para não perder o foco).
@@ -1059,8 +1079,7 @@ table.addEventListener('input', e => {
   const t = e.target as HTMLInputElement;
   if (t.id === 'mnm' && M.draft) { M.draft.name = t.value; const big = table.querySelector('.mbig'); if (big) big.innerHTML = portraitSvg(M.draft, M.ex); }
 });
-// Pinta os retratos com antecedência, um de cada vez, sem pesar na abertura.
-setTimeout(() => NAMES.forEach((_, p) => ['neutro', 'feliz', 'surpreso', 'confiante'].forEach(ex => portraitImage(charOf(p), ex))), 1200);
+
 
 // Instalação no celular (PWA): guarda o jogo no aparelho. Só na versão publicada.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
