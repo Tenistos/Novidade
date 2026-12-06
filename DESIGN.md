@@ -257,3 +257,12 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 **Montador de personagem (03/12/2026, aprovado em 06/12/2026):** protótipo em prototipos/fase9-montador.html; peças, regras de encaixe e conferência descritas em PERSONAGENS.md §9. Corrigidos na conferência: aba do capuz e do elmo mais fina, capuz com largura mínima nos rostos finos, bigodão sem cobrir a boca, coque e cabelo espetado presos debaixo de chapéu.
 
 **Personagens no jogo (06/12/2026):** retratos em vitral na mesa com os efeitos combinados, cacos, medalhões, Perfil, Montador e Oficina do Vidraceiro (detalhes em PERSONAGENS.md §10). Otimizações para o jogo aguentar: retrato pintado uma vez como imagem, fundo como padrão repetido, miniaturas leves no montador. Com 6 jogadores no computador, as cartas dos adversários ficaram um pouco menores para caber o retrato de cada um. Testes automáticos: 43 (6 novos dos personagens).
+
+**Ajustes pedidos (06/12/2026):**
+- Capa: texto dos botões em maiúsculas centralizado (Aprender).
+- Mensagens: os acontecimentos (descartes, cortes, erros, poderes, batidas) vão só para o histórico (☰); na tela ficam apenas os pedidos (Espiar, Sua vez, poderes, entrega de carta, avisos). "Vez de Fulano" saiu: a janela acesa mostra de quem é a vez.
+- Reações: saem o botão Reagir e os balões de frases; ficam as expressões dos personagens.
+- Mesa padronizada: cada lugar é um bloco igual (cartas 2×2, retrato à direita, nome embaixo). Computador: até 3 adversários numa fileira em cima; com 4 ou 5, um de cada lado na altura do monte e o resto em cima. O tamanho das cartas sai da tela para manter pelo menos 28 px entre os lugares e longe do monte e do aviso de corte. Conferido sem sobreposição de 2 a 6 jogadores em 11 tamanhos de tela; não foi preciso limitar a 5 jogadores.
+- Bater maior, no canto de baixo à esquerda (no celular, a sua mão desliza para a direita para não encostar); aviso de última volta à direita.
+- Montador: as miniaturas de Fundo mostram o desenho de verdade; escolher uma peça não volta mais para o topo da tela.
+- Para depois: refazer os sons.

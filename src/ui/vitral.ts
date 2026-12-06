@@ -192,7 +192,7 @@ function portrait(c, o = {}) {
   const P = [];
 
   /* fundo */
-  P.push(fast ? `<rect width="240" height="300" fill="${c.bgC}"/>` : BGS[c.bg].d(k, c.bgC));
+  P.push(BGS[c.bg].d(k, c.bgC));
   if (H.back) P.push(H.back(k));
   /* debaixo de chapéu, coque e cabelo espetado ficam presos: aparece só a parte curta */
   const hair = H.coversTop && (c.hair === 'coque' || c.hair === 'espetado') ? { ...HAIR[c.hair], back: HAIR.curto.back } : HAIR[c.hair];

@@ -38,9 +38,6 @@ export interface TableView {
   modal?: string;       // janela por cima da mesa (HTML montado pelo jogo)
   raw?: string;         // tela inteira por cima de tudo (a capa)
   roundLabel?: string;  // texto no lugar de "Rodada N" (ex.: desafio do dia)
-  bubbles?: Record<number, string>; // reações em balão sobre o nome
-  reactOpen?: boolean;  // paleta de reações aberta
-  phrases?: string[];   // frases da paleta
   log?: string[] | null; // histórico aberto (mais recente primeiro)
   tut?: { text: string; next?: boolean; done?: boolean } | null; // caixa do tutorial
   portraits?: (string | null)[]; // retrato pintado de cada jogador (null enquanto pinta)
@@ -67,14 +64,21 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   const others: number[] = [];
   for (let k = 1; k < s.players; k++) others.push((v.me + k) % s.players);
   const many = others.length > 3;
-  // Computador: tudo em 2×2. Os tamanhos saem da altura da tela, dividida entre
-  // adversários em cima, centro e sua mão embaixo (sua mão um pouco maior).
-  const cw = mob ? Math.min(60, H * 0.075) : Math.max(64, Math.min(130, W * 0.08, H * 0.14));
-  const centerH = cw * 1.4 + 22, budget = Math.max(200, H - 28 - 40 - 48 - 52 - centerH) / 2.8;
-  const ow = mob ? (many ? 26 : 30) : Math.max(36, Math.min(many ? 72 : 92, W * (many ? 0.041 : 0.056), budget / 2.15));
-  const mw = mob ? Math.min(70, H * 0.085) : Math.max(50, Math.min(120, W * 0.075, budget - ow));
+  /* Computador: cada lugar é um bloco do mesmo formato (cartas 2×2, retrato à direita, nome embaixo).
+     Até 3 adversários: uma fileira em cima. Com 4 ou 5: um de cada lado, na altura do monte, e o resto em cima.
+     O tamanho das cartas sai da tela, para que nenhum lugar encoste em outro, no monte ou no aviso de corte. */
+  const k0 = others.length, sides = !mob && !land && k0 >= 4, topN = sides ? k0 - 2 : k0;
+  const MX = 24, GX = 28, TOPY = 78, PR = 1.2;
+  const blockW = (o: number) => o * 2.1 + 8 + o * PR, blockH = (o: number) => o * 2.9 + 34;
+  const cw = mob ? Math.min(60, H * 0.075) : Math.max(60, Math.min(120, W * 0.075, H * 0.13));
+  const centerH = cw * 1.4 + 22;
+  const mw = mob ? Math.min(70, H * 0.085) : Math.max(48, Math.min(110, W * 0.07, (H * 0.3 - 52) / 2.8));
   let myH = mob ? 0 : mw * 2.8 + 52;
-  let sh = ow * 2.8 + 48; // altura de um lugar de adversário
+  const owW = (W - 2 * MX - (topN - 1) * GX) / Math.max(1, topN) / (3.1 + PR);
+  const owH = sides ? ((H - 14 - TOPY - 32 - myH) / 2 - 34) / 2.9 : (H - 14 - TOPY - 32 - myH - centerH - 34) / 2.9;
+  const owS = sides ? (W / 2 - cw * 1.2 - 210 - MX - 16) / (3.1 + PR) : 999;
+  const ow = mob ? (many ? 26 : 30) : Math.max(32, Math.min(92, owW, owH, owS));
+  let sh = blockH(ow); // altura de um lugar de adversário
   // Celular deitado: tamanhos e posições próprios.
   const L = { ow: 0, mw: 0, cw: 0, bandTop: 0, rowY: 0, x0: 0, x1: W, cx: 0, myY: 0, handW: 0 };
   if (land) {
@@ -95,7 +99,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   }
   const OW = land ? L.ow : ow, MW = land ? L.mw : mw, CW = land ? L.cw : cw;
   // Retratos: ao lado das cartas de cada um.
-  const PO = mob ? OW * 1.15 : land ? OW : many ? OW * 1.05 : OW * 1.3, PM = MW * (mob ? .9 : .95), GAP = 8;
+  const PO = mob ? OW * 1.15 : land ? OW : OW * PR, PM = MW * (mob ? .9 : .95), GAP = 8;
 
   const hand = (p: number, w: number) => {
     const F = fit(s.hands[p].length, w);
@@ -118,7 +122,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   const now = Date.now();
   const name = (p: number) => {
     const sum = v.sums?.[p], win = !!v.roundWin?.includes(p);
-    return `<span class="name ${sum ? 'sum' : ''}">${esc(p === v.me ? 'Você' : v.names[p])}${v.levels?.[p] && p !== v.me && !mob && !land && !sum ? ` <em class="tag lvl">${esc(v.levels[p])}</em>` : ''}${s.out[p] && !sum ? ' <em class="tag out">fora</em>' : ''}${s.knocker === p && !(mob && sum) ? ' <em class="tag knock">bateu</em>' : ''}${sum ? ` <b><span class="cnt" data-to="${sum.to}" data-at="${sum.at}">${now > sum.at + 700 ? sum.to : 0}</span> pts</b>` : ''}${win && !mob ? ' <em class="tag win">menor soma</em>' : ''}</span>${v.bubbles?.[p] ? `<span class="bubble ${below.has(p) ? 'below' : ''}">${esc(v.bubbles[p])}</span>` : ''}`;
+    return `<span class="name ${sum ? 'sum' : ''}">${esc(p === v.me ? 'Você' : v.names[p])}${v.levels?.[p] && p !== v.me && !mob && !land && !sum ? ` <em class="tag lvl">${esc(v.levels[p])}</em>` : ''}${s.out[p] && !sum ? ' <em class="tag out">fora</em>' : ''}${s.knocker === p && !(mob && sum) ? ' <em class="tag knock">bateu</em>' : ''}${sum ? ` <b><span class="cnt" data-to="${sum.to}" data-at="${sum.at}">${now > sum.at + 700 ? sum.to : 0}</span> pts</b>` : ''}${win && !mob ? ' <em class="tag win">menor soma</em>' : ''}</span>`;
   };
   const turn = v.turn === undefined ? s.turn : v.turn;
   const por = (p: number, w: number) => {
@@ -127,11 +131,10 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     const light = turn === null ? '' : turn === p ? 'lit' : 'dim';
     return `<div class="por ${light} ${v.sheen?.includes(p) ? 'sheen' : ''} ${v.winFx?.includes(p) ? 'won' : ''}" data-p="${p}" style="--pw:${w}px">${inner}${outNow ? '' : cracks(v.cracks?.[p] || 0, p + 1)}</div>`;
   };
-  const below = new Set<number>(); // lugares colados no topo: balão abaixo do nome
   const seatCls = (p: number) => `${s.knocker === p ? 'lockedseat' : ''} ${v.roundWin?.includes(p) ? 'roundwin' : ''} ${s.out[p] && !v.sums?.[p] ? 'outseat' : ''}`;
 
   let h = `<div class="felt"></div><div class="fire"></div>`;
-  if (!mob && !land) h += `<div class="mug" style="left:7%;top:58%"></div>` + (s.players > 4 ? '' : `<div class="mug" style="left:88%;top:24%"></div>`);
+  if (!mob && !land && !sides) h += `<div class="mug" style="left:7%;top:58%"></div>` + (s.players > 4 ? '' : `<div class="mug" style="left:88%;top:24%"></div>`);
 
   others.forEach((p, i) => {
     const k = others.length;
@@ -142,18 +145,18 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     } else if (land) {
       x = (L.x0 + (L.x1 - L.x0) * (i + 0.5) / k) / W * 100; y = L.rowY / H * 100;
     } else {
-      const a = (160 + 220 * (i + 1) / (k + 1)) * Math.PI / 180;
-      x = 50 + Math.cos(a) * (k > 3 ? 40 : 38); y = (k > 3 ? 50 : 44) + Math.sin(a) * (k > 3 ? 33 : 30);
-      // Não encostar na barra do logo (canto de cima à esquerda); o lado direito acompanha.
-      const sw = ow * 2.1 + 10 + ow * (many ? 1.05 : 1.3) + 8, nearSide = (50 - Math.abs(x - 50)) / 100 * W - sw / 2 < 400;
-      y = Math.max(y, (nearSide ? 86 + sh / 2 : 14 + sh / 2) / H * 100);
+      // Sentido horário a partir da sua esquerda: lado esquerdo, fileira de cima, lado direito.
+      const bw = blockW(ow), cyPx = (TOPY + sh + (H - 14 - myH)) / 2;
+      if (sides && i === 0) { x = MX + bw / 2; y = cyPx; }
+      else if (sides && i === k - 1) { x = W - MX - bw / 2; y = cyPx; }
+      else { const j = sides ? i - 1 : i; x = MX + (W - 2 * MX) * (j + 0.5) / topN; y = TOPY + sh / 2; }
+      x = x / W * 100; y = y / H * 100;
     }
-    if (mob ? y < 25 : y / 100 * H - sh / 2 < 70) below.add(p);
-    h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll && s.knocker !== p && (v.pickWho === undefined || v.pickWho === p) ? 'pick' : ''} ${s.blocked.includes(p) ? 'blocked' : ''} ${seatCls(p)}" style="left:${x}%;top:${y}%"><div class="srow">${por(p, PO)}${hand(p, OW)}</div>${name(p)}</div>`;
+    h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll && s.knocker !== p && (v.pickWho === undefined || v.pickWho === p) ? 'pick' : ''} ${s.blocked.includes(p) ? 'blocked' : ''} ${seatCls(p)}" style="left:${x}%;top:${y}%"><div class="srow">${hand(p, OW)}${por(p, PO)}</div>${name(p)}</div>`;
   });
 
   const myY = mob ? H * 0.79 : land ? L.myY : H - 14 - myH / 2, t = top(s);
-  const cy = mob ? (many ? 50 : 42) : land ? L.myY / H * 100 : ((14 + sh) + (H - 14 - myH)) / 2 / H * 100;
+  const cy = mob ? (many ? 50 : 42) : land ? L.myY / H * 100 : (TOPY + sh + (H - 14 - myH)) / 2 / H * 100;
   const cxs = land ? `${L.cx}px` : '50%';
   const deckStack = [0, -3, -6].map(o => `<div class="c" style="--w:${CW}px;transform:translate(${o}px,${o}px)"><img alt="" src="${BACK}"></div>`).join('');
   h += `<div class="center" style="--cw:${CW}px;top:${cy}%;left:${cxs}">
@@ -168,7 +171,9 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     h += `<div class="cut ${v.cut.ok ? 'pop' : ''}" role="status" style="${pos}"><strong>${v.cut.ok ? 'Corte!' : 'Corte aberto'}</strong><span class="bar"><i style="animation-duration:${v.cut.total}ms;animation-delay:-${v.cut.total - v.cut.left}ms;animation-play-state:${v.cut.paused ? 'paused' : 'running'}"></i></span>${v.cut.hint ? `<span class="cuthint">${v.cut.hint}</span>` : ''}</div>`;
   }
   const MF = fit(s.hands[v.me].length, MW), handW = MF.w * MF.cols * 1.1 + 10 + PM + GAP;
-  h += `<div class="seat me ${seatCls(v.me)} ${turn === v.me ? 'turn' : ''} ${v.pickMine || (v.pickAll && (v.pickWho === undefined || v.pickWho === v.me)) ? 'pick' : ''} ${s.blocked.includes(v.me) ? 'blocked' : ''}" style="left:50%;top:${myY}px"><div class="srow">${por(v.me, PM)}${hand(v.me, MW)}</div>${name(v.me)}</div>`;
+  // No celular o Bater fica à esquerda, embaixo: sua mão desliza para a direita se for preciso.
+  const myX = mob ? Math.min(W - 8 - handW / 2, Math.max(W / 2, 140 + handW / 2)) : W / 2;
+  h += `<div class="seat me ${seatCls(v.me)} ${turn === v.me ? 'turn' : ''} ${v.pickMine || (v.pickAll && (v.pickWho === undefined || v.pickWho === v.me)) ? 'pick' : ''} ${s.blocked.includes(v.me) ? 'blocked' : ''}" style="left:${myX}px;top:${myY}px"><div class="srow">${hand(v.me, MW)}${por(v.me, PM)}</div>${name(v.me)}</div>`;
 
   // Carta comprada: à direita da sua mão (computador) ou acima, à direita (celular).
   if (v.held) {
@@ -189,13 +194,9 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   }
   h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : land ? 'left:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${v.roundLabel ? esc(v.roundLabel) : mob || land ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob && !land ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" data-a="rules">Regras</button><button class="ico" data-a="cfg" aria-label="Configurações">⚙</button><button class="ico" data-a="log" aria-pressed="${!!v.log}" aria-label="Histórico">☰</button></div>`;
   if (v.log) h += `<div class="log" role="log" style="${mob ? 'left:10px;right:10px;top:62px' : 'left:2%;top:calc(3% + 54px)'}">${v.log.map(t => `<p>${t}</p>`).join('') || '<p>Nada ainda.</p>'}</div>`;
-  h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? 'left:10px;bottom:14px' : 'right:2%;bottom:4%'}">Bater</button>`;
-  if (v.phrases) {
-    h += `<button class="reactbtn" data-a="reactmenu" aria-pressed="${!!v.reactOpen}" aria-expanded="${!!v.reactOpen}" style="${mob ? 'left:10px;bottom:66px' : 'right:2%;bottom:calc(4% + 58px)'}">Reagir</button>`;
-    if (v.reactOpen) h += `<div class="reactpal" style="${mob ? 'left:10px;bottom:112px' : 'right:2%;bottom:calc(4% + 106px)'}">${v.phrases.map((t, i) => `<button data-a="react" data-v="${i}">${esc(t)}</button>`).join('')}</div>`;
-  }
+  h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? 'left:10px;bottom:14px' : 'left:2%;bottom:4%'}">Bater</button>`;
   if (s.knocker !== null && (s.phase !== 'roundEnd' && s.phase !== 'matchEnd'))
-    h += `<div class="lastround" role="status" style="${mob ? 'right:10px;bottom:18px' : 'left:2%;bottom:4%'}">Última volta · ${esc(s.knocker === v.me ? 'você' : v.names[s.knocker])} bateu</div>`;
+    h += `<div class="lastround" role="status" style="${mob ? 'right:10px;bottom:18px' : 'right:2%;bottom:4%'}">Última volta · ${esc(s.knocker === v.me ? 'você' : v.names[s.knocker])} bateu</div>`;
   if (v.tut) h += `<div class="tutbox ${v.tut.text !== lastTut ? 'fresh' : ''}" role="status" style="${mob ? 'left:8px;right:8px;bottom:8px' : land ? 'right:8px;bottom:8px;width:min(300px,38%)' : 'right:2%;bottom:calc(4% + 116px);width:min(340px,27%)'}"><div class="tuthead">Tutorial</div><div class="tuttext">${v.tut.text}</div><div class="row">${v.tut.next ? '<button class="btn" data-a="tutnext">Próximo</button>' : ''}${v.tut.done ? '<button class="btn" data-a="setup">Jogar uma partida</button>' : ''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;
   if (v.modal) h += `<div class="modal">${v.modal}</div>`;
   if (v.raw) h += v.raw;
