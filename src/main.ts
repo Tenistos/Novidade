@@ -6,6 +6,7 @@
  * Etapa 6: bater, revelação, pontos, eliminação, vencedor, partida normal (50) e rápida (30).
  * Etapa 7: adversários em três níveis (Aprendiz, Taverneiro, Trapaceiro), de 1 a 5, e reações.
  * Etapa 8: capa, sons e música, tutorial, Regras, configurações e histórico.
+ * Personagens: retratos em vitral na mesa, cacos, conquistas, Perfil, Montador e Oficina do Vidraceiro.
  */
 import './ui/game.css';
 import * as G from './engine/game';
@@ -14,6 +15,11 @@ import { renderTable, type TableView } from './ui/table';
 import { BACK, face } from './ui/cards';
 import { fly, preload, swapFly } from './ui/fly';
 import { sfx, SND, saveSnd, ambient, unlockOnFirstTouch, SONG_NAMES, type Song } from './ui/sound';
+import { portraitImage, onPortraitReady, shatter } from './ui/portraits';
+import { prof, saveProfile, addCacos, grant, preset, buy, isUnlocked, ACHIEVEMENTS } from './profile';
+import { CLOTHES as V_CLOTHES, portrait as portraitSvgRaw } from './ui/vitral';
+const portraitSvg = (c: object, ex: string) => portraitSvgRaw(c, { ex });
+import { M, O, perfilHtml, montadorHtml, oficinaHtml, randomUnlocked, whereFrom } from './ui/screens';
 import { LEVEL_NAMES, type Level, chooseSwap, wantsKnock, chooseLook, choosePowerSwap, chooseCut, chooseGive, forgetAfterSwap } from './ai/bots';
 
 const app = document.getElementById('app')!;
@@ -92,8 +98,28 @@ const freshUi = () => ({
   cutUntil: 0, cutOk: 0, wrong: {} as Record<string, number>,
   revealAt: null as Record<string, number> | null, sums: null as TableView['sums'], roundWin: null as number[] | null,
   modal: '', back: '' as string, cover: false, pausing: false, recorded: false,
+  sheen: {} as Record<number, number>, face: {} as Record<number, { ex: string; until: number }>,
+  winFx: [] as number[], broken: [] as number[], fxDone: false, earned: '',
+  screen: '' as '' | 'perfil' | 'montador' | 'oficina',
 });
 let ui = freshUi();
+/** Rachaduras do vitral de cada jogador (erros de corte), até 10; zeram na partida seguinte. */
+let CRACKS: number[] = [];
+/* ---------- retratos ---------- */
+const charCache: Record<string, ReturnType<typeof preset>> = {};
+const charOf = (p: number) => (p === ME ? prof.me : (charCache[NAMES[p]] ||= preset(NAMES[p])));
+/** Expressão do momento: feliz na vitória, confiante quem bateu, e as reações curtas do jogo. */
+function exprOf(p: number) {
+  if (ui.winFx.includes(p) || ui.roundWin?.includes(p)) return 'feliz';
+  const f = ui.face[p];
+  if (f && f.until > Date.now()) return f.ex;
+  if (s.knocker === p && s.phase !== 'roundEnd' && s.phase !== 'matchEnd') return 'confiante';
+  return 'neutro';
+}
+const setFace = (p: number, ex: string, ms = 1800) => { ui.face[p] = { ex, until: Date.now() + ms }; setTimeout(() => { if (!ui.busy) draw(); }, ms + 50); };
+/** Imagem do retrato; enquanto a expressão nova pinta, mostra a neutra. */
+const portraitOf = (p: number) => portraitImage(charOf(p), exprOf(p)) ?? portraitImage(charOf(p), 'neutro');
+onPortraitReady(() => { if (!ui.busy) draw(); });
 /** Histórico (☰): o que aconteceu, mais recente primeiro. */
 let LOG: string[] = [], logOpen = false;
 /** Pausa: Regras, ⚙ ou ☰ abertos, ou o app em segundo plano. */
@@ -109,10 +135,10 @@ const buzz = (pat: number | number[]) => { if (VIB && CAN_VIB) try { navigator.v
 
 /** Partida guardada no aparelho para continuar depois de fechar o jogo. */
 const SAVE = 'nov_save';
-type Saved = { v: 1; s: G.GameState; LV: Level; step: 'peek' | 'play'; LOG: string[]; daily?: { date: string; n: number } | null };
+type Saved = { v: 1; s: G.GameState; LV: Level; step: 'peek' | 'play'; LOG: string[]; daily?: { date: string; n: number } | null; cracks?: number[] };
 function save() {
   if (tut) return;
-  try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, s, LV, step: ui.step === 'play' ? 'play' : 'peek', LOG: LOG.slice(0, 20), daily } satisfies Saved)); } catch { /* ok */ }
+  try { localStorage.setItem(SAVE, JSON.stringify({ v: 1, s, LV, step: ui.step === 'play' ? 'play' : 'peek', LOG: LOG.slice(0, 20), daily, cracks: CRACKS } satisfies Saved)); } catch { /* ok */ }
 }
 function loadSave(): Saved | null {
   try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d?.v === 1 && d.s && d.s.phase !== 'matchEnd') return d; } catch { /* ok */ }
@@ -161,7 +187,8 @@ function draw() {
     pickWho: s.phase === 'give' ? ME : undefined,
     sel: ui.sel, view: ui.view,
     marks: active(ui.marks), looked: active(ui.looked), reveal: active(ui.wrong),
-    revealAt: ui.revealAt, sums: ui.sums, roundWin: ui.roundWin, modal: ui.modal, raw: ui.cover ? coverHtml() : '',
+    revealAt: ui.revealAt, sums: ui.sums, roundWin: ui.roundWin, modal: ui.modal, raw: ui.screen ? screenHtml() : ui.cover ? coverHtml() : '',
+    portraits: s.hands.map((_, p) => portraitOf(p)), cracks: CRACKS, sheen: active(ui.sheen as Record<string, number>).map(Number), winFx: ui.winFx, broken: ui.broken,
     log: logOpen ? LOG : null, roundLabel: daily ? `Desafio #${daily.n}` : undefined, tut: tut ? { text: tut.text, next: tut.next, done: tut.done } : null,
     bater: canKnockMe(),
     cut: s.phase === 'cut' && ui.cutUntil ? {
@@ -337,7 +364,8 @@ async function doCut(who: number, p: number, j: number) {
     stopCut(); ui.busy = true;
     el0.style.visibility = 'hidden';
     await guard(fly(app, { from: el0, to: discEl(), src: BACK, flipTo: face(r.card!) }));
-    ui.busy = false; ui.cutOk = Date.now() + 1400; sfx('cut');
+    ui.busy = false; ui.cutOk = Date.now() + 1400; sfx('cut'); setTimeout(() => sfx('glass'), 120);
+    ui.sheen[who] = Date.now() + 1000; setFace(who, 'feliz');
     RS.cutsOk[who] = (RS.cutsOk[who] || 0) + 1;
     if (who === ME || p === ME) buzz(40);
     if ((s.phase as G.Phase) === 'give') {
@@ -355,6 +383,7 @@ async function doCut(who: number, p: number, j: number) {
   }
   // Errou: a carta aparece para todos, volta virada, e quem errou leva uma de penalidade.
   ui.wrong[k] = Date.now() + 1600; sfx('wrong');
+  CRACKS[who] = Math.min(10, (CRACKS[who] || 0) + 1); setFace(who, 'surpreso');
   RS.cutsBad[who] = (RS.cutsBad[who] || 0) + 1;
   if (who === ME) buzz([70, 50, 70]);
   setTimeout(() => { if (!ui.busy) draw(); }, 1650);
@@ -506,7 +535,7 @@ async function botPower(p: number) {
       markSwap(`${p},${hi}`, `${q},${j}`);
       ui.busy = false;
       msg += ` e trocou uma carta própria com uma ${other}`;
-      if (q === ME) { setTimeout(() => botSay(p, 'Hehe'), 400); buzz(50); }
+      if (q === ME) { setTimeout(() => botSay(p, 'Hehe'), 400); buzz(50); setFace(ME, 'surpreso'); }
     } else G.powerSkip(s, p);
   }
   say(msg + '.');
@@ -599,6 +628,7 @@ function showScore() {
   if (daily) return finishDaily();
   revealTimers.forEach(clearTimeout); revealTimers = [];
   const R = s.lastResult!, played = R.points.map((_, p) => p).filter(p => s.hands[p].length);
+  if (!ui.fxDone && (R.eliminated.length || s.winners)) { glassFx(R.eliminated, s.winners || []); return; }
   const W = s.winners, meOut = R.eliminated.includes(ME) && !W?.includes(ME);
   const title = W ? (W.length > 1 ? 'Empate! Vitória dividida' : W[0] === ME ? 'Você venceu!' : `${NAMES[W[0]]} venceu!`)
     : meOut ? 'Você foi eliminado' : `Fim da rodada ${s.round}`;
@@ -607,13 +637,13 @@ function showScore() {
     return `<tr class="${out ? 'out' : ''}"><td>${nm(p)}${p === R.knocker ? ' <em class="tag knock">bateu</em>' : ''}${won ? ' <em class="tag win">vencedor</em>' : ''}${out ? ' <em class="tag out">eliminado</em>' : ''}</td><td>+${R.points[p]}</td><td><b>${R.totals[p]}</b><span class="m"><i style="width:${Math.min(100, R.totals[p] / s.limit * 100)}%"></i></span></td></tr>`;
   }).join('');
   const over = !!W || meOut;
-  if (!ui.recorded) { ui.recorded = true; record(R, played, over); }
+  if (!ui.recorded) { ui.recorded = true; ui.earned = record(R, played, over); }
   if (over) clearSave(); else save();
   if (meOut) buzz([100, 60, 100]);
   const recap = summary(R, played).map(t => `<p class="recap">${t}</p>`).join('');
   sfx(W ? (W.includes(ME) ? 'fanfare' : 'out') : meOut || R.eliminated.length ? 'out' : 'fanfare');
   ui.toast = '';
-  ui.modal = `<div class="box endbox" role="dialog" aria-label="${title}"><h2>${title}</h2>${W && W.length > 1 ? `<p>${W.map(nm).join(' e ')} dividem a vitória.</p>` : ''}${recap}
+  ui.modal = `<div class="box endbox" role="dialog" aria-label="${title}"><h2>${title}</h2>${W && W.length > 1 ? `<p>${W.map(nm).join(' e ')} dividem a vitória.</p>` : ''}${recap}${ui.earned}
     <table><thead><tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="small">Acima de ${s.limit} pontos acumulados, o jogador sai. Com ${s.limit} exatos, continua.</p>
     <div class="row">${tut ? '' : over ? '<button class="btn ghost" data-a="menu">Menu inicial</button><button class="btn ghost" data-a="setup">Mudar partida</button><button class="btn" data-a="again">Jogar de novo</button>' : '<button class="btn" data-a="next">Próxima rodada</button>'}</div></div>`;
@@ -641,8 +671,20 @@ function summary(R: NonNullable<G.GameState['lastResult']>, played: number[]): s
 }
 
 /** Guarda as estatísticas (para um perfil futuro); o tutorial não conta. */
-function record(R: NonNullable<G.GameState['lastResult']>, played: number[], over: boolean) {
-  if (tut || !played.includes(ME)) return;
+/** Antes do quadro: o vitral de quem saiu se quebra e a janela de quem venceu fica dourada. */
+function glassFx(out: number[], win: number[]) {
+  ui.fxDone = true;
+  const rects = out.map(p => [p, table.querySelector(`.por[data-p="${p}"]`)?.getBoundingClientRect()] as const);
+  ui.winFx = win; ui.broken = out.filter(p => !win.includes(p));
+  draw();
+  rects.forEach(([p, r]) => { const url = portraitImage(charOf(p), 'surpreso') ?? portraitImage(charOf(p), 'neutro'); if (r && url && ui.broken.includes(p)) shatter(app, r, url); });
+  if (ui.broken.length) sfx('shatter');
+  revealTimers.push(window.setTimeout(showScore, ui.broken.length ? 1900 : 1500));
+}
+
+/** Guarda as estatísticas e paga os cacos da rodada (e da partida). Devolve a linha de cacos para o quadro. */
+function record(R: NonNullable<G.GameState['lastResult']>, played: number[], over: boolean): string {
+  if (tut || !played.includes(ME)) return '';
   const st = loadStats(), pts = R.points, min = Math.min(...played.map(p => pts[p]));
   st.rounds++;
   if (pts[ME] === min) st.roundsWon++;
@@ -655,9 +697,31 @@ function record(R: NonNullable<G.GameState['lastResult']>, played: number[], ove
     if (s.winners?.includes(ME)) { st.wins++; lv.won++; }
   }
   try { localStorage.setItem('nov_stats', JSON.stringify(st)); } catch { /* ok */ }
+  /* cacos (PERSONAGENS.md §4): rodada, menor soma, cortes certos, batida certa, vitória */
+  let c = 1;
+  if (pts[ME] === min) c += 3;
+  c += Math.min(3, RS.cutsOk[ME] || 0);
+  if (R.knocker === ME && pts[ME] === min) c += 4;
+  if (over && s.winners?.includes(ME)) {
+    let w = [12, 20, 30][LV];
+    if (s.limit === 30) w = Math.floor(w / 2);
+    c += w;
+    if (prof.winDay !== today()) { prof.winDay = today(); c += 10; }
+  }
+  addCacos(c);
+  /* conquistas */
+  const got: string[] = [];
+  const check = (id: string, ok: boolean) => { if (ok && grant(id)) got.push(ACHIEVEMENTS.find(a => a.id === id)!.name); };
+  check('ouro', pts[ME] === 0);
+  check('cadeia', (RS.cutsOk[ME] || 0) >= 3);
+  check('batida', st.knocksRight >= 10);
+  check('mestre', (st.byLevel[2]?.won || 0) >= 5);
+  check('fregues', st.matches >= 50);
+  if (got.length) sfx('fanfare');
+  return `<p class="earn"><b>+${c} cacos</b> · você tem ${prof.cacos}${got.length ? `<br>Novo medalhão: <b>${got.join(', ')}</b> (peça liberada no montador)` : ''}</p>`;
 }
 
-function clearRound() { revealTimers.forEach(clearTimeout); revealTimers = []; ui.revealAt = null; ui.sums = null; ui.roundWin = null; ui.modal = ''; ui.marks = {}; ui.wrong = {}; }
+function clearRound() { revealTimers.forEach(clearTimeout); revealTimers = []; ui.revealAt = null; ui.sums = null; ui.roundWin = null; ui.modal = ''; ui.marks = {}; ui.wrong = {}; ui.winFx = []; ui.broken = []; ui.fxDone = false; ui.earned = ''; }
 
 function nextRound() {
   clearRound(); ui.recorded = false;
@@ -677,7 +741,7 @@ function reset() {
 
 function again() {
   const keepTut = false;
-  reset(); tut = keepTut ? tut : null; LOG = [];
+  reset(); tut = keepTut ? tut : null; LOG = []; CRACKS = [];
   s = G.newGame({ players: PLAYERS, limit: LIMIT });
   startRound();
 }
@@ -720,12 +784,13 @@ function coverHtml() {
     <div class="cvrule" aria-hidden="true"><i></i><span><b>♥</b><b class="blk">♠</b><b>♦</b></span><i></i></div>
     <div class="cvfan" style="--cw:${cw}px" aria-hidden="true">${[-2, -1, 0, 1, 2].map(k => `<div class="cvcard" style="--k:${k}">${card(k)}</div>`).join('')}</div>
     <div class="cvbtns">${loadSave() ? '<button class="cvb main" data-a="resume">Continuar</button><div class="cvrow"><button class="cvb" data-a="setup">Nova partida</button><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div>' : '<button class="cvb main" data-a="setup">Jogar</button><div class="cvrow"><button class="cvb" data-a="tutstart">Aprender</button><button class="cvb" data-a="cvopts">Opções</button></div>'}</div>
+    <button class="cvb daily" data-a="perfil">Perfil · ${prof.cacos} cacos</button>
     ${DAILY_ON ? (() => { const r = loadDaily(), n = dayNumber(today()); return `<button class="cvb daily" data-a="daily">${r?.done ? `Desafio do dia #${n} ✓` : `Desafio do dia #${n}`}</button>`; })() : ''}
     <div class="cvfoot">2 a 6 jogadores</div></div>`;
 }
 
 function menu() {
-  reset(); tut = null; LOG = [];
+  reset(); tut = null; LOG = []; CRACKS = [];
   s = G.newGame({ players: PLAYERS, limit: LIMIT });
   ui.cover = true; ui.toast = '';
   draw();
@@ -798,7 +863,7 @@ function resume() {
   const d = loadSave();
   if (!d) return menu();
   reset(); tut = null;
-  s = d.s; LV = d.LV; LOG = d.LOG || [];
+  s = d.s; LV = d.LV; LOG = d.LOG || []; CRACKS = d.cracks || [];
   daily = d.daily && d.daily.date === today() ? d.daily : null;
   if (daily) { deckRng = seeded(hash('cartas' + daily.date + s.round)); botRng = seeded(hash('rivais' + daily.date + s.turnsTaken)); }
   else { PLAYERS = s.players; LIMIT = s.limit; }
@@ -807,6 +872,43 @@ function resume() {
   ui.step = 'play';
   startTurn();
 }
+
+/* ---------- Perfil, Montador e Oficina ---------- */
+function screenHtml() {
+  if (ui.screen === 'perfil') return perfilHtml(loadStats());
+  if (ui.screen === 'montador') return montadorHtml();
+  return oficinaHtml();
+}
+function goScreen(sc: typeof ui.screen) { ui.screen = sc; ui.cover = !sc; ui.toast = ''; draw(); const el = table.querySelector('.screen'); if (el) el.scrollTop = 0; }
+function screenAct(a: string, v: string | undefined, b: HTMLElement): boolean {
+  if (a === 'perfil') goScreen('perfil');
+  else if (a === 'sback') goScreen(ui.screen === 'perfil' ? '' : 'perfil');
+  else if (a === 'montar') { M.draft = { ...prof.me }; M.hist = []; M.msg = ''; M.ex = 'neutro'; goScreen('montador'); }
+  else if (a === 'mcancel') { M.draft = null; goScreen('perfil'); }
+  else if (a === 'mtab') { M.tab = +v!; M.msg = ''; draw(); }
+  else if (a === 'mex') { M.ex = v!; draw(); }
+  else if (a === 'mset') {
+    const key = b.dataset.k!, src = b.dataset.src;
+    if (!isUnlocked(src, key, v!)) { M.msg = whereFrom(key, v!, src!); sfx('tick'); return draw(), true; }
+    const d = M.draft!; M.hist.push(JSON.stringify(d)); M.msg = '';
+    const rec = d as unknown as Record<string, unknown>;
+    if (b.dataset.m) { const set = new Set(rec[key] as string[]); if (set.has(v!)) set.delete(v!); else set.add(v!); rec[key] = [...set]; }
+    else rec[key] = v;
+    if (key === 'clothes') rec.clothesC = clothesDefault(v!);
+    draw();
+  }
+  else if (a === 'mundo') { if (M.hist.length) { M.draft = JSON.parse(M.hist.pop()!); draw(); } }
+  else if (a === 'mrnd') { M.hist.push(JSON.stringify(M.draft)); M.draft = randomUnlocked(M.draft!.name); draw(); }
+  else if (a === 'mok') { prof.me = { ...M.draft! }; saveProfile(); M.draft = null; sfx('glass'); goScreen('perfil'); }
+  else if (a === 'oficina') { O.confirm = ''; O.msg = ''; goScreen('oficina'); }
+  else if (a === 'obuy') { O.confirm = v!; O.msg = ''; draw(); }
+  else if (a === 'ono') { O.confirm = ''; draw(); }
+  else if (a === 'oyes') { if (buy(v!)) { O.msg = `A janela de ${v} é sua! Os vidros já estão liberados no montador.`; sfx('fanfare'); } O.confirm = ''; draw(); }
+  else if (a === 'ouse') { prof.me = { ...preset(v!), name: prof.me.name }; saveProfile(); O.msg = `Pronto: na mesa, a sua janela agora é a de ${v}.`; sfx('glass'); draw(); }
+  else return false;
+  return true;
+}
+const clothesDefault = (k: string) => (V_CLOTHES as Record<string, { c: string }>)[k]?.c ?? '#b0232b';
 
 /* ---------- Regras e configurações ---------- */
 function openModal(kind: 'rules' | 'cfg') {
@@ -855,7 +957,7 @@ function tsay(text: string, o: { hl?: string; expect?: (a: string, v?: string) =
 const until = (fn: () => boolean) => guard(new Promise<void>(r => { const t = setInterval(() => { if (fn()) { clearInterval(t); r(); } }, 100); }));
 
 function startTutorial() {
-  reset(); LOG = []; ui.cover = false;
+  reset(); LOG = []; CRACKS = []; ui.cover = false;
   s = G.newGame({ players: 4, limit: 50, dealer: 3 });
   const H: string[][] = [['C9', 'H7', 'C8', 'D2'], ['S4', 'D10', 'C6', 'DK'], ['H9', 'CJ', 'S3', 'D5'], ['SQ', 'C2', 'CA', 'H6']];
   const draws = ['HA', 'S7', 'H4', 'S10', 'DQ', 'C5', 'H10', 'D3', 'S9', 'H2', 'C4'];
@@ -907,7 +1009,9 @@ async function runTutorial() {
   await tsay('Hora da <b>revelação</b>: todos mostram as cartas e somam os pontos.');
   await until(() => !!ui.modal);
   T.done = true;
-  await tsay('Você venceu a rodada! Os pontos de cada rodada se acumulam; quem passar de <b>50</b> sai, e vence o último que restar. Agora é com você.');
+  const paid = !prof.tut;
+  if (paid) { prof.tut = true; addCacos(30); }
+  await tsay((paid ? '<b>+30 cacos</b> por completar o tutorial. ' : '') + 'Você venceu a rodada! Os pontos de cada rodada se acumulam; quem passar de <b>50</b> sai, e vence o último que restar. Agora é com você.');
 }
 
 /* ---------- toques e teclado ---------- */
@@ -922,6 +1026,7 @@ table.addEventListener('click', e => {
 });
 
 function act(a: string, v: string | undefined, b: HTMLElement) {
+  if (screenAct(a, v, b)) return;
   if (a === 'peek') peek();
   else if (a === 'draw') myDraw();
   else if (a === 'discard') myDiscard();
@@ -970,6 +1075,13 @@ const warm = () => preload([BACK, ...SUITS.flatMap(su => RANKS.map(r => face(`${
 new ResizeObserver(() => { if (!ui.busy) draw(); }).observe(app);
 unlockOnFirstTouch();
 menu();
+// O nome digitado no montador muda só a placa (sem redesenhar a tela, para não perder o foco).
+table.addEventListener('input', e => {
+  const t = e.target as HTMLInputElement;
+  if (t.id === 'mnm' && M.draft) { M.draft.name = t.value; const big = table.querySelector('.mbig'); if (big) big.innerHTML = portraitSvg(M.draft, M.ex); }
+});
+// Pinta os retratos com antecedência, um de cada vez, sem pesar na abertura.
+setTimeout(() => NAMES.forEach((_, p) => ['neutro', 'feliz', 'surpreso', 'confiante'].forEach(ex => portraitImage(charOf(p), ex))), 1200);
 
 // Instalação no celular (PWA): guarda o jogo no aparelho. Só na versão publicada.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

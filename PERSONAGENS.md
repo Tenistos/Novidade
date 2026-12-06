@@ -87,11 +87,11 @@ Calibradas para **cerca de 20 partidas por personagem** (decisão de 03/12/2026)
 Conta de uma partida normal típica (cerca de 5 rodadas): rodadas +5, menores somas +4 a +5, cortes +4 a +6, uma batida certa +4, e às vezes a vitória (+20 no Taverneiro). Dá em média **cerca de 30 moedas por partida**, ou seja, um personagem de 400 a 900 moedas a cada **13 a 30 partidas** (média de 20). O nível mais difícil rende mais.
 
 ### Conquistas (dão peças exclusivas, que não estão à venda)
-- **Mão de ouro:** terminar uma rodada com 0 pontos → moldura de ouro com o 8 de copas.
-- **Corte em cadeia:** 3 cortes certos na mesma rodada → pena dourada.
-- **Batida perfeita:** bater certo 10 vezes → chapéu de taverneiro-chefe.
-- **Mestre da taverna:** vencer o Trapaceiro 5 vezes → capa de veludo negro.
-- **Freguês:** jogar 50 partidas → caneca de prata.
+- **Mão de ouro:** terminar uma rodada com 0 pontos → chumbo de ouro.
+- **Corte em cadeia:** 3 cortes certos na mesma rodada → fundo de raios.
+- **Batida perfeita:** bater certo 10 vezes → arco trilobado.
+- **Mestre da taverna:** vencer o Trapaceiro 5 vezes → moldura de prata.
+- **Freguês:** jogar 50 partidas → chumbo de prata.
 
 ## 5. Telas novas
 
@@ -152,3 +152,13 @@ Cada personagem é montado só com peças; os 15 prontos (5 adversários e 10 da
 - **Expressões automáticas:** neutro, feliz, surpreso, confiante (olhos, sobrancelhas e boca).
 - Cada peça mostra de onde vem (★ nome do personagem ou "conquista").
 - **Conferência de encaixes:** combinações sorteadas com os 10 rostos para conferir que toda peça encaixa em todo rosto.
+
+## 10. No jogo (06/12/2026)
+
+- **Mesa:** cada jogador tem o seu retrato em vitral ao lado das cartas. O seu é o personagem do Perfil; os adversários são Ana, Bruno, Caio, Duda e Edu.
+- **Efeitos (de leve):** a janela de quem joga acende (as outras ficam mais apagadas; substitui o contorno amarelo das cartas); no corte certo, um reflexo corre pelo vidro com um "tim" de cristal; cada erro de corte deixa uma rachadura fina (até 10; zeram na partida seguinte); no fim, a janela de quem venceu brilha dourada com raios, e o vitral de quem foi eliminado se quebra, os cacos caem e fica a janela vazia e escura.
+- **Expressões:** feliz no corte certo e na menor soma ou vitória, surpreso no erro ou quando trocam carta com você, confiante quem bateu.
+- **Cacos:** pagos no fim de cada rodada e mostrados no quadro de pontos; +30 uma única vez ao completar o tutorial.
+- **Medalhões e peças que liberam:** Mão de ouro → chumbo de ouro; Corte em cadeia → fundo de raios; Batida perfeita → arco trilobado; Mestre da taverna → moldura de prata; Freguês → chumbo de prata.
+- **Telas:** Perfil (botão na capa: retrato, medalhões, estatísticas), Montar personagem (peças trancadas com cadeado e a origem de cada uma; Sortear usa só peças liberadas) e Oficina do Vidraceiro (compra com confirmação; "Usar este personagem" põe a janela comprada na mesa).
+- **Desempenho:** cada retrato é pintado uma vez como imagem e reaproveitado; o fundo de losangos virou um padrão repetido. Medido: trocar peça no montador ~0,1 s (antes 0,8 s); mesa com 6 retratos a 60 quadros por segundo, inclusive num celular simulado 4× mais lento.

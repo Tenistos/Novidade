@@ -42,7 +42,8 @@ Roda os testes das regras (arquivo `src/engine/game.test.ts`).
 - `DESIGN.md`: as decisões de cada fase.
 - `src/engine/`: o motor de regras, sem nenhuma parte visual.
 - `src/ai/`: os adversários (três níveis).
-- `src/ui/`: mesa, cartas, animações, sons e música.
+- `src/ui/`: mesa, cartas, animações, sons e música, retratos em vitral (`vitral.ts`, `portraits.ts`) e as telas de Perfil, Montador e Oficina (`screens.ts`).
+- `src/profile.ts`: perfil guardado no aparelho (personagem, cacos, compras, medalhões).
 - `public/`: ícones, manifesto e service worker (instalação no celular).
 - `prototipos/`: os protótipos usados para decidir o visual (referência).
 - `assets/`: cartas (domínio público, ver `LICENCA-CARTAS.md`) e imagem da capa.

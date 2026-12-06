@@ -23,7 +23,7 @@ body{margin:0;color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,
 .g2{display:grid;grid-template-columns:repeat(var(--cols,2),var(--w));gap:calc(var(--w)*.1)}
 .seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
 .name{font:700 13px/1 "Atkinson Hyperlegible";background:rgba(20,12,6,.85);padding:5px 9px;border-radius:99px;white-space:nowrap;box-shadow:0 0 0 1px var(--line)}
-.turn .g2{border-radius:10px;box-shadow:0 0 0 3px var(--acc),0 0 22px rgba(240,168,48,.55);padding:5px;background:rgba(240,168,48,.12)}
+/* a vez agora é marcada pela janela acesa (retrato), não por um contorno nas cartas */
 .turn .name{background:var(--acc);color:#1a120c}
 .pick .c{cursor:pointer}
 .pick .c:not(.empty):hover{transform:translateY(-8px);box-shadow:0 0 0 2px var(--acc),0 10px 20px rgba(0,0,0,.5)}
@@ -259,3 +259,73 @@ html,body{height:100%;overflow:hidden}
 @keyframes baterglow{50%{filter:drop-shadow(0 0 10px rgba(200,50,42,.85)) drop-shadow(0 3px 5px rgba(0,0,0,.45))}}
 .cvb:hover,.btn:hover,.ico:hover,.reactbtn:hover,.opt:hover{filter:drop-shadow(0 5px 9px rgba(0,0,0,.5)) brightness(1.1)}
 .cvb.daily{--fill:rgba(26,15,8,.85)}
+
+/* ---------- retratos em vitral na mesa ---------- */
+.srow{display:flex;align-items:flex-end;gap:8px}
+.por{position:relative;width:var(--pw);aspect-ratio:240/300;flex:none;transition:filter .45s ease}
+.por>img,.por>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.por .ph{position:absolute;inset:0;background:#2a1c12;border-radius:50% 50% 4% 4%/32% 32% 3% 3%}
+.por.dim{filter:brightness(.74) saturate(.85)}
+.por.lit{filter:brightness(1.08)}
+.por.lit::before{content:"";position:absolute;inset:-16% -22%;z-index:-1;background:radial-gradient(closest-side,rgba(255,214,140,.5),rgba(255,214,140,0));animation:litbreath 2.6s ease-in-out infinite}
+@keyframes litbreath{50%{opacity:.6}}
+.por.sheen::after{content:"";position:absolute;inset:0;border-radius:50% 50% 4% 4%/32% 32% 3% 3%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%) 0 0/260% 100% no-repeat;mix-blend-mode:screen;animation:sheen .9s ease-out forwards;pointer-events:none}
+@keyframes sheen{from{background-position:115% 0}to{background-position:-15% 0}}
+.por.won{filter:brightness(1.15) drop-shadow(0 0 14px rgba(255,200,80,.9))}
+.por.won::before{content:"";position:absolute;inset:-35%;z-index:-1;background:repeating-conic-gradient(from 0deg,rgba(255,210,110,.55) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);animation:rays 9s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+.crk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shard{position:absolute;z-index:8;background-size:100% 100%;pointer-events:none;will-change:transform}
+@media(prefers-reduced-motion:reduce){.por.lit::before,.por.won::before{animation:none}.por.sheen::after{display:none}}
+
+/* ---------- telas do personagem: Perfil, Montador, Oficina ---------- */
+.screen{position:absolute;inset:0;z-index:9;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% 0,#3a2214,#1a100a 60%,#120b07);color:var(--ink)}
+.scr{max-width:1180px;margin:0 auto;padding:max(14px,env(safe-area-inset-top,0px)) max(4vw,14px) 28px}
+.shead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.shead h2{font:400 clamp(28px,4vw,40px)/1 "Jacquard 24",serif;color:var(--acc);margin:0;flex:1}
+.cacos{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;background:rgba(20,12,6,.7);padding:6px 12px;border-radius:99px;box-shadow:0 0 0 1px var(--line)}
+.cacos svg{width:18px;height:18px}
+.screen h3{font:700 15px "Atkinson Hyperlegible";margin:18px 0 8px;color:var(--ink)}
+.screen .lead{color:var(--mute);margin:0 0 14px;max-width:70ch;font-size:14.5px}
+.screen .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pgrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pbig{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pbig svg,.mbig svg{width:100%;max-width:320px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+@media(max-width:760px){.pbig svg,.mbig svg{max-width:240px}}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.medal{display:flex;gap:10px;align-items:center;background:rgba(20,12,6,.6);border-radius:12px;padding:8px 10px;box-shadow:0 0 0 1px var(--line)}
+.medal svg{width:52px;height:52px;flex:none}
+.medal b{display:block;font-size:14px}.medal small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+.medal .prize{color:var(--acc)}.medal:not(.on){opacity:.75}
+.stats{width:100%;border-collapse:collapse;font-size:14px;max-width:460px}
+.stats td{padding:6px 4px;border-bottom:1px solid rgba(77,53,34,.6)}.stats td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bench{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}}
+.bench .left{position:sticky;top:8px;display:flex;flex-direction:column;align-items:center;gap:10px}
+@media(max-width:760px){.bench .left{position:static}}
+.mbig{width:100%;display:grid;place-items:center}
+.chip{border:0;cursor:pointer;font:700 13px "Atkinson Hyperlegible";color:var(--ink);background:#2e1f14;padding:7px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);min-height:34px}
+.chip[aria-pressed=true]{background:var(--acc);color:#1a120c;box-shadow:none}
+.mname{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.mname input{font:16px "Atkinson Hyperlegible";width:160px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#160f09;color:var(--ink)}
+.mmsg{margin:4px 0 0;font-size:13.5px;color:var(--ink);background:rgba(20,12,6,.75);padding:8px 12px;border-radius:10px;box-shadow:0 0 0 1px var(--acc);max-width:320px;text-align:center}
+.mtabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:10px}
+.mtab{border:0;cursor:pointer;background:none;color:var(--mute);font:700 14px "Atkinson Hyperlegible";padding:10px 11px;border-bottom:3px solid transparent}
+.mtab[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.screen .cat{margin-bottom:14px}
+.mtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.mtile{position:relative;border:0;cursor:pointer;background:#2a1c12;border-radius:10px;padding:6px 4px 7px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.mtile[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc);background:#3a2615}
+.mtile svg:not(.lk){width:68px;height:auto}
+.mtile b{font-size:12px;line-height:1.15;text-align:center}.mtile small{font-size:10.5px;color:var(--acc);line-height:1.1;text-align:center}
+.mtile.locked>svg:not(.lk),.mtile.locked .sw{filter:grayscale(.85) brightness(.55)}
+.mtile .lk{position:absolute;top:8px;right:8px;width:16px;height:16px;color:#f0cf80;filter:drop-shadow(0 1px 2px #000)}
+.sw{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 3px #141210,inset 0 -6px 10px rgba(0,0,0,.35),inset 0 6px 10px rgba(255,255,255,.18)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.ware{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(20,12,6,.55);border-radius:14px;padding:12px;box-shadow:0 0 0 1px var(--line);text-align:center}
+.ware svg{width:100%;max-width:170px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.ware b{font:400 22px/1 "Jacquard 24",serif}.ware small{color:var(--mute);font-size:13px}
+.ware.own{box-shadow:0 0 0 2px var(--acc)}.ware .ask{font-size:13.5px;font-weight:700}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.earn{color:var(--ink)!important;background:rgba(74,163,200,.12);box-shadow:inset 0 0 0 1px rgba(74,163,200,.5);border-radius:8px;padding:6px 10px;font-size:13.5px}

@@ -8,6 +8,7 @@ import type { CardId } from '../engine/cards';
 import { label } from '../engine/cards';
 import { top } from '../engine/game';
 import { BACK, cardHtml } from './cards';
+import { EMPTY_WINDOW, cracks } from './portraits';
 
 export interface TableView {
   names: string[];      // nome de cada jogador; 0 é você
@@ -42,6 +43,11 @@ export interface TableView {
   phrases?: string[];   // frases da paleta
   log?: string[] | null; // histórico aberto (mais recente primeiro)
   tut?: { text: string; next?: boolean; done?: boolean } | null; // caixa do tutorial
+  portraits?: (string | null)[]; // retrato pintado de cada jogador (null enquanto pinta)
+  cracks?: number[];    // rachaduras no vitral de cada jogador (erros de corte)
+  sheen?: number[];     // quem acabou de acertar um corte (reflexo correndo no vidro)
+  winFx?: number[];     // vencedor(es): janela dourada com raios
+  broken?: number[];    // vitral já quebrado (eliminado nesta rodada)
 }
 
 /** Mensagem e caixa do tutorial só "saltam" quando o texto muda, não a cada redesenho. */
@@ -65,7 +71,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   // adversários em cima, centro e sua mão embaixo (sua mão um pouco maior).
   const cw = mob ? Math.min(60, H * 0.075) : Math.max(64, Math.min(130, W * 0.08, H * 0.14));
   const centerH = cw * 1.4 + 22, budget = Math.max(200, H - 28 - 40 - 48 - 52 - centerH) / 2.8;
-  const ow = mob ? (many ? 26 : 30) : Math.max(36, Math.min(many ? 82 : 92, W * (many ? 0.048 : 0.056), budget / 2.15));
+  const ow = mob ? (many ? 26 : 30) : Math.max(36, Math.min(many ? 72 : 92, W * (many ? 0.041 : 0.056), budget / 2.15));
   const mw = mob ? Math.min(70, H * 0.085) : Math.max(50, Math.min(120, W * 0.075, budget - ow));
   let myH = mob ? 0 : mw * 2.8 + 52;
   let sh = ow * 2.8 + 48; // altura de um lugar de adversário
@@ -74,7 +80,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   if (land) {
     const k = others.length, topbarW = 300;
     L.ow = Math.max(24, Math.min(36, (H * 0.34 - 44) / 2.8));
-    const slot = Math.max(L.ow * 2.1 + 10, 84) + 12, fitsBeside = W - topbarW - 16 >= k * slot;
+    const slot = Math.max(L.ow * 2.1 + 10 + L.ow + 8, 84) + 12, fitsBeside = W - topbarW - 16 >= k * slot;
     sh = L.ow * 2.8 + 44;
     L.x0 = fitsBeside ? topbarW + 8 : 8; L.x1 = W - 8;
     L.rowY = (fitsBeside ? 10 : 66) + sh / 2;
@@ -83,11 +89,13 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     myH = L.mw * 2.8 + 52;
     L.myY = H - 8 - myH / 2;
     const F = fit(s.hands[v.me].length, L.mw);
-    L.handW = F.w * F.cols * 1.1 + 10;
+    L.handW = F.w * F.cols * 1.1 + 10 + L.mw * .95 + 8;
     L.cw = Math.max(36, Math.min(L.mw * 1.05, (myH - 70) / 1.4));
     L.cx = W / 2 - L.handW / 2 - 26 - L.cw * 1.2;
   }
   const OW = land ? L.ow : ow, MW = land ? L.mw : mw, CW = land ? L.cw : cw;
+  // Retratos: ao lado das cartas de cada um.
+  const PO = mob ? OW * 1.15 : land ? OW : many ? OW * 1.05 : OW * 1.3, PM = MW * (mob ? .9 : .95), GAP = 8;
 
   const hand = (p: number, w: number) => {
     const F = fit(s.hands[p].length, w);
@@ -112,10 +120,16 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     const sum = v.sums?.[p], win = !!v.roundWin?.includes(p);
     return `<span class="name ${sum ? 'sum' : ''}">${esc(p === v.me ? 'Você' : v.names[p])}${v.levels?.[p] && p !== v.me && !mob && !land && !sum ? ` <em class="tag lvl">${esc(v.levels[p])}</em>` : ''}${s.out[p] && !sum ? ' <em class="tag out">fora</em>' : ''}${s.knocker === p && !(mob && sum) ? ' <em class="tag knock">bateu</em>' : ''}${sum ? ` <b><span class="cnt" data-to="${sum.to}" data-at="${sum.at}">${now > sum.at + 700 ? sum.to : 0}</span> pts</b>` : ''}${win && !mob ? ' <em class="tag win">menor soma</em>' : ''}</span>${v.bubbles?.[p] ? `<span class="bubble ${below.has(p) ? 'below' : ''}">${esc(v.bubbles[p])}</span>` : ''}`;
   };
+  const turn = v.turn === undefined ? s.turn : v.turn;
+  const por = (p: number, w: number) => {
+    const outNow = (s.out[p] && !v.sums?.[p]) || !!v.broken?.includes(p), url = v.portraits?.[p];
+    const inner = outNow ? EMPTY_WINDOW : url ? `<img alt="" src="${url}">` : '<span class="ph"></span>';
+    const light = turn === null ? '' : turn === p ? 'lit' : 'dim';
+    return `<div class="por ${light} ${v.sheen?.includes(p) ? 'sheen' : ''} ${v.winFx?.includes(p) ? 'won' : ''}" data-p="${p}" style="--pw:${w}px">${inner}${outNow ? '' : cracks(v.cracks?.[p] || 0, p + 1)}</div>`;
+  };
   const below = new Set<number>(); // lugares colados no topo: balão abaixo do nome
   const seatCls = (p: number) => `${s.knocker === p ? 'lockedseat' : ''} ${v.roundWin?.includes(p) ? 'roundwin' : ''} ${s.out[p] && !v.sums?.[p] ? 'outseat' : ''}`;
 
-  const turn = v.turn === undefined ? s.turn : v.turn;
   let h = `<div class="felt"></div><div class="fire"></div>`;
   if (!mob && !land) h += `<div class="mug" style="left:7%;top:58%"></div>` + (s.players > 4 ? '' : `<div class="mug" style="left:88%;top:24%"></div>`);
 
@@ -131,11 +145,11 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       const a = (160 + 220 * (i + 1) / (k + 1)) * Math.PI / 180;
       x = 50 + Math.cos(a) * (k > 3 ? 40 : 38); y = (k > 3 ? 50 : 44) + Math.sin(a) * (k > 3 ? 33 : 30);
       // Não encostar na barra do logo (canto de cima à esquerda); o lado direito acompanha.
-      const sw = ow * 2.1 + 10, nearSide = (50 - Math.abs(x - 50)) / 100 * W - sw / 2 < 400;
+      const sw = ow * 2.1 + 10 + ow * (many ? 1.05 : 1.3) + 8, nearSide = (50 - Math.abs(x - 50)) / 100 * W - sw / 2 < 400;
       y = Math.max(y, (nearSide ? 86 + sh / 2 : 14 + sh / 2) / H * 100);
     }
     if (mob ? y < 25 : y / 100 * H - sh / 2 < 70) below.add(p);
-    h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll && s.knocker !== p && (v.pickWho === undefined || v.pickWho === p) ? 'pick' : ''} ${s.blocked.includes(p) ? 'blocked' : ''} ${seatCls(p)}" style="left:${x}%;top:${y}%">${hand(p, OW)}${name(p)}</div>`;
+    h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll && s.knocker !== p && (v.pickWho === undefined || v.pickWho === p) ? 'pick' : ''} ${s.blocked.includes(p) ? 'blocked' : ''} ${seatCls(p)}" style="left:${x}%;top:${y}%"><div class="srow">${por(p, PO)}${hand(p, OW)}</div>${name(p)}</div>`;
   });
 
   const myY = mob ? H * 0.79 : land ? L.myY : H - 14 - myH / 2, t = top(s);
@@ -153,8 +167,8 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       : `left:calc(50% + ${cw * 1.2 + 28}px);top:${cy}%;transform:translateY(-50%)`;
     h += `<div class="cut ${v.cut.ok ? 'pop' : ''}" role="status" style="${pos}"><strong>${v.cut.ok ? 'Corte!' : 'Corte aberto'}</strong><span class="bar"><i style="animation-duration:${v.cut.total}ms;animation-delay:-${v.cut.total - v.cut.left}ms;animation-play-state:${v.cut.paused ? 'paused' : 'running'}"></i></span>${v.cut.hint ? `<span class="cuthint">${v.cut.hint}</span>` : ''}</div>`;
   }
-  const MF = fit(s.hands[v.me].length, MW), handW = MF.w * MF.cols * 1.1 + 10;
-  h += `<div class="seat me ${seatCls(v.me)} ${turn === v.me ? 'turn' : ''} ${v.pickMine || (v.pickAll && (v.pickWho === undefined || v.pickWho === v.me)) ? 'pick' : ''} ${s.blocked.includes(v.me) ? 'blocked' : ''}" style="left:50%;top:${myY}px">${hand(v.me, MW)}${name(v.me)}</div>`;
+  const MF = fit(s.hands[v.me].length, MW), handW = MF.w * MF.cols * 1.1 + 10 + PM + GAP;
+  h += `<div class="seat me ${seatCls(v.me)} ${turn === v.me ? 'turn' : ''} ${v.pickMine || (v.pickAll && (v.pickWho === undefined || v.pickWho === v.me)) ? 'pick' : ''} ${s.blocked.includes(v.me) ? 'blocked' : ''}" style="left:50%;top:${myY}px"><div class="srow">${por(v.me, PM)}${hand(v.me, MW)}</div>${name(v.me)}</div>`;
 
   // Carta comprada: à direita da sua mão (computador) ou acima, à direita (celular).
   if (v.held) {

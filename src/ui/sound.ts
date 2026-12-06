@@ -62,6 +62,8 @@ const SOUNDS = {
   fanfare: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.12, 0.5, 'triangle', 0.18)),
   out: () => { tone(220, 0, 0.5, 'sawtooth', 0.1, 140); tone(165, 0.25, 0.7, 'sawtooth', 0.1, 90); },
   tick: () => tone(1500, 0, 0.04, 'square', 0.04),
+  glass: () => { tone(2640, 0, 0.5, 'sine', 0.07); tone(3960, 0.03, 0.35, 'sine', 0.035); },
+  shatter: () => { for (let i = 0; i < 14; i++) noise(i * 0.035, 0.09, 3500 + Math.random() * 3000, 2, 0.22); tone(1800, 0, 0.25, 'triangle', 0.05, 900); },
 };
 export type Sfx = keyof typeof SOUNDS;
 
