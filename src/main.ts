@@ -123,23 +123,11 @@ onPortraitReady(() => { if (!ui.busy && !ui.cover && !ui.screen) draw(); });
 /** Histórico (☰): o que aconteceu, mais recente primeiro. */
 let LOG: string[] = [], logOpen = false;
 /** Pausa: Regras, ⚙ ou ☰ abertos, ou o app em segundo plano. */
-/** Celular em pé: o jogo fica pausado até girar (é jogado de lado). */
-const portraitPhone = matchMedia('(orientation: portrait) and (max-width: 600px) and (hover: none) and (pointer: coarse)');
 function setPause() {
-  const p = document.hidden || ui.pausing || logOpen || portraitPhone.matches;
+  const p = document.hidden || ui.pausing || logOpen;
   if (p !== paused) { paused = p; if (!ui.busy) draw(); }
 }
 document.addEventListener('visibilitychange', setPause);
-portraitPhone.addEventListener('change', setPause);
-/* No Android, no primeiro toque o jogo entra em tela cheia e trava deitado (no iPhone o navegador não permite: fica o aviso). */
-const isPhone = matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
-if (isPhone) document.addEventListener('pointerdown', async () => {
-  try {
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    const so = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
-    await so.lock?.('landscape');
-  } catch { /* navegador não deixa: o aviso de girar cuida disso */ }
-}, { once: true });
 
 /** Vibração curta no celular (se o aparelho tiver e estiver ligada nas ⚙). */
 const CAN_VIB = 'vibrate' in navigator;
@@ -213,9 +201,10 @@ function draw() {
     const e = table.querySelector(tut.hl), box = table.querySelector<HTMLElement>('.tutbox');
     if (e) {
       e.classList.add('tuthl');
-      // No celular a caixa do tutorial sobe quando o que tocar está na metade de baixo.
+      // (No celular em pé a caixa tem faixa própria no rodapé.)
       const r = e.getBoundingClientRect();
-      if (box && mob() && r.top + r.height / 2 > app.clientHeight * 0.5) { box.style.bottom = 'auto'; box.style.top = '56px'; }
+      // Celular deitado: a caixa fica do lado oposto ao que tocar.
+      if (box && !mob() && app.clientHeight < 520 && r.left + r.width / 2 > app.clientWidth * 0.5) { box.style.right = 'auto'; box.style.left = '8px'; }
     }
   }
 }
