@@ -342,3 +342,20 @@ html,body{height:100%;overflow:hidden}
 /* capa: tudo parado no primeiro quadro até o carregamento terminar; aí a abertura roda inteira, lisa */
 .cover:not(.go) *,.cover:not(.go)::before,.cover:not(.go)::after{animation-play-state:paused!important}
 .cover:not(.go) .cvlogo,.cover:not(.go) .cvfan{visibility:hidden}
+
+/* mesa dentro de um palco (encolhe no tutorial); a caixa do tutorial ganha uma coluna própria à direita */
+.stage{position:absolute;left:0;top:0;bottom:0}
+.tutside{position:absolute;top:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;padding:10px;background:linear-gradient(90deg,rgba(10,6,3,0),rgba(10,6,3,.55) 18%);box-shadow:inset 1px 0 0 rgba(224,172,69,.25)}
+.tutside .tutbox{position:static;width:100%;max-height:100%;overflow:auto}
+@media(max-height:520px){.tutside .tutbox{font-size:13.5px;line-height:1.4;padding:10px 12px}.tutside .tuthead{font-size:19px}}
+
+/* celular em pé: aviso para girar (o jogo é de lado) */
+.rotate{display:none}
+@media (orientation:portrait) and (max-width:600px) and (hover:none) and (pointer:coarse){
+  .rotate{display:flex;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#3a2214,#140d08 70%);color:#f3e6cc;font-family:"Atkinson Hyperlegible",sans-serif}
+  .rotate svg{width:120px;height:120px;animation:rot 2.4s ease-in-out infinite}
+  .rotate p{font:400 34px/1 "Jacquard 24",serif;color:#e0ac45;margin:6px 0 0}
+  .rotate small{font-size:15px;color:#cdb895;max-width:260px}
+}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.rotate svg{animation:none}}

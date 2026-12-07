@@ -58,7 +58,10 @@ const fit = (n: number, w: number) => {
 };
 
 export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
-  const W = root.clientWidth, H = root.clientHeight, mob = W < 600;
+  const W0 = root.clientWidth, H = root.clientHeight, mob = W0 < 600;
+  // No tutorial (computador e celular deitado), a caixa tem uma coluna só dela à direita e a mesa encolhe.
+  const panel = v.tut && !mob ? Math.round(Math.min(320, Math.max(230, W0 * 0.27))) : 0;
+  const W = W0 - panel;
   // Celular deitado (tela larga e baixa): adversários numa fileira em cima; embaixo, monte, sua mão e a carta comprada lado a lado.
   const land = !mob && H < 520;
   const others: number[] = [];
@@ -133,7 +136,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   };
   const seatCls = (p: number) => `${s.knocker === p ? 'lockedseat' : ''} ${v.roundWin?.includes(p) ? 'roundwin' : ''} ${s.out[p] && !v.sums?.[p] ? 'outseat' : ''}`;
 
-  let h = `<div class="felt"></div><div class="fire"></div>`;
+  let h = '';
   if (!mob && !land && !sides) h += `<div class="mug" style="left:7%;top:58%"></div>` + (s.players > 4 ? '' : `<div class="mug" style="left:88%;top:24%"></div>`);
 
   others.forEach((p, i) => {
@@ -197,9 +200,10 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? 'left:10px;bottom:14px' : 'left:2%;bottom:4%'}">Bater</button>`;
   if (s.knocker !== null && (s.phase !== 'roundEnd' && s.phase !== 'matchEnd'))
     h += `<div class="lastround" role="status" style="${mob ? 'right:10px;bottom:18px' : 'right:2%;bottom:4%'}">Última volta · ${esc(s.knocker === v.me ? 'você' : v.names[s.knocker])} bateu</div>`;
-  if (v.tut) h += `<div class="tutbox ${v.tut.text !== lastTut ? 'fresh' : ''}" role="status" style="${mob ? 'left:8px;right:8px;bottom:8px' : land ? 'right:8px;bottom:8px;width:min(300px,38%)' : 'right:2%;bottom:calc(4% + 116px);width:min(340px,27%)'}"><div class="tuthead">Tutorial</div><div class="tuttext">${v.tut.text}</div><div class="row">${v.tut.next ? '<button class="btn" data-a="tutnext">Próximo</button>' : ''}${v.tut.done ? '<button class="btn" data-a="setup">Jogar uma partida</button>' : ''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;
-  if (v.modal) h += `<div class="modal">${v.modal}</div>`;
-  if (v.raw) h += v.raw;
+  let over = '';
+  if (v.tut) over += `${panel ? `<div class="tutside" style="width:${panel}px">` : ''}<div class="tutbox ${v.tut.text !== lastTut ? 'fresh' : ''}" role="status" style="${panel ? '' : 'left:8px;right:8px;bottom:8px'}"><div class="tuthead">Tutorial</div><div class="tuttext">${v.tut.text}</div><div class="row">${v.tut.next ? '<button class="btn" data-a="tutnext">Próximo</button>' : ''}${v.tut.done ? '<button class="btn" data-a="setup">Jogar uma partida</button>' : ''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>${panel ? '</div>' : ''}`;
+  if (v.modal) over += `<div class="modal">${v.modal}</div>`;
+  if (v.raw) over += v.raw;
   lastToast = v.toast ?? ''; lastTut = v.tut?.text ?? '';
-  root.innerHTML = h;
+  root.innerHTML = `<div class="felt"></div><div class="fire"></div><div class="stage" style="width:${W}px">${h}</div>${over}`;
 }
