@@ -277,3 +277,4 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 - O tamanho das cartas sai da tela; a sobra vira espaço igual entre as faixas. Nada se sobrepõe de 2 a 6 jogadores, até em celular pequeno (360×640).
 - **Tutorial no celular em pé:** a explicação tem faixa própria no rodapé e a mesa sobe para dar lugar; a caixa nunca cobre cartas, monte ou botões.
 - "Última volta" fica à esquerda do monte; avisos com botão ficam mais compactos no celular.
+- **Ajuste (dez/2026):** sua mão fica **alinhada com o monte e o descarte** (uma coluna embaixo de cada pilha, do mesmo tamanho). As cartas ficaram maiores e a faixa vazia entre adversários e monte diminuiu. O **Bater** foi para a esquerda, entre o monte e a sua mão; "Última volta" fica à direita, na mesma altura. No celular saiu a frase "Toque numa carta igual para cortar" embaixo do "Corte aberto".
