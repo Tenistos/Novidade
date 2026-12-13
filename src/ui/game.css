@@ -343,3 +343,7 @@ html,body{height:100%;overflow:hidden}
 /* capa: tudo parado no primeiro quadro até o carregamento terminar; aí a abertura roda inteira, lisa */
 .cover:not(.go) *,.cover:not(.go)::before,.cover:not(.go)::after{animation-play-state:paused!important}
 .cover:not(.go) .cvlogo,.cover:not(.go) .cvfan{visibility:hidden}
+/* Espiar: botão curto ao lado da sua mão */
+.peekbox{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute);animation:pop .3s}
+.peekbox .btn{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(224,172,69,.55);font-size:15px;padding:9px 22px}
+@media(max-width:600px){.peekbox{flex-direction:row;gap:8px;white-space:nowrap}.peekbox .btn{padding:6px 16px;min-height:36px;font-size:14px}}

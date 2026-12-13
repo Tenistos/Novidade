@@ -16,6 +16,7 @@ export interface TableView {
   me: number;           // quem está embaixo
   showFaces?: boolean;  // revelar todas as cartas (só para conferir o baralho)
   peek?: boolean;       // sua fileira de baixo aberta (espiada do começo da rodada)
+  peekBtn?: boolean;    // mostrar o botão Espiar (começo da rodada)
   held?: CardId | null; // carta que você comprou e está segurando
   heldArriving?: boolean; // a carta ainda está voando: botões escondidos
   deckReady?: boolean;  // monte aceso: toque para comprar
@@ -65,23 +66,70 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   for (let k = 1; k < s.players; k++) others.push((v.me + k) % s.players);
   const many = others.length > 3;
   /* Computador: cada lugar é um bloco do mesmo formato (cartas 2×2, retrato à direita, nome embaixo).
-     Até 3 adversários: uma fileira em cima. Com 4 ou 5: um de cada lado, na altura do monte, e o resto em cima.
-     O tamanho das cartas sai da tela, para que nenhum lugar encoste em outro, no monte ou no aviso de corte. */
-  const k0 = others.length, sides = !mob && !land && k0 >= 4, topN = sides ? k0 - 2 : k0;
-  const MX = 24, GX = 28, TOPY = 78, PR = 1.2;
+     Até 3 adversários: uma fileira em cima. Com 4 ou 5: em arco, como numa mesa redonda (dos lados, nas
+     diagonais e em cima), ocupando os espaços vazios em volta do monte, sem ir para os cantos.
+     Monte e sua mão têm o mesmo tamanho (sua mão alinhada embaixo das pilhas). No 1×1 tudo tem o mesmo
+     tamanho; com mais gente os adversários ficam um pouco menores.
+     Procura o maior tamanho em que nada encosta em nada (barra, monte, corte, sua mão, Bater, avisos). */
+  const k0 = others.length, sides = !mob && !land && k0 >= 4;
+  const MX = 24, PR = 1.2, GV = 22, BARW = 540;
   const blockW = (o: number) => o * 2.1 + 8 + o * PR, blockH = (o: number) => o * 2.9 + 34;
-  /* Computador: monte e sua mão do mesmo tamanho (sua mão alinhada embaixo do monte e do descarte).
-     O tamanho sai da altura da tela e da quantidade de adversários: com poucos, eles ficam maiores. */
-  const fD = k0 <= 1 ? 1.1 : k0 === 2 ? 1 : k0 === 3 ? .9 : .8;
-  const cwD = Math.max(52, Math.min(120, W * 0.07, (H - TOPY - 14 - 48 - 96) / (2.9 * fD + 4.3)));
+  const rD = k0 <= 1 ? 1 : k0 <= 3 ? .85 : .8;
+  type Box = [number, number, number, number];
+  const hit = (a: Box, b: Box) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 2 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 2;
+  const barR = W * .02 + BARW - 10, barB = H * .03 + 58; // onde a barra de cima termina
+  const layoutD = (o: number) => {
+    const c = Math.max(48, Math.min(130, W * 0.075, k0 === 1 ? o : o / rD));
+    if (k0 === 1) o = c;
+    const bw = (k0 === 1 ? o * 2.4 + 8 + o * .95 : blockW(o)) + 16, sh0 = blockH(o), myH0 = c * 2.9 + 34, cH = c * 1.4 + 22;
+    const myY0 = H - 14 - myH0 / 2, handTop = H - 14 - myH0;
+    const gw0 = c * 2.4, hL = W / 2 - gw0 / 2, hR = W / 2 + gw0 / 2 + 8 + c * .95;
+    const fixed: Box[] = [[0, 0, barR, barB], [hL - 180, handTop - 8, hR + 200, H]];
+    const tries: { pos: [number, number][]; cy: number }[] = [];
+    const cyMid = (top: number) => (top + handTop) / 2;
+    if (k0 <= 3) {
+      for (const [ty, x0] of [[18, MX], [18, barR + 10], [barB + 8, MX]] as [number, number][]) {
+        const pos: [number, number][] = others.map((_, i) => k0 === 1 ? [W / 2 + (8 + o * .95) / 2, ty + sh0 / 2] : [x0 + (W - 2 * x0) * (i + .5) / k0, ty + sh0 / 2]);
+        tries.push({ pos, cy: cyMid(ty + sh0) });
+      }
+    } else {
+      for (const top of [18, barB + 8]) {
+        const cyA = cyMid(top + sh0);
+        for (const ce of [cyA, (cyA + H - 14 - sh0 / 2) / 2, H - 14 - sh0 / 2]) {
+          const rx = W / 2 - MX - bw / 2, ry = ce - top - sh0 / 2;
+          // variações do arco: lados um pouco abaixo do monte (e) e os de cima mais abertos (sp < 1)
+          for (const [e, sp] of [[0, 1], [0, .7], [12, 1], [12, .7], [24, .7]]) {
+            const pos: [number, number][] = others.map((_, i) => {
+              const t = 2 * i / (k0 - 1) - 1, u = (Math.sign(t) * Math.abs(t) ** sp + 1) / 2;
+              const a = (180 + e - (180 + 2 * e) * u) * Math.PI / 180;
+              return [W / 2 + rx * Math.cos(a), ce - ry * Math.sin(a)];
+            });
+            tries.push({ pos, cy: cyA });
+          }
+        }
+      }
+    }
+    for (const t of tries) {
+      if (t.cy - cH / 2 < 18) continue;
+      const boxes: Box[] = t.pos.map(([x, y]) => [x - bw / 2, y - sh0 / 2, x + bw / 2, y + sh0 / 2]);
+      const ctr: Box = [W / 2 - c * 1.2 - 24, t.cy - cH / 2 - 6, W / 2 + c * 1.2 + 180, t.cy + cH / 2 + 6];
+      if (hit(ctr, fixed[1]) || hit(ctr, fixed[0])) continue; // o monte não pode encostar na sua mão nem na barra
+      const all = [...fixed, ctr];
+      const out = boxes.some(b => b[0] < 4 || b[2] > W - 4 || b[1] < 6 || b[3] > H - 4);
+      const bad = out || boxes.some((b, i) => all.some(f => hit(b, f)) || boxes.some((b2, j) => j > i && hit(b, b2)));
+      if (!bad) return { o, c, pos: t.pos, cy: t.cy };
+    }
+    return null;
+  };
+  let DL = null as ReturnType<typeof layoutD>;
+  if (!mob && !land) for (let o = 130; o >= 30 && !DL; o -= 2) DL = layoutD(o);
+  if (!mob && !land && !DL) { const c = 52, o = 40; DL = { o, c, pos: others.map((_, i) => [MX + (W - 2 * MX) * (i + .5) / k0, 18 + blockH(o) / 2] as [number, number]), cy: H / 2 }; }
+  const cwD = DL ? DL.c : 60;
+  const ow = mob ? (many ? 26 : 30) : DL ? DL.o : 40;
   const cw = mob ? Math.min(60, H * 0.075) : cwD;
   const centerH = cw * 1.4 + 22;
   const mw = mob ? Math.min(70, H * 0.085) : cwD;
-  let myH = mob ? 0 : mw * 2.9 + 40;
-  const owW = (W - 2 * MX - (topN - 1) * GX) / Math.max(1, topN) / (3.1 + PR);
-  const owH = sides ? ((H - 14 - TOPY - 32 - myH) / 2 - 34) / 2.9 : (H - 14 - TOPY - 32 - myH - centerH - 34) / 2.9;
-  const owS = sides ? (W / 2 - cw * 1.2 - 210 - MX - 16) / (3.1 + PR) : 999;
-  const ow = mob ? (many ? 26 : 30) : Math.max(32, Math.min(130, cwD * fD * 1.15, owW, owH, owS));
+  let myH = mob ? 0 : mw * 2.9 + 34;
   let sh = blockH(ow); // altura de um lugar de adversário
   // Celular deitado: tamanhos e posições próprios.
   const L = { ow: 0, mw: 0, cw: 0, bandTop: 0, rowY: 0, x0: 0, x1: W, cx: 0, myY: 0, handW: 0 };
@@ -130,7 +178,8 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   }
   const OW = land ? L.ow : mob ? M.ow : ow, MW = land ? L.mw : mob ? M.mw : mw, CW = land ? L.cw : mob ? M.cw : cw;
   // Retratos: ao lado das cartas de cada um.
-  const PO = mob ? OW * 1.15 : land ? OW : OW * PR, PM = MW * (mob ? .9 : .95), GAP = 8;
+  const solo = !mob && !land && k0 === 1; // 1×1: o adversário espelha você, alinhado ao monte
+  const PO = mob ? OW * 1.15 : land ? OW : solo ? OW * .95 : OW * PR, PM = MW * (mob ? .9 : .95), GAP = 8;
 
   const hand = (p: number, w: number) => {
     const F = fit(s.hands[p].length, w);
@@ -149,7 +198,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       });
     }).join('');
     // Celular em pé: suas duas colunas ficam embaixo do monte e do descarte.
-    const wide = !land && p === v.me && F.cols === 2 ? `;column-gap:${F.w * .4}px` : '';
+    const wide = !land && (p === v.me || solo) && F.cols === 2 ? `;column-gap:${F.w * .4}px` : '';
     return `<div class="g2" style="--w:${F.w}px;--cols:${F.cols}${wide}">${cards}</div>`;
   };
   const now = Date.now();
@@ -167,7 +216,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   const seatCls = (p: number) => `${s.knocker === p ? 'lockedseat' : ''} ${v.roundWin?.includes(p) ? 'roundwin' : ''} ${s.out[p] && !v.sums?.[p] ? 'outseat' : ''}`;
 
   let h = `<div class="felt"></div><div class="fire"></div>`;
-  if (!mob && !land && !sides) h += `<div class="mug" style="left:7%;top:58%"></div>` + (s.players > 4 ? '' : `<div class="mug" style="left:88%;top:24%"></div>`);
+  if (!mob && !land && !sides) h += `<div class="mug" style="left:7%;top:58%"></div>`;
 
   others.forEach((p, i) => {
     const k = others.length;
@@ -179,17 +228,15 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       x = (L.x0 + (L.x1 - L.x0) * (i + 0.5) / k) / W * 100; y = L.rowY / H * 100;
     } else {
       // Sentido horário a partir da sua esquerda: lado esquerdo, fileira de cima, lado direito.
-      const bw = blockW(ow), cyPx = (TOPY + sh + (H - 14 - myH)) / 2;
-      if (sides && i === 0) { x = MX + bw / 2; y = cyPx; }
-      else if (sides && i === k - 1) { x = W - MX - bw / 2; y = cyPx; }
-      else { const j = sides ? i - 1 : i; x = MX + (W - 2 * MX) * (j + 0.5) / topN; y = TOPY + sh / 2; }
+      const bw = blockW(ow);
+      [x, y] = DL!.pos[i];
       x = x / W * 100; y = y / H * 100;
     }
     h += `<div class="seat ${turn === p ? 'turn' : ''} ${v.pickAll && s.knocker !== p && (v.pickWho === undefined || v.pickWho === p) ? 'pick' : ''} ${s.blocked.includes(p) ? 'blocked' : ''} ${seatCls(p)}" style="left:${x}%;top:${y}%"><div class="srow">${hand(p, OW)}${por(p, PO)}</div>${name(p)}</div>`;
   });
 
   const myY = mob ? M.myY : land ? L.myY : H - 14 - myH / 2, t = top(s);
-  const cy = mob ? M.cy / H * 100 : land ? L.myY / H * 100 : (TOPY + sh + (H - 14 - myH)) / 2 / H * 100;
+  const cy = mob ? M.cy / H * 100 : land ? L.myY / H * 100 : DL!.cy / H * 100;
   const cxs = land ? `${L.cx}px` : '50%';
   const deckStack = [0, -3, -6].map(o => `<div class="c" style="--w:${CW}px;transform:translate(${o}px,${o}px)"><img alt="" src="${BACK}"></div>`).join('');
   h += `<div class="center" style="--cw:${CW}px;top:${cy}%;left:${cxs}">
@@ -215,11 +262,16 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
     const pos = mob ? `right:3%;top:${myY - mw * 2.2}px` : land ? `left:calc(50% + ${handW / 2 + 24}px);top:${myY - MW * 1.1}px` : `left:${handR + 30}px;top:${myY - MW * 0.95}px`;
     h += `<div class="held ${v.heldArriving ? 'arriving' : ''}" style="${pos}">${cardHtml(v.held, mob ? mw * 0.8 : MW, { faceUp: true })}<button class="btn" data-a="discard">Descartar</button>${mob || land ? '' : '<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;
   }
+  // Espiar (começo da rodada): só um botão curto ao lado da sua mão (no celular em pé, entre o monte e a mão).
+  if (v.peekBtn) {
+    const pos = mob ? `left:50%;top:${M.cutY + CUT_H0 / 2}px;transform:translate(-50%,-50%)` : land ? `left:calc(50% + ${handW / 2 + 24}px);top:${myY}px;transform:translateY(-50%)` : `left:${handR + 30}px;top:${myY + MW * .75}px;transform:translateY(-50%)`;
+    h += `<div class="peekbox" style="${pos}"><button class="btn" data-a="peek">Espiar</button><span>${mob ? 'cartas de baixo' : 'suas 2 cartas de baixo'}</span></div>`;
+  }
   // Mensagens: à esquerda da sua mão (computador) ou acima do centro (celular).
   if (v.toast) {
     const pos = mob ? `left:10px;right:10px;transform:none;white-space:normal;text-align:center;top:auto;bottom:${H - M.toastY - 16}px`
       : land ? `left:auto;right:10px;transform:none;top:${L.bandTop}px;white-space:normal;max-width:${Math.max(180, W / 2 - handW / 2 - (v.held ? 110 : 36))}px`
-      : `left:auto;right:calc(50% + ${CW * 1.2 + 28}px);transform:translateY(-50%);top:${cy}%;white-space:normal;text-align:center;max-width:${Math.max(200, W / 2 - CW * 1.2 - 28 - (sides ? MX + blockW(OW) + 20 : 40))}px`;
+      : `left:${handR + 30}px;transform:translateY(-50%);top:${myY - (v.held ? MW * 1.9 : 0)}px;white-space:normal;max-width:${Math.max(190, Math.min(340, W - handR - 30 - MX))}px`;
     h += `<div class="toast ${v.toast !== lastToast ? 'fresh' : ''}" role="status" style="${pos}">${v.toast}</div>`;
   }
 
@@ -231,8 +283,8 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   if (v.log) h += `<div class="log" role="log" style="${mob ? 'left:10px;right:10px;top:62px' : 'left:2%;top:calc(3% + 54px)'}">${v.log.map(t => `<p>${t}</p>`).join('') || '<p>Nada ainda.</p>'}</div>`;
   h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? `left:10px;top:${M.cutY + CUT_H0 / 2}px;transform:translateY(-50%)` : land ? 'left:2%;bottom:4%' : `right:${W - handL + 30}px;top:${myY}px;transform:translateY(-50%)`}">Bater</button>`;
   if (s.knocker !== null && (s.phase !== 'roundEnd' && s.phase !== 'matchEnd'))
-    h += `<div class="lastround" role="status" style="${mob ? `right:8px;top:${M.cutY + CUT_H0 / 2}px;transform:translateY(-50%);max-width:${Math.max(96, W / 2 - 80)}px;white-space:normal;text-align:center;border-radius:12px` : 'right:2%;bottom:4%'}">Última volta · ${esc(s.knocker === v.me ? 'você' : v.names[s.knocker])} bateu</div>`;
-  if (v.tut) h += `<div class="tutbox ${v.tut.text !== lastTut ? 'fresh' : ''}" role="status" style="${mob ? `left:8px;right:8px;bottom:8px;max-height:${M.tutH}px;overflow:auto` : land ? 'right:8px;bottom:8px;width:min(300px,38%)' : 'right:2%;bottom:calc(4% + 116px);width:min(340px,27%)'}"><div class="tuthead">Tutorial</div><div class="tuttext">${v.tut.text}</div><div class="row">${v.tut.next ? '<button class="btn" data-a="tutnext">Próximo</button>' : ''}${v.tut.done ? '<button class="btn" data-a="setup">Jogar uma partida</button>' : ''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;
+    h += `<div class="lastround" role="status" style="${mob ? `right:8px;top:${M.cutY + CUT_H0 / 2}px;transform:translateY(-50%);max-width:${Math.max(96, W / 2 - 80)}px;white-space:normal;text-align:center;border-radius:12px` : land ? 'right:2%;bottom:4%' : `right:${W - handL + 30}px;top:${myY - 64}px;transform:translateY(-50%)`}">Última volta · ${esc(s.knocker === v.me ? 'você' : v.names[s.knocker])} bateu</div>`;
+  if (v.tut) h += `<div class="tutbox ${v.tut.text !== lastTut ? 'fresh' : ''}" role="status" style="${mob ? `left:8px;right:8px;bottom:8px;max-height:${M.tutH}px;overflow:auto` : land ? 'right:8px;bottom:8px;width:min(300px,38%)' : `left:2%;bottom:4%;width:${Math.max(240, Math.min(360, handL - 210 - W * .02))}px`}"><div class="tuthead">Tutorial</div><div class="tuttext">${v.tut.text}</div><div class="row">${v.tut.next ? '<button class="btn" data-a="tutnext">Próximo</button>' : ''}${v.tut.done ? '<button class="btn" data-a="setup">Jogar uma partida</button>' : ''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;
   if (v.modal) h += `<div class="modal">${v.modal}</div>`;
   if (v.raw) h += v.raw;
   lastToast = v.toast ?? ''; lastTut = v.tut?.text ?? '';

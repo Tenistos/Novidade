@@ -16,7 +16,7 @@ export const LEVEL_NAMES = ['Aprendiz', 'Taverneiro', 'Trapaceiro'] as const;
 const AI = [
   { recall: 0.55, hit: 0.45, guess: 0.12, other: 0, keep: 0, knock: 4, smart: 0.4, pw: 0.3 },
   { recall: 0.85, hit: 0.8, guess: 0.05, other: 0.2, keep: 0.5, knock: 7, smart: 0.8, pw: 0.85 },
-  { recall: 1, hit: 0.95, guess: 0.02, other: 0.65, keep: 1, knock: 9, smart: 1, pw: 1 },
+  { recall: 1, hit: 0.95, guess: 0.02, other: 0.65, keep: 1, knock: 7, smart: 1, pw: 1 },
 ];
 
 type Rng = () => number;
@@ -51,7 +51,12 @@ export function wantsKnock(s: GameState, p: number, lv: Level): boolean {
   const room = s.limit - s.totals[p];
   if (lv === 2 && est > room) return false;
   if (lv === 1 && all && est > room) return false;
-  if (lv === 2) return est <= k || (all && est <= 11 && cs.length <= 3);
+  if (lv === 2) {
+    // Trapaceiro: só bate se acha que tem a menor soma da mesa (cartas dos outros que ele viu + 5 para as que não viu).
+    const best = Math.min(...alive(s).filter(q => q !== p).map(q => s.hands[q].reduce((a, c) => a + (!c ? 0 : saw(c, p) ? val(c) : 5), 0)));
+    const late = s.turnsTaken > alive(s).length * 5;
+    return est <= 3 || (est <= k && est < best) || (late && est <= k + 2 && est <= best);
+  }
   return (all && (est <= k || (cs.length <= 2 && est <= k + 5))) || (s.turnsTaken > alive(s).length * 5 && all && est <= k + 7);
 }
 

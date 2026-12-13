@@ -175,6 +175,7 @@ function draw() {
   renderTable(table, s, {
     names: NAMES, levels: NAMES.map((_, p) => (p === ME ? '' : LEVEL_NAMES[LV])), me: ME,
     peek: ui.step === 'peeking',
+    peekBtn: ui.step === 'peek' && !daily,
     held: holding ? s.held : null,
     heldArriving: ui.arriving,
     deckReady: myTurn() && s.phase === 'turn' && !ui.busy,
@@ -234,7 +235,7 @@ function startRound() {
   RS = { cutsOk: [], cutsBad: [] };
   save();
   if (LOG[0] !== `— Rodada ${s.round} —`) LOG.unshift(`— Rodada ${s.round} —`);
-  say('Espie a sua fileira de baixo. <button class="btn" data-a="peek" style="margin-left:8px">Espiar</button>');
+  ui.toast = ''; draw(); // o botão Espiar aparece ao lado da sua mão
 }
 
 async function peek() {

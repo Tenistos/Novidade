@@ -289,3 +289,16 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 - **Trapaceiro** e **Taverneiro** olham quanto falta para o limite (50 ou 30). Se a soma da mão ultrapassaria o limite, **não batem**: seguram a batida e continuam reduzindo.
 - O Trapaceiro conta as cartas que ainda não viu como 6 (é cauteloso); o Taverneiro só faz essa conta quando conhece todas as suas cartas. O Aprendiz continua ingênuo.
 - Motivo: a Ana bateu com mais de 5 pontos sabendo da soma, mesmo precisando de menos para continuar no jogo.
+
+### Computador: mesa em arco e botão Espiar (dez/2026)
+- **1×1:** todas as cartas do mesmo tamanho (adversário, monte e sua mão), e o adversário fica alinhado com o monte, como espelho seu.
+- **2 ou 3 adversários:** fileira em cima; monte e mão um pouco maiores que os adversários.
+- **4 ou 5 adversários:** em **arco**, como numa mesa redonda (dos lados, nas diagonais e em cima), ocupando os espaços vazios em volta do monte. Nada nos cantos.
+- O tamanho é o maior possível sem nada encostar (barra, monte, corte, sua mão, Bater, avisos), calculado para cada tela.
+- **Espiar:** no lugar da frase "Espie a sua fileira de baixo", um **botão curto "Espiar"** ao lado da sua mão (no celular em pé, entre o monte e a mão).
+- Avisos no computador ficam à direita da sua mão; o tutorial, embaixo à esquerda; "Última volta", acima do Bater.
+
+### Estudo de equilíbrio (simulador) (dez/2026)
+- Novo simulador sem tela (`npm run sim`): milhares de partidas entre adversários, medindo rodadas, batidas, cortes e vitórias por nível.
+- Achado: o Trapaceiro batia com 8+ pontos em 42% das batidas e só tinha a menor soma em 41%. **Ajuste aplicado:** ele compara a própria soma com o que sabe das mãos dos outros e bate com até 7 (antes 9). Batidas com 8+ caíram para 15%; contra o Taverneiro ganha 80–88%.
+- Sugestões em aberto: regra opcional "risco de bater" para mesas de 6; botão "Passar" na janela de corte; nível intermediário entre Aprendiz e Taverneiro.
