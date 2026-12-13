@@ -46,6 +46,11 @@ export function wantsKnock(s: GameState, p: number, lv: Level): boolean {
   const cs = s.hands[p].filter(Boolean);
   if (!cs.length) return true;
   const all = cs.every(c => saw(c, p)), est = cs.reduce((a, c) => a + (saw(c, p) ? val(c) : 6), 0), k = AI[lv].knock;
+  // Perto do limite: quem pensa (Taverneiro e Trapaceiro) não bate se a soma o tiraria da partida;
+  // segura a batida e continua reduzindo. O Trapaceiro conta as cartas que não viu como 6.
+  const room = s.limit - s.totals[p];
+  if (lv === 2 && est > room) return false;
+  if (lv === 1 && all && est > room) return false;
   if (lv === 2) return est <= k || (all && est <= 11 && cs.length <= 3);
   return (all && (est <= k || (cs.length <= 2 && est <= k + 5))) || (s.turnsTaken > alive(s).length * 5 && all && est <= k + 7);
 }

@@ -40,6 +40,16 @@ describe('Adversários', () => {
     expect(wantsKnock(s, 1, 1)).toBe(false);
   });
 
+  it('não bate se a soma o tiraria da partida (segura e continua reduzindo)', () => {
+    const s = mesa([['H2', 'H3', 'H4', 'H5'], ['SA', 'D2', 'C3', 'H8'], ['C2', 'C3', 'C4', 'C5']], { 1: [[1, 0], [1, 1], [1, 2], [1, 3]] });
+    expect(wantsKnock(s, 1, 2)).toBe(true);   // soma 6, longe do limite
+    s.totals[1] = s.limit - 5;                // só cabem mais 5 pontos
+    expect(wantsKnock(s, 1, 2)).toBe(false);
+    expect(wantsKnock(s, 1, 1)).toBe(false);
+    s.totals[1] = s.limit - 6;                // soma 6 ainda cabe
+    expect(wantsKnock(s, 1, 2)).toBe(true);
+  });
+
   it('Trapaceiro usa a troca para pegar uma carta baixa conhecida de outro', () => {
     const s = mesa([['H8', 'H3', 'H4', 'H5'], ['SK', 'D9', 'C9', 'H6'], ['C2', 'C3', 'C4', 'C5']], { 1: [[1, 0], [0, 0]] });
     expect(choosePowerSwap(s, 1, 2, sempre)).toEqual({ a: [1, 0], b: [0, 0] });

@@ -284,3 +284,8 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 - **Sua mão alinhada com o baralho:** suas cartas têm o mesmo tamanho do monte, com uma coluna embaixo do monte e outra embaixo do descarte (igual ao celular).
 - **Mensagem** ("Espie a sua fileira de baixo", "Sua vez…") fica **à esquerda do monte**, na altura dele, espelhando o "Corte aberto", que fica à direita do descarte.
 - **Bater** fica logo à esquerda da sua mão; a carta comprada fica à direita.
+
+### Adversários: não batem se isso os tiraria da partida (dez/2026)
+- **Trapaceiro** e **Taverneiro** olham quanto falta para o limite (50 ou 30). Se a soma da mão ultrapassaria o limite, **não batem**: seguram a batida e continuam reduzindo.
+- O Trapaceiro conta as cartas que ainda não viu como 6 (é cauteloso); o Taverneiro só faz essa conta quando conhece todas as suas cartas. O Aprendiz continua ingênuo.
+- Motivo: a Ana bateu com mais de 5 pontos sabendo da soma, mesmo precisando de menos para continuar no jogo.
