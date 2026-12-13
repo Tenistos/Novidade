@@ -278,3 +278,9 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 - **Tutorial no celular em pé:** a explicação tem faixa própria no rodapé e a mesa sobe para dar lugar; a caixa nunca cobre cartas, monte ou botões.
 - "Última volta" fica à esquerda do monte; avisos com botão ficam mais compactos no celular.
 - **Ajuste (dez/2026):** sua mão fica **alinhada com o monte e o descarte** (uma coluna embaixo de cada pilha, do mesmo tamanho). As cartas ficaram maiores e a faixa vazia entre adversários e monte diminuiu. O **Bater** foi para a esquerda, entre o monte e a sua mão; "Última volta" fica à direita, na mesma altura. No celular saiu a frase "Toque numa carta igual para cortar" embaixo do "Corte aberto".
+
+### Computador: mesa ajustada (dez/2026)
+- **Adversários mudam de tamanho conforme a quantidade:** com poucos jogadores as cartas deles ficam maiores; com muitos, menores. O tamanho sai da altura da tela.
+- **Sua mão alinhada com o baralho:** suas cartas têm o mesmo tamanho do monte, com uma coluna embaixo do monte e outra embaixo do descarte (igual ao celular).
+- **Mensagem** ("Espie a sua fileira de baixo", "Sua vez…") fica **à esquerda do monte**, na altura dele, espelhando o "Corte aberto", que fica à direita do descarte.
+- **Bater** fica logo à esquerda da sua mão; a carta comprada fica à direita.

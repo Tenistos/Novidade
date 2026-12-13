@@ -70,14 +70,18 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   const k0 = others.length, sides = !mob && !land && k0 >= 4, topN = sides ? k0 - 2 : k0;
   const MX = 24, GX = 28, TOPY = 78, PR = 1.2;
   const blockW = (o: number) => o * 2.1 + 8 + o * PR, blockH = (o: number) => o * 2.9 + 34;
-  const cw = mob ? Math.min(60, H * 0.075) : Math.max(60, Math.min(120, W * 0.075, H * 0.13));
+  /* Computador: monte e sua mão do mesmo tamanho (sua mão alinhada embaixo do monte e do descarte).
+     O tamanho sai da altura da tela e da quantidade de adversários: com poucos, eles ficam maiores. */
+  const fD = k0 <= 1 ? 1.1 : k0 === 2 ? 1 : k0 === 3 ? .9 : .8;
+  const cwD = Math.max(52, Math.min(120, W * 0.07, (H - TOPY - 14 - 48 - 96) / (2.9 * fD + 4.3)));
+  const cw = mob ? Math.min(60, H * 0.075) : cwD;
   const centerH = cw * 1.4 + 22;
-  const mw = mob ? Math.min(70, H * 0.085) : Math.max(48, Math.min(110, W * 0.07, (H * 0.3 - 52) / 2.8));
-  let myH = mob ? 0 : mw * 2.8 + 52;
+  const mw = mob ? Math.min(70, H * 0.085) : cwD;
+  let myH = mob ? 0 : mw * 2.9 + 40;
   const owW = (W - 2 * MX - (topN - 1) * GX) / Math.max(1, topN) / (3.1 + PR);
   const owH = sides ? ((H - 14 - TOPY - 32 - myH) / 2 - 34) / 2.9 : (H - 14 - TOPY - 32 - myH - centerH - 34) / 2.9;
   const owS = sides ? (W / 2 - cw * 1.2 - 210 - MX - 16) / (3.1 + PR) : 999;
-  const ow = mob ? (many ? 26 : 30) : Math.max(32, Math.min(92, owW, owH, owS));
+  const ow = mob ? (many ? 26 : 30) : Math.max(32, Math.min(130, cwD * fD * 1.15, owW, owH, owS));
   let sh = blockH(ow); // altura de um lugar de adversário
   // Celular deitado: tamanhos e posições próprios.
   const L = { ow: 0, mw: 0, cw: 0, bandTop: 0, rowY: 0, x0: 0, x1: W, cx: 0, myY: 0, handW: 0 };
@@ -145,7 +149,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
       });
     }).join('');
     // Celular em pé: suas duas colunas ficam embaixo do monte e do descarte.
-    const wide = mob && p === v.me && F.cols === 2 ? `;column-gap:${F.w * .4}px` : '';
+    const wide = !land && p === v.me && F.cols === 2 ? `;column-gap:${F.w * .4}px` : '';
     return `<div class="g2" style="--w:${F.w}px;--cols:${F.cols}${wide}">${cards}</div>`;
   };
   const now = Date.now();
@@ -202,19 +206,20 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   const MF = fit(s.hands[v.me].length, MW), handW = MF.w * MF.cols * 1.1 + 10 + PM + GAP;
   // No celular o Bater fica à esquerda, embaixo: sua mão desliza para a direita se for preciso.
   const gw = MF.cols * MF.w + (MF.cols - 1) * MF.w * (MF.cols === 2 ? .4 : .1);
-  const myX = mob ? Math.min(W - 6 - (gw + GAP + PM) / 2, W / 2 + (GAP + PM) / 2) : W / 2;
+  const myX = land ? W / 2 : Math.min(W - 6 - (gw + GAP + PM) / 2, W / 2 + (GAP + PM) / 2);
+  const handL = myX - (gw + GAP + PM) / 2, handR = myX + (gw + GAP + PM) / 2; // bordas da sua mão (com retrato)
   h += `<div class="seat me ${seatCls(v.me)} ${turn === v.me ? 'turn' : ''} ${v.pickMine || (v.pickAll && (v.pickWho === undefined || v.pickWho === v.me)) ? 'pick' : ''} ${s.blocked.includes(v.me) ? 'blocked' : ''}" style="left:${myX}px;top:${myY}px"><div class="srow">${hand(v.me, MW)}${por(v.me, PM)}</div>${name(v.me)}</div>`;
 
   // Carta comprada: à direita da sua mão (computador) ou acima, à direita (celular).
   if (v.held) {
-    const pos = mob ? `right:3%;top:${myY - mw * 2.2}px` : `left:calc(50% + ${handW / 2 + (land ? 24 : 34)}px);top:${myY - MW * (land ? 1.1 : 0.95)}px`;
+    const pos = mob ? `right:3%;top:${myY - mw * 2.2}px` : land ? `left:calc(50% + ${handW / 2 + 24}px);top:${myY - MW * 1.1}px` : `left:${handR + 30}px;top:${myY - MW * 0.95}px`;
     h += `<div class="held ${v.heldArriving ? 'arriving' : ''}" style="${pos}">${cardHtml(v.held, mob ? mw * 0.8 : MW, { faceUp: true })}<button class="btn" data-a="discard">Descartar</button>${mob || land ? '' : '<span class="hint">ou toque numa carta sua para trocar</span>'}</div>`;
   }
   // Mensagens: à esquerda da sua mão (computador) ou acima do centro (celular).
   if (v.toast) {
     const pos = mob ? `left:10px;right:10px;transform:none;white-space:normal;text-align:center;top:auto;bottom:${H - M.toastY - 16}px`
       : land ? `left:auto;right:10px;transform:none;top:${L.bandTop}px;white-space:normal;max-width:${Math.max(180, W / 2 - handW / 2 - (v.held ? 110 : 36))}px`
-      : `left:auto;right:calc(50% + ${handW / 2 + 30}px);transform:translateY(-50%);top:${myY}px;white-space:normal;max-width:${Math.max(200, W / 2 - handW / 2 - 60)}px`;
+      : `left:auto;right:calc(50% + ${CW * 1.2 + 28}px);transform:translateY(-50%);top:${cy}%;white-space:normal;text-align:center;max-width:${Math.max(200, W / 2 - CW * 1.2 - 28 - (sides ? MX + blockW(OW) + 20 : 40))}px`;
     h += `<div class="toast ${v.toast !== lastToast ? 'fresh' : ''}" role="status" style="${pos}">${v.toast}</div>`;
   }
 
@@ -224,7 +229,7 @@ export function renderTable(root: HTMLElement, s: GameState, v: TableView) {
   }
   h += `<div class="topbar" style="${mob ? 'left:8px;right:8px;top:8px' : land ? 'left:8px;top:8px' : 'left:2%;top:3%'}"><span class="logo"><b>N</b>ovidade</span><span class="rd">${v.roundLabel ? esc(v.roundLabel) : mob || land ? 'R' + s.round : 'Rodada ' + s.round}${s.limit !== 50 && !mob && !land ? ' · até ' + s.limit : ''}</span><span style="flex:1"></span><button class="ico" data-a="rules">Regras</button><button class="ico" data-a="cfg" aria-label="Configurações">⚙</button><button class="ico" data-a="log" aria-pressed="${!!v.log}" aria-label="Histórico">☰</button></div>`;
   if (v.log) h += `<div class="log" role="log" style="${mob ? 'left:10px;right:10px;top:62px' : 'left:2%;top:calc(3% + 54px)'}">${v.log.map(t => `<p>${t}</p>`).join('') || '<p>Nada ainda.</p>'}</div>`;
-  h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? `left:10px;top:${M.cutY + CUT_H0 / 2}px;transform:translateY(-50%)` : 'left:2%;bottom:4%'}">Bater</button>`;
+  h += `<button class="bater ${v.bater ? 'on' : ''}" data-a="knock" aria-disabled="${!v.bater}" style="${mob ? `left:10px;top:${M.cutY + CUT_H0 / 2}px;transform:translateY(-50%)` : land ? 'left:2%;bottom:4%' : `right:${W - handL + 30}px;top:${myY}px;transform:translateY(-50%)`}">Bater</button>`;
   if (s.knocker !== null && (s.phase !== 'roundEnd' && s.phase !== 'matchEnd'))
     h += `<div class="lastround" role="status" style="${mob ? `right:8px;top:${M.cutY + CUT_H0 / 2}px;transform:translateY(-50%);max-width:${Math.max(96, W / 2 - 80)}px;white-space:normal;text-align:center;border-radius:12px` : 'right:2%;bottom:4%'}">Última volta · ${esc(s.knocker === v.me ? 'você' : v.names[s.knocker])} bateu</div>`;
   if (v.tut) h += `<div class="tutbox ${v.tut.text !== lastTut ? 'fresh' : ''}" role="status" style="${mob ? `left:8px;right:8px;bottom:8px;max-height:${M.tutH}px;overflow:auto` : land ? 'right:8px;bottom:8px;width:min(300px,38%)' : 'right:2%;bottom:calc(4% + 116px);width:min(340px,27%)'}"><div class="tuthead">Tutorial</div><div class="tuttext">${v.tut.text}</div><div class="row">${v.tut.next ? '<button class="btn" data-a="tutnext">Próximo</button>' : ''}${v.tut.done ? '<button class="btn" data-a="setup">Jogar uma partida</button>' : ''}<button class="tutskip" data-a="tutskip">Sair do tutorial</button></div></div>`;
