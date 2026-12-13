@@ -89,7 +89,7 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 
 **Decidido**
 - Ações por toque: tocar no monte para comprar; tocar numa carta sua para trocar; botão Descartar para descartar a carta comprada. Funciona igual no celular e no computador.
-- Janela de corte: ajustável nas configurações (2, 3, 4 ou 5 segundos), padrão 4 segundos.
+- Janela de corte: ajustável nas configurações (2, 3, 4 ou 5 segundos), padrão 2 segundos.
 - Pontos e poderes não aparecem durante a partida: ficam só no tutorial e na tela de regras (botão de regras sempre acessível).
 
 **Protótipo jogável 1: ações básicas** (prototipos/fase4-acoes.html)
@@ -98,7 +98,7 @@ Registro das decisões de cada fase. Uma fase só é preenchida quando o Reynald
 - Sua vez: o monte pulsa; tocar compra. A carta comprada aparece ao lado da mão com Descartar; tocar numa carta sua troca (a nova carta vira conhecida).
 - Animações: carta comprada entra com "pop", descarte cai com impacto, carta trocada vira.
 - Barra do topo: logo, Regras (valores e poderes), ⚙ (tempo do corte, recomeçar), ☰ (histórico).
-- Janela de corte: barra vermelha pelo tempo configurado em ⚙ (padrão 4 s).
+- Janela de corte: barra vermelha pelo tempo configurado em ⚙ (padrão 2 s).
 
 **Corte (implementado no protótipo)**
 - Com a janela aberta, toque direto numa carta (sua ou de outro) para cortar; o aviso diz "Toque numa carta igual para cortar".
@@ -216,7 +216,7 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 **Etapa 8 — feita (aguardando aprovação).** Acabamento, levado do protótipo aprovado.
 - Capa (abre o jogo): couro escuro com luz de lareira, brasas subindo, logo Letreiro em ouro com filete de naipes, leque com o 8 de copas dourado e reflexo, botões Jogar, Aprender e Opções, ícone de som no canto. Jogar abre "Nova partida" (com Voltar); Opções abre as configurações e volta para a capa.
 - Sons e música (src/ui/sound.ts): os mesmos efeitos sintetizados (compra, virar, descarte, corte certo e errado, poder, troca, bater, revelação, fanfarra, eliminação, aviso da sua vez, toque das reações) e as três peças de alaúde (Noite serena, Ao pé do lume, padrão, e Festa na taverna) mais Silêncio. O som começa no primeiro toque na tela.
-- Configurações (⚙): tempo da janela de corte (2, 3, 4 ou 5 s, padrão 4), efeitos ligados/desligados, música, Ver tutorial e Menu inicial. Tudo fica salvo no aparelho.
+- Configurações (⚙): tempo da janela de corte (2, 3, 4 ou 5 s, padrão 2), efeitos ligados/desligados, música, Ver tutorial e Menu inicial. Tudo fica salvo no aparelho.
 - Regras (botão do topo): valores, poderes, a vez, corte e bater, com o limite da partida (50 ou 30).
 - Histórico (☰): o que aconteceu na partida, mais recente primeiro (rodadas, descartes, cortes, poderes, batidas).
 - Tutorial (Aprender): a rodada guiada do protótipo, com as mesmas cartas combinadas, caixa "Tutorial" com contorno pulsante no que tocar, só a ação pedida funciona ("Siga a dica do tutorial"), janela de corte esperando você, "Sair do tutorial" sempre visível e, no fim, "Jogar uma partida". No celular a caixa sobe para o topo quando o que tocar está embaixo.
@@ -302,3 +302,9 @@ Confirmado em 02/12/2026: monte acabou continua como no REGRAS.md §3 (embaralha
 - Novo simulador sem tela (`npm run sim`): milhares de partidas entre adversários, medindo rodadas, batidas, cortes e vitórias por nível.
 - Achado: o Trapaceiro batia com 8+ pontos em 42% das batidas e só tinha a menor soma em 41%. **Ajuste aplicado:** ele compara a própria soma com o que sabe das mãos dos outros e bate com até 7 (antes 9). Batidas com 8+ caíram para 15%; contra o Taverneiro ganha 80–88%.
 - Sugestões em aberto: regra opcional "risco de bater" para mesas de 6; botão "Passar" na janela de corte; nível intermediário entre Aprendiz e Taverneiro.
+
+## Janela de corte: padrão de 2 segundos
+
+- O tempo padrão da janela de corte passou de 4 para 2 segundos no total (ainda dá para escolher 3, 4 ou 5 s em ⚙). Quem já tinha escolhido um tempo volta para o novo padrão.
+- Os adversários cortam dentro desse tempo (entre 0,6 e 1,7 s com 2 s).
+- Decidido não fazer: regra "risco de bater". O Aprendiz continua como está.

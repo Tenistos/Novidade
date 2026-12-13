@@ -57,11 +57,11 @@ const botWait = (ms: number) => wait(ms * (FAST ? 0.5 : 1));
 window.addEventListener('unhandledrejection', e => { if (e.reason === STALE) e.preventDefault(); });
 
 /** Escolhas da nova partida, guardadas no aparelho. */
-let LIMIT = 50, PLAYERS = 4, LV: Level = 1, CUT_MS = 4000, FAST = false, VIB = true;
+let LIMIT = 50, PLAYERS = 4, LV: Level = 1, CUT_MS = 2000, FAST = false, VIB = true;
 try {
   FAST = localStorage.getItem('nov_fast') === '1';
   VIB = localStorage.getItem('nov_vib') !== '0';
-  CUT_MS = [2, 3, 4, 5].includes(+(localStorage.getItem('nov_cut') || 4)) ? +(localStorage.getItem('nov_cut') || 4) * 1000 : 4000;
+  CUT_MS = [2, 3, 4, 5].includes(+(localStorage.getItem('nov_cut2') || 2)) ? +(localStorage.getItem('nov_cut2') || 2) * 1000 : 2000;
   LIMIT = localStorage.getItem('nov_lim') === '30' ? 30 : 50;
   PLAYERS = Math.max(2, Math.min(6, +(localStorage.getItem('nov_n') || 4)));
   LV = Math.max(0, Math.min(2, +(localStorage.getItem('nov_lvl') ?? 1))) as Level;
@@ -431,7 +431,7 @@ function scheduleBots() {
   G.alive(s).forEach(p => {
     if (p === ME) return;
     const tgt = chooseCut(s, p, LV, rnd);
-    if (tgt) botTimers.push(later(() => tryBotCut(p, tgt, r), (900 + Math.random() * CUT_MS * 0.6) * (FAST ? 0.7 : 1)));
+    if (tgt) botTimers.push(later(() => tryBotCut(p, tgt, r), (Math.min(900, CUT_MS * .3) + Math.random() * CUT_MS * 0.55) * (FAST ? 0.7 : 1)));
   });
 }
 
@@ -1047,7 +1047,7 @@ function act(a: string, v: string | undefined, b: HTMLElement) {
   else if (a === 'close') closeModal();
   else if (a === 'log') { logOpen = !logOpen; setPause(); draw(); }
   else if (a === 'menu') menu();
-  else if (a === 'time') { CUT_MS = +v! * 1000; store('nov_cut', +v!); openModal('cfg'); }
+  else if (a === 'time') { CUT_MS = +v! * 1000; store('nov_cut2', +v!); openModal('cfg'); }
   else if (a === 'fx') { SND.on = !SND.on; saveSnd(); ambient(); if (SND.on) sfx('turn'); openModal('cfg'); }
   else if (a === 'snd') { SND.on = !SND.on; saveSnd(); ambient(); if (SND.on) sfx('turn'); draw(); }
   else if (a === 'bg') { SND.bg = v as Song; SND.on = true; saveSnd(); ambient(); openModal('cfg'); }
